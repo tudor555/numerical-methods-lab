@@ -67,16 +67,24 @@ describe("Hub", () => {
     expect(seventh).not.toContain("Coming soon");
   });
 
-  it("shows labs 8–13 as coming soon, without a link", () => {
-    const rest = cards("en").slice(7);
-    expect(rest).toHaveLength(6);
+  it("links Lab 8 to /labs/runge-kutta-2-3", () => {
+    const eighth = cards("en")[7];
+    expect(eighth).toContain('href="/labs/runge-kutta-2-3"');
+    expect(eighth).toContain('aria-label="Lab 8: Runge–Kutta methods of order 2 and 3. Open lab"');
+    expect(textOf(eighth)).toContain("Heun, RK2, Runge–Simpson and Runge (1895)");
+    expect(eighth).not.toContain("Coming soon");
+  });
+
+  it("shows labs 9–13 as coming soon, without a link", () => {
+    const rest = cards("en").slice(8);
+    expect(rest).toHaveLength(5);
     rest.forEach((card, i) => {
-      expect(textOf(card)).toContain(`Lab ${i + 8}`);
+      expect(textOf(card)).toContain(`Lab ${i + 9}`);
       expect(card).toContain("Coming soon");
       expect(card).toContain('aria-disabled="true"');
       expect(card).not.toContain("<a ");
     });
-    expect(count(render(<Hub />), "href=")).toBe(7);
+    expect(count(render(<Hub />), "href=")).toBe(8);
   });
 
   it("renders in Romanian", () => {
@@ -93,7 +101,8 @@ describe("Hub", () => {
     );
     expect(textOf(html)).toContain("Aproximații succesive și metoda Gauss–Seidel");
     expect(textOf(html)).toContain("Metode de tip Euler");
-    expect(count(html, "În curând")).toBe(6);
+    expect(textOf(html)).toContain("Metode Runge–Kutta de ordinul 2 și 3");
+    expect(count(html, "În curând")).toBe(5);
     expect(html).not.toContain("Coming soon");
   });
 });

@@ -27,7 +27,8 @@ const text = (key: MethodKey, part: "idea" | "steps" | "failure" | "chart"): Exp
   key: `lab7.method.${key}.${part}`,
 });
 
-const NODES_TEX = "h = \\frac{T}{n}, \\qquad x_i = x_0 + i\\,h, \\quad i = 0, 1, \\dots, n";
+/** The node layout every Cauchy-problem method shares, shown under its steps. */
+export const NODES_TEX = "h = \\frac{T}{n}, \\qquad x_i = x_0 + i\\,h, \\quad i = 0, 1, \\dots, n";
 
 function cauchyMethod(
   id: "7a" | "7b" | "7c",
@@ -68,7 +69,8 @@ function cauchyMethod(
   };
 }
 
-const eulerMethod = cauchyMethod(
+/** Exported for Lab 8, which compares its methods with Euler's. */
+export const eulerMethod = cauchyMethod(
   "7a",
   "euler",
   "y_i = y_{i-1} + h\\,f(x_{i-1}, y_{i-1}), \\quad i = 1, \\dots, n",
@@ -93,7 +95,8 @@ const heunMethod = cauchyMethod(
 );
 
 /** Language-neutral tag for comparison rows: the step as the lab writes it, and n. */
-const stepTex = (denominator: number, n: number) => `h = \\frac{1}{${denominator}},\\ n = ${n}`;
+export const stepTex = (denominator: number, n: number) =>
+  `h = \\frac{1}{${denominator}},\\ n = ${n}`;
 
 const presets: readonly Preset[] = [
   {

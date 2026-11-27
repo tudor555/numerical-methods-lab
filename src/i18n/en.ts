@@ -573,6 +573,67 @@ export const en = {
     "Solve y′ = y + x, y(0) = 1 on [0, 1] with h = 0.1 by Euler's method, the modified Euler method and the Euler–Heun method, and compare the three approximations with the exact solution y = 2eˣ − x − 1 at each node.",
   "lab7.compare.example.note":
     "The modified Euler and Euler–Heun columns match, as they should: for a linear f such as y + x, both methods multiply y + x + 1 by 1 + h + h²/2 at every step, so they give the same yᵢ.",
+  "lab8.intro":
+    "Solve the Cauchy problem y′ = f(x, y), y(x₀) = y₀ on equally spaced nodes with four Runge–Kutta methods: Heun's method and the Runge–Kutta method of order 2, and the Runge–Simpson method and Runge's method, both of order 3. Then compare the approximations with the exact solution and with Euler's method, node by node.",
+  "lab8.method.heun.tab": "8a · Heun",
+  "lab8.method.heun.title": "Heun's method (1900)",
+  "lab8.method.heun.name": "Heun's method",
+  "lab8.method.heun.idea":
+    "The step uses two slopes. $K_1$ is the slope at the node. An Euler step of length $2h/3$ along it gives the point where the second slope, $K_2$, is computed. The step then weighs the two slopes $1 : 3$:",
+  "lab8.method.heun.steps":
+    "The interval $[x_0, x_0 + T]$ is split into $n$ equal steps, and the step runs for $i = 1, \\dots, n$, starting from $y_0 = y(x_0)$. The output is $y_1, \\dots, y_n$, the approximations of $y(x_1), \\dots, y(x_n)$. Each step costs two values of $f$, and the method is of order two: halving $h$ cuts the error about fourfold.",
+  "lab8.method.heun.failure":
+    "If $f$ is undefined at a node or at the point $(x_{i-1} + 2h/3, y_{i-1} + (2h/3)K_1)$, such as a square root of a negative number, the method stops with an error and keeps the nodes computed so far. If $|y_i|$ passes $10^{100}$, the approximation has blown up, and the method stops as well.",
+  "lab8.method.heun.chart":
+    "The first chart shows the computed values $y_i$ at each node. If you enter the exact solution $y(x)$, it is drawn on the same chart, so you can see how close the points stay to the curve. A second chart then shows the error $|y(x_i) - y_i|$ at each node. Its vertical axis is logarithmic, so even very small errors stay visible.",
+  "lab8.method.rk2.tab": "8b · RK order 2",
+  "lab8.method.rk2.title": "Runge–Kutta method of order 2",
+  "lab8.method.rk2.name": "Runge–Kutta method of order 2",
+  "lab8.method.rk2.idea":
+    "This method also uses two slopes per step, placed differently. The second slope, $K_2$, is computed after an Euler step of length $3h/4$ along $K_1$, and the step weighs the two slopes $1 : 2$:",
+  "lab8.method.rk2.steps":
+    "As in Heun's method, the interval $[x_0, x_0 + T]$ is split into $n$ equal steps, and the step runs for $i = 1, \\dots, n$, starting from $y_0 = y(x_0)$. Each step costs two values of $f$, and the method is of order two: halving $h$ cuts the error about fourfold.",
+  "lab8.method.rk2.failure":
+    "If $f$ is undefined at a node or at the point $(x_{i-1} + 3h/4, y_{i-1} + (3h/4)K_1)$, such as a square root of a negative number, the method stops with an error and keeps the nodes computed so far. If $|y_i|$ passes $10^{100}$, the approximation has blown up, and the method stops as well.",
+  "lab8.method.rk2.chart":
+    "The first chart shows the computed values $y_i$ at each node. If you enter the exact solution $y(x)$, it is drawn on the same chart, so you can see how close the points stay to the curve. A second chart then shows the error $|y(x_i) - y_i|$ at each node. Its vertical axis is logarithmic, so even very small errors stay visible.",
+  "lab8.method.simpson.tab": "8c · Runge–Simpson",
+  "lab8.method.simpson.title": "Runge–Simpson method",
+  "lab8.method.simpson.name": "Runge–Simpson method",
+  "lab8.method.simpson.idea":
+    "Three slopes per step: $K_1$ at the node, $K_2$ at the midpoint and $K_3$ at the end of the step. They are combined with the weights $1, 4, 1$ of Simpson's rule, which gives the method its name:",
+  "lab8.method.simpson.steps":
+    "As in the order-two methods, the interval $[x_0, x_0 + T]$ is split into $n$ equal steps, and the step runs for $i = 1, \\dots, n$, starting from $y_0 = y(x_0)$. Each step costs three values of $f$, and the method is of order three: halving $h$ cuts the error about eightfold.",
+  "lab8.method.simpson.failure":
+    "If $f$ is undefined at a node or at one of the points where $K_2$ and $K_3$ are computed, such as a square root of a negative number, the method stops with an error and keeps the nodes computed so far. If $|y_i|$ passes $10^{100}$, the approximation has blown up, and the method stops as well.",
+  "lab8.method.simpson.chart":
+    "The first chart shows the computed values $y_i$ at each node. If you enter the exact solution $y(x)$, it is drawn on the same chart, so you can see how close the points stay to the curve. A second chart then shows the error $|y(x_i) - y_i|$ at each node. Its vertical axis is logarithmic, so even very small errors stay visible.",
+  "lab8.method.runge.tab": "8d · Runge",
+  "lab8.method.runge.title": "Runge's method (1895)",
+  "lab8.method.runge.name": "Runge's method",
+  "lab8.method.runge.idea":
+    "Runge's method also uses Simpson's weights $1, 4, 1$, but it reaches the slope at the end of the step in two stages. An Euler step along $K_1$ gives $K_3$, and a second step from the node, along $K_3$, gives $K_4$, which stands where the Runge–Simpson method has $K_3$:",
+  "lab8.method.runge.steps":
+    "As in the order-two methods, the interval $[x_0, x_0 + T]$ is split into $n$ equal steps, and the step runs for $i = 1, \\dots, n$, starting from $y_0 = y(x_0)$. Each step costs four values of $f$, one more than the Runge–Simpson method, and the method is of order three: halving $h$ cuts the error about eightfold.",
+  "lab8.method.runge.failure":
+    "If $f$ is undefined at a node or at one of the points where $K_2$, $K_3$ and $K_4$ are computed, such as a square root of a negative number, the method stops with an error and keeps the nodes computed so far. If $|y_i|$ passes $10^{100}$, the approximation has blown up, and the method stops as well.",
+  "lab8.method.runge.chart":
+    "The first chart shows the computed values $y_i$ at each node. If you enter the exact solution $y(x)$, it is drawn on the same chart, so you can see how close the points stay to the curve. A second chart then shows the error $|y(x_i) - y_i|$ at each node. Its vertical axis is logarithmic, so even very small errors stay visible.",
+  "lab8.preset.exampleHeun": "Numerical example: y′ = y + x, h = 0.1",
+  "lab8.preset.exampleRk2": "Numerical example: y′ = y + x, h = 0.1",
+  "lab8.preset.exampleSimpson": "Numerical example: y′ = y + x, h = 0.1",
+  "lab8.preset.exampleRunge": "Numerical example: y′ = y + x, h = 0.1",
+  "lab8.compare.order2": "Numerical example: Heun, Runge–Kutta of order 2 and Euler on y′ = y + x",
+  "lab8.compare.order2.task":
+    "Approximate the solution of y′ = y + x, y(0) = 1 at the nodes xᵢ, i = 1, …, 10, by Heun's method and the Runge–Kutta method of order 2 with h = 0.1, and compare the values with the exact solution y = 2eˣ − x − 1 at these nodes. Then compare the results with Euler's method.",
+  "lab8.compare.order2.note":
+    "The Heun and Runge–Kutta columns match, as they should: for a linear f such as y + x, both methods multiply y + x + 1 by 1 + h + h²/2 at every step, so they give the same yᵢ. At x = 1 their error is about 0.0084, while Euler's is about 0.249, some 30 times larger.",
+  "lab8.compare.order3":
+    "Numerical example: Runge–Simpson and Runge against Euler and the order-2 methods on y′ = y + x",
+  "lab8.compare.order3.task":
+    "Approximate the solution of y′ = y + x, y(0) = 1 at the nodes xᵢ, i = 1, …, 10, by the Runge–Kutta methods of order 3 (Runge–Simpson and Runge) with h = 0.1, and compare the values with the exact solution y = 2eˣ − x − 1 at these nodes. Then compare the results with Euler's method and with the Runge–Kutta methods of order 2 (Heun's method and the Runge–Kutta method of order 2).",
+  "lab8.compare.order3.note":
+    "The Runge–Simpson and Runge columns match, and so do Heun's and the Runge–Kutta method of order 2: for a linear f such as y + x, both order-3 methods multiply y + x + 1 by 1 + h + h²/2 + h³/6 at every step, and both order-2 methods by 1 + h + h²/2. At x = 1 the error is about 0.00021 for the order-3 methods, 0.0084 for the order-2 methods and 0.249 for Euler's method: with h = 0.1, each order gained cuts the error 30 to 40 times.",
 } as const;
 
 export type MessageKey = keyof typeof en;

@@ -64,9 +64,16 @@ describe("/labs/[slug]", () => {
     expect(html).toContain('id="field-exact"');
   });
 
+  it("renders the lab page for the ready Runge–Kutta lab /labs/runge-kutta-2-3", async () => {
+    const html = render(await LabRoute(props("runge-kutta-2-3")));
+    expect(textOf(html)).toContain("Runge–Kutta methods of order 2 and 3");
+    expect(html).toContain('id="field-f"');
+    expect(html).toContain('id="field-exact"');
+  });
+
   it.each([
     ["an unknown slug", "nope"],
-    ["a lab that is not built yet", "runge-kutta-2-3"],
+    ["a lab that is not built yet", "runge-kutta-4"],
   ])("calls notFound() for %s", async (_, slug) => {
     const { notFound } = await import("next/navigation");
     vi.mocked(notFound).mockClear();
@@ -138,6 +145,18 @@ describe("/labs/[slug] metadata", () => {
     });
   });
 
+  it("names Lab 8 in its metadata, in both languages", async () => {
+    await expect(generateMetadata(props("runge-kutta-2-3"))).resolves.toEqual({
+      title: "Lab 8: Runge–Kutta methods of order 2 and 3",
+      description: "Heun, RK2, Runge–Simpson and Runge (1895)",
+    });
+    cookieJar.set(LANG_COOKIE, "ro");
+    await expect(generateMetadata(props("runge-kutta-2-3"))).resolves.toEqual({
+      title: "Laboratorul 8: Metode Runge–Kutta de ordinul 2 și 3",
+      description: "Metoda lui Heun, RK2, Runge–Simpson și Runge (1895)",
+    });
+  });
+
   it("is in Romanian when the language cookie is ro", async () => {
     cookieJar.set(LANG_COOKIE, "ro");
     await expect(generateMetadata(props("newton"))).resolves.toEqual({
@@ -147,6 +166,6 @@ describe("/labs/[slug] metadata", () => {
   });
 
   it("is empty for a slug that is not a ready lab", async () => {
-    await expect(generateMetadata(props("runge-kutta-2-3"))).resolves.toEqual({});
+    await expect(generateMetadata(props("runge-kutta-4"))).resolves.toEqual({});
   });
 });

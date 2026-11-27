@@ -6,6 +6,7 @@ import { lab4 } from "@/labs/lab-4";
 import { lab5 } from "@/labs/lab-5";
 import { lab6 } from "@/labs/lab-6";
 import { lab7 } from "@/labs/lab-7";
+import { lab8 } from "@/labs/lab-8";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
 import type { ScalarRunResult } from "@/lib/methods/types";
@@ -587,6 +588,86 @@ describe("ComparisonPanel for Lab 7", () => {
     const rows = bodyRows(html);
     expect(cellTexts(rows[0])).toEqual(["0.1", "1.1", "—", "1.1"]);
     expect(cellTexts(rows[5])[3]).toBe("—");
+  });
+});
+
+describe("ComparisonPanel for Lab 8", () => {
+  const nodeComparison = (id: string): NodeComparison => {
+    const found = lab8.comparisons.find((c) => c.id === id);
+    if (found?.kind !== "nodes") throw new Error(id);
+    return found;
+  };
+  const results = (id: string, lang: "en" | "ro" = "en") =>
+    render(
+      <NodeComparisonResults
+        lab={lab8}
+        comparison={nodeComparison(id)}
+        cells={runNodeComparison(lab8, nodeComparison(id))}
+      />,
+      lang,
+    );
+  const bodyRows = (html: string) => elements(html.slice(html.indexOf("<tbody")), "tr");
+  const cellTexts = (row: string) => elements(row, "td").map((cell) => textOf(cell));
+
+  it("shows the order-2 and order-3 comparisons, each with its task, Euler listed in its row", () => {
+    const html = render(<ComparisonPanel lab={lab8} />, "ro");
+    expect(elements(html, "h3").map(textOf)).toEqual([
+      "Exemplu numeric: metoda lui Heun, metoda Runge–Kutta de ordinul 2 și metoda lui Euler pentru y′ = y + x",
+      "Exemplu numeric: metodele Runge–Simpson și Runge, comparate cu metoda lui Euler și cu metodele de ordinul 2, pentru y′ = y + x",
+    ]);
+    const [order2, order3] = cards(html);
+    for (const card of [order2, order3]) {
+      expect(textOf(card)).toContain("Cerința:");
+      expect(textOf(card)).not.toContain("Precizia");
+    }
+    expect(elements(order2, "dt").map(textOf)).toEqual([
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
+      "Metoda lui Euler",
+    ]);
+    expect(elements(order3, "dt").map(textOf)).toEqual([
+      "Metoda Runge–Simpson",
+      "Metoda lui Runge",
+      "Metoda lui Euler",
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
+    ]);
+  });
+
+  it("order-2 shows Heun, RK2 and Euler at x₁…x₁₀ with the exact value, and why the first two match", () => {
+    const html = results("order-2");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    const [x, exact, heun, rk2, euler] = cellTexts(rows[9]);
+    expect([x, exact]).toEqual(["1", expect.stringMatching(/^3\.43656365/)]);
+    expect(heun).toMatch(/^3\.4281616932\d*8\.402e-3$/);
+    expect(rk2).toMatch(/^3\.4281616932\d*8\.402e-3$/);
+    expect(euler).toMatch(/^3\.18748492\d*2\.491e-1$/);
+    expect(textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "")).toBe(
+      "Heun's method, h = 0.1|Runge–Kutta method of order 2, h = 0.1|Euler's method, h = 0.1",
+    );
+    expect(textOf(html)).toContain("1 + h + h²/2");
+  });
+
+  it("order-3 charts five error lines, in the lab's order, and explains both matching pairs", () => {
+    const html = results("order-3", "ro");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    const last = cellTexts(rows[9]);
+    expect(last).toHaveLength(7);
+    expect(last[2]).toMatch(/2\.091e-4$/);
+    expect(last[3]).toBe(last[2]);
+    expect(last[4]).toMatch(/^3\.18748492\d*2\.491e-1$/);
+    expect(last[5]).toMatch(/8\.402e-3$/);
+    expect(last[6]).toBe(last[5]);
+    expect(textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "").split("|")).toEqual([
+      "Metoda Runge–Simpson, h = 0.1",
+      "Metoda lui Runge, h = 0.1",
+      "Metoda lui Euler, h = 0.1",
+      "Metoda lui Heun, h = 0.1",
+      "Metoda Runge–Kutta de ordinul 2, h = 0.1",
+    ]);
+    expect(textOf(html)).toContain("1 + h + h²/2 + h³/6");
   });
 });
 
