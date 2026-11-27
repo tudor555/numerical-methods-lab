@@ -858,7 +858,7 @@ describe("buildCauchyErrorChart with many runs", () => {
     line: { color: string; dash?: string };
   }
 
-  it("keeps the first three styles and gives every one of five or more runs its own line", () => {
+  it("draws the first three runs solid, dashed and dotted, and every one of more runs its own line", () => {
     const series = Array.from({ length: 8 }, (_, k) => ({
       name: `run ${k}`,
       rows: nodes,
@@ -868,11 +868,24 @@ describe("buildCauchyErrorChart with many runs", () => {
     const lines = (spec?.traces as StyledTrace[]).map((t) => t.line);
     expect(lines.slice(0, 3)).toEqual([
       { color: "#FF6A1A", width: 2, dash: undefined },
-      { color: "#7FD1FF", width: 2, dash: undefined },
+      { color: "#7FD1FF", width: 2, dash: "dash" },
       { color: "#F3EEE9", width: 2, dash: "dot" },
     ]);
     const styles = lines.map((line) => `${line.color} ${line.dash ?? "solid"}`);
     expect(new Set(styles).size).toBe(8);
+  });
+
+  it("gives each run a dash unlike the run before it, so Lab 8's equal pairs stay visible", () => {
+    expect(Array.from({ length: 5 }, (_, k) => seriesStyle(k).dash)).toEqual([
+      undefined,
+      "dash",
+      "dot",
+      "dashdot",
+      "longdash",
+    ]);
+    for (let k = 1; k < 15; k++) {
+      expect(seriesStyle(k).dash, `run ${k}`).not.toBe(seriesStyle(k - 1).dash);
+    }
   });
 
   it("stays distinct for the first 15 runs", () => {

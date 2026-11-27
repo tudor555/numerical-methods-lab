@@ -687,21 +687,26 @@ export function nodeError(row: CauchyNodeRow, exact: (x: number) => number): num
 }
 
 const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text];
-/** Dashes for the second and later rounds of colors; the first round is solid, solid, dotted. */
-const ROUND_DASHES = ["dash", "dashdot", "longdash", "longdashdot"] as const;
+/** The first round of lines: solid, dashed, dotted. */
+const FIRST_DASHES = [undefined, "dash", "dot"] as const;
+/** One dash per later run, in turn. */
+const LATER_DASHES = ["dashdot", "longdash", "longdashdot", "dash", "dot"] as const;
 
 /**
  * The color and dash of the k-th run's line, distinct for the first 15 runs (Lab 8 compares five).
- * The third run is dotted, so a line that matches another one (7b and 7c on y + x) still shows.
+ * Each run's dash differs from the run before it, so a line that matches its neighbour on y + x
+ * (7b and 7c, Heun and RK2, Runge–Simpson and Runge) still shows under it.
  */
 export function seriesStyle(k: number): {
   color: string;
-  dash?: (typeof ROUND_DASHES)[number] | "dot";
+  dash?: (typeof LATER_DASHES)[number];
 } {
   const color = SERIES_COLORS[k % SERIES_COLORS.length];
-  const round = Math.floor(k / SERIES_COLORS.length);
-  if (round === 0) return { color, dash: k === 2 ? "dot" : undefined };
-  return { color, dash: ROUND_DASHES[(round - 1) % ROUND_DASHES.length] };
+  if (k < SERIES_COLORS.length) return { color, dash: FIRST_DASHES[k] };
+  // Colors repeat every 3 runs and dashes every 5, so no pair repeats in the first 15 runs, and the
+  // five dashes are ordered so that none of runs 3–14 takes the dash its color had in the first
+  // round (from run 16 on, the styles repeat).
+  return { color, dash: LATER_DASHES[(k - SERIES_COLORS.length) % LATER_DASHES.length] };
 }
 
 /**
