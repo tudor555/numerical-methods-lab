@@ -897,6 +897,22 @@ describe("buildCauchyErrorChart with many runs", () => {
     }
   });
 
+  it("shrinks a run's markers past 20 error points, keeping each ring larger than its dot", () => {
+    const rowsOf = (n: number): CauchyNodeRow[] =>
+      Array.from({ length: n + 1 }, (_, i) => ({ i, x: i / n, y: 1 }));
+    const sizes = (n: number) =>
+      (
+        buildCauchyErrorChart(
+          [0, 1].map((k) => ({ name: `run ${k}`, rows: rowsOf(n), exact: () => 2 })),
+          labels,
+        )?.traces as StyledTrace[]
+      ).map((t) => t.marker.size);
+    expect(sizes(20)).toEqual([7, 12]);
+    const [dot, ring] = sizes(21);
+    expect([dot, ring]).toEqual([4, 7]);
+    expect(ring).toBeGreaterThan(dot);
+  });
+
   it("gives each run a dash unlike the run before it, and stays distinct for the first 30 runs", () => {
     for (let k = 1; k < 30; k++) {
       expect(seriesStyle(k).dash, `run ${k}`).not.toBe(seriesStyle(k - 1).dash);

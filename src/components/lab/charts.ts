@@ -702,6 +702,10 @@ export interface SeriesStyle {
   };
 }
 
+/** A run with more error points than this draws its markers at {@link DENSE_SCALE} of their size. */
+const DENSE_POINTS = 20;
+const DENSE_SCALE = 0.6;
+
 /**
  * The line and marker of the k-th run. On y + x some runs give equal values (7b and 7c, Heun and
  * RK2, Runge–Simpson and Runge), and each one sits on the run before it. So even runs get a small
@@ -731,6 +735,8 @@ export function buildCauchyErrorChart(
       return error !== null && error > 0 ? [{ i: row.i, x: row.x, error }] : [];
     });
     const { color, dash, marker } = seriesStyle(k);
+    // Past 20 points (Lab 7's h = 1/8 and 1/16 runs) full-size rings overlap into a chain on a phone.
+    const dense = points.length > DENSE_POINTS;
     return {
       count: points.length,
       trace: {
@@ -741,7 +747,7 @@ export function buildCauchyErrorChart(
         y: points.map((p) => p.error),
         customdata: points.map((p) => p.i),
         line: { color, width: 2, dash },
-        marker,
+        marker: dense ? { ...marker, size: Math.round(marker.size * DENSE_SCALE) } : marker,
         hovertemplate: `${name}<br>i = %{customdata}<br>xᵢ = %{x:.6g}<br>|y(xᵢ) − yᵢ| = %{y:.3e}<extra></extra>`,
       } satisfies Data,
     };
