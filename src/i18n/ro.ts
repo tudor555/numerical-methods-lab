@@ -597,7 +597,7 @@ export const ro: Record<MessageKey, string> = {
   "lab8.method.rk2.title": "Metoda Runge–Kutta de ordinul 2",
   "lab8.method.rk2.name": "Metoda Runge–Kutta de ordinul 2",
   "lab8.method.rk2.idea":
-    "Și această metodă folosește două pante pe pas, dar le așază altfel. A doua pantă, $K_2$, se calculează după un pas Euler de lungime $3h/4$ pe panta $K_1$, iar pasul combină cele două pante cu ponderile $1 : 2$:",
+    "Metoda folosește tot două pante pe pas, ca metoda lui Heun, dar le așază altfel. A doua pantă, $K_2$, se calculează după un pas Euler de lungime $3h/4$ pe panta $K_1$, iar pasul combină cele două pante cu ponderile $1 : 2$:",
   "lab8.method.rk2.steps":
     "Ca la metoda lui Heun, intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Un pas costă două valori ale lui $f$, iar metoda este de ordinul doi: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ patru ori.",
   "lab8.method.rk2.failure":
