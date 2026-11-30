@@ -856,44 +856,56 @@ describe("buildCauchyErrorChart", () => {
 describe("buildCauchyErrorChart with many runs", () => {
   interface StyledTrace extends Trace {
     line: { color: string; dash?: string };
+    marker: { symbol: string; size: number };
   }
 
-  it("draws the first three runs solid, dashed and dotted, and every one of more runs its own line", () => {
-    const series = Array.from({ length: 8 }, (_, k) => ({
+  const fiveRuns = () => {
+    const series = Array.from({ length: 5 }, (_, k) => ({
       name: `run ${k}`,
       rows: nodes,
       exact: (x: number) => 2 + x,
     }));
-    const spec = buildCauchyErrorChart(series, labels);
-    const lines = (spec?.traces as StyledTrace[]).map((t) => t.line);
-    expect(lines.slice(0, 3)).toEqual([
+    return buildCauchyErrorChart(series, labels)?.traces as StyledTrace[];
+  };
+
+  it("gives each of Lab 8's five lines its own color, dash and marker shape", () => {
+    const traces = fiveRuns();
+    expect(traces.map((t) => t.line)).toEqual([
       { color: "#FF6A1A", width: 2, dash: undefined },
       { color: "#7FD1FF", width: 2, dash: "dash" },
       { color: "#F3EEE9", width: 2, dash: "dot" },
+      { color: "#6BDB8F", width: 2, dash: "dashdot" },
+      { color: "#C59BFF", width: 2, dash: "longdash" },
     ]);
-    const styles = lines.map((line) => `${line.color} ${line.dash ?? "solid"}`);
-    expect(new Set(styles).size).toBe(8);
+    expect(traces.map((t) => t.marker.symbol)).toEqual([
+      "circle",
+      "square-open",
+      "diamond",
+      "triangle-up-open",
+      "star",
+    ]);
   });
 
-  it("gives each run a dash unlike the run before it, so Lab 8's equal pairs stay visible", () => {
-    expect(Array.from({ length: 5 }, (_, k) => seriesStyle(k).dash)).toEqual([
-      undefined,
-      "dash",
-      "dot",
-      "dashdot",
-      "longdash",
-    ]);
-    for (let k = 1; k < 15; k++) {
-      expect(seriesStyle(k).dash, `run ${k}`).not.toBe(seriesStyle(k - 1).dash);
+  it("rings each run's points with the next run's larger hollow marker, so equal values both show", () => {
+    for (let k = 1; k < 10; k++) {
+      const [earlier, later] = [seriesStyle(k - 1).marker, seriesStyle(k).marker];
+      const hollow = k % 2 === 1 ? later : earlier;
+      const filled = k % 2 === 1 ? earlier : later;
+      expect(hollow.symbol, `run ${k}`).toMatch(/-open$/);
+      expect(filled.symbol, `run ${k}`).not.toMatch(/-open$/);
+      expect(hollow.size, `run ${k}`).toBeGreaterThan(filled.size);
     }
   });
 
-  it("stays distinct for the first 15 runs", () => {
-    const styles = Array.from({ length: 15 }, (_, k) => {
+  it("gives each run a dash unlike the run before it, and stays distinct for the first 30 runs", () => {
+    for (let k = 1; k < 30; k++) {
+      expect(seriesStyle(k).dash, `run ${k}`).not.toBe(seriesStyle(k - 1).dash);
+    }
+    const styles = Array.from({ length: 30 }, (_, k) => {
       const { color, dash } = seriesStyle(k);
       return `${color} ${dash ?? "solid"}`;
     });
-    expect(new Set(styles).size).toBe(15);
+    expect(new Set(styles).size).toBe(30);
   });
 });
 

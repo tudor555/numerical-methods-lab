@@ -686,27 +686,38 @@ export function nodeError(row: CauchyNodeRow, exact: (x: number) => number): num
   }
 }
 
-const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text];
-/** The first round of lines: solid, dashed, dotted. */
-const FIRST_DASHES = [undefined, "dash", "dot"] as const;
-/** One dash per later run, in turn. */
-const LATER_DASHES = ["dashdot", "longdash", "longdashdot", "dash", "dot"] as const;
+/** Five line colors: the theme's orange, sky, cream and green, plus a violet. */
+const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text, "#6BDB8F", "#C59BFF"];
+/** Six dashes, so (color, dash) pairs stay distinct for 30 runs and neighbours never share a dash. */
+const SERIES_DASHES = [undefined, "dash", "dot", "dashdot", "longdash", "longdashdot"] as const;
+const SERIES_SYMBOLS = ["circle", "square", "diamond", "triangle-up", "star"] as const;
+type SeriesSymbol = (typeof SERIES_SYMBOLS)[number];
+
+export interface SeriesStyle {
+  color: string;
+  dash?: (typeof SERIES_DASHES)[number];
+  marker: {
+    symbol: SeriesSymbol | `${SeriesSymbol}-open`;
+    size: number;
+    color: string;
+    line?: { color: string; width: number };
+  };
+}
 
 /**
- * The color and dash of the k-th run's line, distinct for the first 15 runs (Lab 8 compares five).
- * Each run's dash differs from the run before it, so a line that matches its neighbour on y + x
- * (7b and 7c, Heun and RK2, Runge–Simpson and Runge) still shows under it.
+ * The line and marker of the k-th run. On y + x some runs give equal values (7b and 7c, Heun and
+ * RK2, Runge–Simpson and Runge), and each one sits on the run before it. So even runs get a small
+ * filled marker and odd runs a large hollow one: where two points coincide, one rings the other.
  */
-export function seriesStyle(k: number): {
-  color: string;
-  dash?: (typeof LATER_DASHES)[number];
-} {
+export function seriesStyle(k: number): SeriesStyle {
   const color = SERIES_COLORS[k % SERIES_COLORS.length];
-  if (k < SERIES_COLORS.length) return { color, dash: FIRST_DASHES[k] };
-  // Colors repeat every 3 runs and dashes every 5, so no pair repeats in the first 15 runs, and the
-  // five dashes are ordered so that none of runs 3–14 takes the dash its color had in the first
-  // round (from run 16 on, the styles repeat).
-  return { color, dash: LATER_DASHES[(k - SERIES_COLORS.length) % LATER_DASHES.length] };
+  const dash = SERIES_DASHES[k % SERIES_DASHES.length];
+  const shape = SERIES_SYMBOLS[k % SERIES_SYMBOLS.length];
+  const marker: SeriesStyle["marker"] =
+    k % 2 === 0
+      ? { symbol: shape, size: 7, color }
+      : { symbol: `${shape}-open`, size: 12, color, line: { color, width: 2 } };
+  return { color, dash, marker };
 }
 
 /**
@@ -722,7 +733,7 @@ export function buildCauchyErrorChart(
       const error = row.i >= 1 ? nodeError(row, exact) : null;
       return error !== null && error > 0 ? [{ i: row.i, x: row.x, error }] : [];
     });
-    const { color, dash } = seriesStyle(k);
+    const { color, dash, marker } = seriesStyle(k);
     return {
       count: points.length,
       trace: {
@@ -733,7 +744,7 @@ export function buildCauchyErrorChart(
         y: points.map((p) => p.error),
         customdata: points.map((p) => p.i),
         line: { color, width: 2, dash },
-        marker: { color, size: 6 },
+        marker,
         hovertemplate: `${name}<br>i = %{customdata}<br>xᵢ = %{x:.6g}<br>|y(xᵢ) − yᵢ| = %{y:.3e}<extra></extra>`,
       } satisfies Data,
     };
