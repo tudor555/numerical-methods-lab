@@ -868,7 +868,7 @@ describe("buildCauchyErrorChart with many runs", () => {
     return buildCauchyErrorChart(series, labels)?.traces as StyledTrace[];
   };
 
-  it("gives each of Lab 8's five lines its own color, dash and marker shape", () => {
+  it("gives each of Lab 8's five lines its own color and dash, with alternating dots and rings", () => {
     const traces = fiveRuns();
     expect(traces.map((t) => t.line)).toEqual([
       { color: "#FF6A1A", width: 2, dash: undefined },
@@ -879,10 +879,10 @@ describe("buildCauchyErrorChart with many runs", () => {
     ]);
     expect(traces.map((t) => t.marker.symbol)).toEqual([
       "circle",
-      "square-open",
-      "diamond",
-      "triangle-up-open",
-      "star",
+      "circle-open",
+      "circle",
+      "circle-open",
+      "circle",
     ]);
   });
 

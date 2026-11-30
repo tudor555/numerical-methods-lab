@@ -95,7 +95,7 @@ On y′ = y + x every step multiplies u = y + x + 1 by a polynomial in h. All fo
 
 - `lab-7.ts` now exports `eulerMethod`, `NODES_TEX` and `stepTex`; Lab 7 itself is unchanged. `lab-8.ts` has its own `cauchyMethod` (Lab 8 ids and keys), same shape as Lab 7's.
 - The planned dash fix only separated the 4th and 5th lines; in the lab's row order the equal pairs are lines 1–2 in both cards. Raised with the user, who chose to dash the 2nd line. `seriesStyle` now draws solid, dash, dot, then cycles dashdot, longdash, longdashdot, dash, dot: no two consecutive lines share a dash and the first 15 stay distinct (tested).
-- After a look at the order-3 chart (2026-11-30): with three colors, Heun shared Runge–Simpson's orange and RK2 shared Runge's sky, and the equal pairs still read as one line. `seriesStyle` now gives five colors (adding green and violet), six dashes and five marker shapes; even runs get a small filled marker and odd runs a large hollow one, so where two runs give the same value one marker rings the other.
+- After a look at the order-3 chart (2026-11-30): with three colors, Heun shared Runge–Simpson's orange and RK2 shared Runge's sky, and the equal pairs still read as one line. `seriesStyle` now gives five colors (adding green and violet), and six dashes; even runs get a small filled dot and odd runs a large ring, so where two runs give the same value the ring circles the dot. Varied marker shapes were tried and dropped: on review the colors helped and the shapes did not.
 - Prettier realigned the frozen matrix table (spacing only) so `format:check` passes.
 - Short comparison names come from `*.name` ("Heun's method", "Metoda lui Heun"); the full lab titles stay on the method headings.
 

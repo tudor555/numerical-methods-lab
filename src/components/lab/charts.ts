@@ -690,14 +690,12 @@ export function nodeError(row: CauchyNodeRow, exact: (x: number) => number): num
 const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text, "#6BDB8F", "#C59BFF"];
 /** Six dashes, so (color, dash) pairs stay distinct for 30 runs and neighbours never share a dash. */
 const SERIES_DASHES = [undefined, "dash", "dot", "dashdot", "longdash", "longdashdot"] as const;
-const SERIES_SYMBOLS = ["circle", "square", "diamond", "triangle-up", "star"] as const;
-type SeriesSymbol = (typeof SERIES_SYMBOLS)[number];
 
 export interface SeriesStyle {
   color: string;
   dash?: (typeof SERIES_DASHES)[number];
   marker: {
-    symbol: SeriesSymbol | `${SeriesSymbol}-open`;
+    symbol: "circle" | "circle-open";
     size: number;
     color: string;
     line?: { color: string; width: number };
@@ -707,16 +705,15 @@ export interface SeriesStyle {
 /**
  * The line and marker of the k-th run. On y + x some runs give equal values (7b and 7c, Heun and
  * RK2, Runge–Simpson and Runge), and each one sits on the run before it. So even runs get a small
- * filled marker and odd runs a large hollow one: where two points coincide, one rings the other.
+ * filled dot and odd runs a large ring: where two points coincide, the ring circles the dot.
  */
 export function seriesStyle(k: number): SeriesStyle {
   const color = SERIES_COLORS[k % SERIES_COLORS.length];
   const dash = SERIES_DASHES[k % SERIES_DASHES.length];
-  const shape = SERIES_SYMBOLS[k % SERIES_SYMBOLS.length];
   const marker: SeriesStyle["marker"] =
     k % 2 === 0
-      ? { symbol: shape, size: 7, color }
-      : { symbol: `${shape}-open`, size: 12, color, line: { color, width: 2 } };
+      ? { symbol: "circle", size: 7, color }
+      : { symbol: "circle-open", size: 12, color, line: { color, width: 2 } };
   return { color, dash, marker };
 }
 
