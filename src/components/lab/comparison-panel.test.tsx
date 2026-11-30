@@ -537,7 +537,7 @@ describe("ComparisonPanel for Lab 7", () => {
     expect(last[4]).toMatch(/5\.926e-2$/);
   });
 
-  it("ex. 1 charts the three errors against x and explains the table", () => {
+  it("ex. 1 charts the three errors against x, naming each h since the runs differ in it", () => {
     const html = results("ex1");
     expect(elements(html, "figure").map(textOf)).toEqual([
       "Error |y(xᵢ) − yᵢ| at the nodes, on a log scale",
@@ -644,8 +644,11 @@ describe("ComparisonPanel for Lab 8", () => {
     expect(rk2).toMatch(/^3\.4281616932\d*8\.402e-3$/);
     expect(euler).toMatch(/^3\.18748492\d*2\.491e-1$/);
     expect(textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "")).toBe(
-      "Heun's method, h = 0.1|Runge–Kutta method of order 2, h = 0.1|Euler's method, h = 0.1",
+      "Heun's method|Runge–Kutta method of order 2|Euler's method",
     );
+    // Three method columns fit a tablet: only a phone stacks the table.
+    expect(html).toMatch(/<thead[^>]*max-sm:hidden/);
+    expect(html).not.toContain("max-lg:hidden");
     expect(textOf(html)).toContain("1 + h + h²/2");
   });
 
@@ -661,12 +664,14 @@ describe("ComparisonPanel for Lab 8", () => {
     expect(last[5]).toMatch(/8\.402e-3$/);
     expect(last[6]).toBe(last[5]);
     expect(textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "").split("|")).toEqual([
-      "Metoda Runge–Simpson, h = 0.1",
-      "Metoda lui Runge, h = 0.1",
-      "Metoda lui Euler, h = 0.1",
-      "Metoda lui Heun, h = 0.1",
-      "Metoda Runge–Kutta de ordinul 2, h = 0.1",
+      "Metoda Runge–Simpson",
+      "Metoda lui Runge",
+      "Metoda lui Euler",
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
     ]);
+    // Five method columns are too wide for a tablet, so the table stacks below lg as well.
+    expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
     expect(textOf(html)).toContain("1 + h + h²/2 + h³/6");
   });
 });

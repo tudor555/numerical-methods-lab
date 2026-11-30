@@ -31,7 +31,13 @@ import { Tex } from "./formula";
 import { PlotlyChart } from "./plotly-chart";
 import { useChartLabels } from "./results-common";
 import { runErrorKey, STATUS_STYLE, systemErrorKey } from "./status";
-import { CARD_LAYOUT, CellLabel, useIsPhone } from "./table-layout";
+import {
+  CARD_LAYOUT,
+  CellLabel,
+  useIsBelowLarge,
+  useIsPhone,
+  WIDE_CARD_LAYOUT,
+} from "./table-layout";
 
 /**
  * One ε cell: n and the last iterate (a number, or a point for a system), or the error. Wide
@@ -346,27 +352,32 @@ export function NodeComparisonResults({
 }) {
   const { t } = useI18n();
   const phone = useIsPhone();
+  const belowLarge = useIsBelowLarge();
   const labels = useChartLabels();
   const exact = cells.find((cell) => cell?.exact)?.exact;
   const nodes = sharedNodes(cells);
-  const runs = useMemo(
-    () =>
-      comparison.rows.map((row, k) => {
-        const method = findComparisonMethod(lab, row.methodId);
-        const preset = findComparisonPreset(lab, row.presetId);
-        const cell = cells[k];
-        const name = method ? t(method.nameKey) : row.methodId;
-        return {
-          key: `${row.methodId}-${row.presetId}`,
-          name,
-          tex: preset?.tex,
-          // Plain text for the chart legend, which can't show TeX.
-          legend: cell ? `${name}, h = ${formatValue(cell.result.h)}` : name,
-          cell,
-        };
-      }),
-    [lab, comparison, cells, t],
-  );
+  // Four or more method columns are too wide for a tablet, so such a table stacks there too.
+  const wide = comparison.rows.length >= 4;
+  const layout = wide ? WIDE_CARD_LAYOUT : CARD_LAYOUT;
+  const stacked = wide ? belowLarge : phone;
+  const runs = useMemo(() => {
+    // The legend names h only when the runs differ in it; a shared h would just crowd a phone.
+    const steps = new Set(cells.flatMap((cell) => (cell ? [cell.result.h] : [])));
+    return comparison.rows.map((row, k) => {
+      const method = findComparisonMethod(lab, row.methodId);
+      const preset = findComparisonPreset(lab, row.presetId);
+      const cell = cells[k];
+      const name = method ? t(method.nameKey) : row.methodId;
+      return {
+        key: `${row.methodId}-${row.presetId}`,
+        name,
+        tex: preset?.tex,
+        // Plain text for the chart legend, which can't show TeX.
+        legend: cell && steps.size > 1 ? `${name}, h = ${formatValue(cell.result.h)}` : name,
+        cell,
+      };
+    });
+  }, [lab, comparison, cells, t]);
   const errorChart = useMemo(() => {
     if (!exact) return null;
     const series = runs.flatMap((run): CauchyErrorSeries[] =>
@@ -413,9 +424,14 @@ export function NodeComparisonResults({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="border-border bg-card max-h-[28rem] overflow-auto rounded-xl border max-sm:max-h-[70vh]">
-        <Table className={cn("font-mono text-sm tabular-nums", CARD_LAYOUT.table)}>
-          <TableHeader className={cn("bg-raised sticky top-0 z-10", CARD_LAYOUT.header)}>
+      <div
+        className={cn(
+          "border-border bg-card max-h-[28rem] overflow-auto rounded-xl border max-sm:max-h-[70vh]",
+          wide && "max-lg:max-h-[70vh]",
+        )}
+      >
+        <Table className={cn("font-mono text-sm tabular-nums", layout.table)}>
+          <TableHeader className={cn("bg-raised sticky top-0 z-10", layout.header)}>
             <TableRow className="hover:bg-transparent">
               {columns.map((column) => (
                 <TableHead
@@ -427,12 +443,12 @@ export function NodeComparisonResults({
               ))}
             </TableRow>
           </TableHeader>
-          <TableBody className={CARD_LAYOUT.body}>
+          <TableBody className={layout.body}>
             {nodes.map((node, i) => (
-              <TableRow key={i} className={CARD_LAYOUT.row}>
+              <TableRow key={i} className={layout.row}>
                 {columns.map((column) => (
-                  <TableCell key={column.id} className={cn("text-right", CARD_LAYOUT.cell)}>
-                    <CellLabel phone={phone}>{column.header}</CellLabel>
+                  <TableCell key={column.id} className={cn("text-right", layout.cell)}>
+                    <CellLabel phone={stacked}>{column.header}</CellLabel>
                     {column.value(node)}
                   </TableCell>
                 ))}

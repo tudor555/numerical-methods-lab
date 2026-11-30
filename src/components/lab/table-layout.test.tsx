@@ -28,6 +28,8 @@ describe("iteration tables on a phone", () => {
     expect(html).toMatch(/<thead[^>]*max-sm:hidden/);
     expect(texOf(firstRow(html))).toEqual(["n", "x_n", "f(x_n)", "|x_n - x_{n-1}|"]);
     expect(firstRow(html)).toContain("max-sm:flex");
+    // A long label wraps inside the card instead of pushing the value past its edge.
+    expect(firstRow(html)).toContain("max-sm:whitespace-normal");
   });
 
   it("labels the x and y halves of each paired system column", () => {
