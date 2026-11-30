@@ -12,6 +12,13 @@ import type { NodeComparison } from "@/labs/types";
 import type { ScalarRunResult } from "@/lib/methods/types";
 import { count, elements, render, texOf, textOf } from "@/test/render";
 
+// Server rendering has no viewport, so the screen width is set here; both default to a desktop.
+const screen = vi.hoisted(() => ({ phone: false, belowLarge: false }));
+vi.mock("./table-layout", async (original) => ({
+  ...(await original<typeof import("./table-layout")>()),
+  useIsPhone: () => screen.phone,
+  useIsBelowLarge: () => screen.belowLarge,
+}));
 vi.mock("./plotly-chart", () => ({
   PlotlyChart: ({ title, spec }: { title: string; spec: { traces: { name?: string }[] } }) => (
     <figure data-traces={spec.traces.map((t) => t.name ?? "").join("|")}>{title}</figure>
@@ -673,6 +680,43 @@ describe("ComparisonPanel for Lab 8", () => {
     // Five method columns are too wide for a tablet, so the table stacks below lg as well.
     expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
     expect(textOf(html)).toContain("1 + h + h²/2 + h³/6");
+  });
+});
+
+describe("NodeComparisonResults on a tablet", () => {
+  const firstRowTex = (lab: typeof lab8, id: string) => {
+    const comparison = lab.comparisons.find((c) => c.id === id) as NodeComparison;
+    const html = render(
+      <NodeComparisonResults
+        lab={lab}
+        comparison={comparison}
+        cells={runNodeComparison(lab, comparison)}
+      />,
+    );
+    return texOf(elements(html.slice(html.indexOf("<tbody")), "tr")[0]);
+  };
+
+  it("labels each cell of a 5-method table, which stacks below lg, but not of a 3-method one", () => {
+    screen.belowLarge = true;
+    try {
+      // Order-3: x, the exact value and five methods, each cell labelled with its column.
+      expect(firstRowTex(lab8, "order-3")).toEqual(
+        expect.arrayContaining(["x_i", "y(x_i)", "h = \\frac{1}{10},\\ n = 10"]),
+      );
+      // Order-2 fits a tablet as a table, so its cells carry no labels there.
+      expect(firstRowTex(lab8, "order-2")).toEqual([]);
+    } finally {
+      screen.belowLarge = false;
+    }
+  });
+
+  it("labels a 3-method table's cells on a phone", () => {
+    screen.phone = true;
+    try {
+      expect(firstRowTex(lab8, "order-2")).toEqual(expect.arrayContaining(["x_i", "y(x_i)"]));
+    } finally {
+      screen.phone = false;
+    }
   });
 });
 

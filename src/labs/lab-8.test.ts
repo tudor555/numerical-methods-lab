@@ -209,8 +209,10 @@ describe("Lab 8 runs", () => {
     ["8c", 9.9802988],
     ["8d", 9.9788551],
   ])("%s differs from the others on y′ = x² − y, T = 4, n = 16: y₁₆ = %f", (methodId, yn) => {
-    const r = prepare(methodId, { f: "x^2 - y", T: "4", n: "16", exact: "" }).run();
-    expect(r.result).toBeCloseTo(yn, 7);
+    const prepared = prepare(methodId, { f: "x^2 - y", T: "4", n: "16", exact: "" });
+    // Without an exact solution the run still completes; it just has nothing to compare with.
+    expect(prepared.exact).toBeUndefined();
+    expect(prepared.run().result).toBeCloseTo(yn, 7);
   });
 
   it.each([
