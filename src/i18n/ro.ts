@@ -580,4 +580,66 @@ export const ro: Record<MessageKey, string> = {
     "Rezolvă problema y′ = y + x, y(0) = 1 pe [0; 1], cu h = 0,1, prin metoda lui Euler, metoda modificată a lui Euler și metoda Euler–Heun și compară, în fiecare nod, cele trei aproximații cu soluția exactă y = 2eˣ − x − 1.",
   "lab7.compare.example.note":
     "Coloanele metodei modificate și ale metodei Euler–Heun coincid, așa cum e de așteptat: pentru un f liniar, cum este y + x, ambele metode înmulțesc la fiecare pas y + x + 1 cu 1 + h + h²/2, deci dau aceleași valori yᵢ.",
+  "lab8.intro":
+    "Rezolvă problema Cauchy y′ = f(x, y), y(x₀) = y₀ în noduri echidistante prin patru metode de tip Runge–Kutta: metoda lui Heun și metoda Runge–Kutta de ordinul 2, precum și metoda Runge–Simpson și metoda lui Runge, ambele de ordinul 3. Compară apoi aproximațiile, nod cu nod, cu soluția exactă și cu metoda lui Euler.",
+  "lab8.method.heun.tab": "8a · Heun",
+  "lab8.method.heun.title": "Metoda lui K. Heun",
+  "lab8.method.heun.name": "Metoda lui Heun",
+  "lab8.method.heun.idea":
+    "Pasul folosește două pante. $K_1$ este panta din nod. Un pas Euler de lungime $2h/3$ pe această pantă dă punctul în care se calculează a doua pantă, $K_2$. Pasul combină apoi cele două pante cu ponderile $1 : 3$:",
+  "lab8.method.heun.steps":
+    "Intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Se afișează $y_1, \\dots, y_n$, aproximațiile valorilor $y(x_1), \\dots, y(x_n)$. Un pas costă două valori ale lui $f$, iar metoda este de ordinul doi: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ patru ori.",
+  "lab8.method.heun.failure":
+    "Dacă $f$ nu este definită într-un nod sau în punctul $(x_{i-1} + 2h/3; y_{i-1} + (2h/3)K_1)$, de pildă din cauza unui radical dintr-un număr negativ, metoda se oprește cu eroare și păstrează nodurile calculate până atunci. Dacă $|y_i|$ depășește $10^{100}$, aproximațiile cresc nemărginit, iar metoda se oprește de asemenea.",
+  "lab8.method.heun.chart":
+    "Primul grafic arată valorile $y_i$ calculate în fiecare nod. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, ca să vezi cât de aproape sunt punctele de curbă. Tot atunci apare un al doilea grafic, cu eroarea $|y(x_i) - y_i|$ din fiecare nod. Axa lui verticală este pe scară logaritmică, ca să se vadă și erorile foarte mici.",
+  "lab8.method.rk2.tab": "8b · RK de ordinul 2",
+  "lab8.method.rk2.title": "Metoda Runge–Kutta de ordinul 2",
+  "lab8.method.rk2.name": "Metoda Runge–Kutta de ordinul 2",
+  "lab8.method.rk2.idea":
+    "Metoda folosește tot două pante pe pas, ca metoda lui Heun, dar le așază altfel. A doua pantă, $K_2$, se calculează după un pas Euler de lungime $3h/4$ pe panta $K_1$, iar pasul combină cele două pante cu ponderile $1 : 2$:",
+  "lab8.method.rk2.steps":
+    "Ca la metoda lui Heun, intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Un pas costă două valori ale lui $f$, iar metoda este de ordinul doi: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ patru ori.",
+  "lab8.method.rk2.failure":
+    "Dacă $f$ nu este definită într-un nod sau în punctul $(x_{i-1} + 3h/4; y_{i-1} + (3h/4)K_1)$, de pildă din cauza unui radical dintr-un număr negativ, metoda se oprește cu eroare și păstrează nodurile calculate până atunci. Dacă $|y_i|$ depășește $10^{100}$, aproximațiile cresc nemărginit, iar metoda se oprește de asemenea.",
+  "lab8.method.rk2.chart":
+    "Primul grafic arată valorile $y_i$ calculate în fiecare nod. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, ca să vezi cât de aproape sunt punctele de curbă. Tot atunci apare un al doilea grafic, cu eroarea $|y(x_i) - y_i|$ din fiecare nod. Axa lui verticală este pe scară logaritmică, ca să se vadă și erorile foarte mici.",
+  "lab8.method.simpson.tab": "8c · Runge–Simpson",
+  "lab8.method.simpson.title": "Metoda Runge–Simpson",
+  "lab8.method.simpson.name": "Metoda Runge–Simpson",
+  "lab8.method.simpson.idea":
+    "Trei pante pe pas: $K_1$ în nod, $K_2$ la mijlocul pasului și $K_3$ la capătul lui. Ele se combină cu ponderile $1, 4, 1$ din formula lui Simpson, de unde și numele metodei:",
+  "lab8.method.simpson.steps":
+    "Ca la metodele de ordinul doi, intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Un pas costă trei valori ale lui $f$, iar metoda este de ordinul trei: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ opt ori.",
+  "lab8.method.simpson.failure":
+    "Dacă $f$ nu este definită într-un nod sau într-unul dintre punctele în care se calculează $K_2$ și $K_3$, de pildă din cauza unui radical dintr-un număr negativ, metoda se oprește cu eroare și păstrează nodurile calculate până atunci. Dacă $|y_i|$ depășește $10^{100}$, aproximațiile cresc nemărginit, iar metoda se oprește de asemenea.",
+  "lab8.method.simpson.chart":
+    "Primul grafic arată valorile $y_i$ calculate în fiecare nod. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, ca să vezi cât de aproape sunt punctele de curbă. Tot atunci apare un al doilea grafic, cu eroarea $|y(x_i) - y_i|$ din fiecare nod. Axa lui verticală este pe scară logaritmică, ca să se vadă și erorile foarte mici.",
+  "lab8.method.runge.tab": "8d · Runge",
+  "lab8.method.runge.title": "Metoda lui C. Runge",
+  "lab8.method.runge.name": "Metoda lui Runge",
+  "lab8.method.runge.idea":
+    "Metoda lui Runge folosește tot ponderile $1, 4, 1$ ale lui Simpson, dar ajunge la panta de la capătul pasului în două etape. Un pas Euler pe panta $K_1$ dă $K_3$, iar un al doilea pas din nod, pe panta $K_3$, dă $K_4$, care ocupă locul pe care $K_3$ îl are în metoda Runge–Simpson:",
+  "lab8.method.runge.steps":
+    "Ca la metodele de ordinul doi, intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Un pas costă patru valori ale lui $f$, cu una mai mult decât metoda Runge–Simpson, iar metoda este de ordinul trei: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ opt ori.",
+  "lab8.method.runge.failure":
+    "Dacă $f$ nu este definită într-un nod sau într-unul dintre punctele în care se calculează $K_2$, $K_3$ și $K_4$, de pildă din cauza unui radical dintr-un număr negativ, metoda se oprește cu eroare și păstrează nodurile calculate până atunci. Dacă $|y_i|$ depășește $10^{100}$, aproximațiile cresc nemărginit, iar metoda se oprește de asemenea.",
+  "lab8.method.runge.chart":
+    "Primul grafic arată valorile $y_i$ calculate în fiecare nod. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, ca să vezi cât de aproape sunt punctele de curbă. Tot atunci apare un al doilea grafic, cu eroarea $|y(x_i) - y_i|$ din fiecare nod. Axa lui verticală este pe scară logaritmică, ca să se vadă și erorile foarte mici.",
+  "lab8.preset.exampleHeun": "Exemplu numeric: y′ = y + x, h = 0,1",
+  "lab8.preset.exampleRk2": "Exemplu numeric: y′ = y + x, h = 0,1",
+  "lab8.preset.exampleSimpson": "Exemplu numeric: y′ = y + x, h = 0,1",
+  "lab8.preset.exampleRunge": "Exemplu numeric: y′ = y + x, h = 0,1",
+  "lab8.compare.order2":
+    "Exemplu numeric: metoda lui Heun, metoda Runge–Kutta de ordinul 2 și metoda lui Euler pentru y′ = y + x",
+  "lab8.compare.order2.task":
+    "Aproximează valorile soluției problemei y′ = y + x, y(0) = 1 în nodurile xᵢ, i = 1, …, 10, prin metoda lui Heun și metoda Runge–Kutta de ordinul 2, cu h = 0,1, și compară-le cu valorile soluției exacte y = 2eˣ − x − 1 în aceste noduri. Compară apoi rezultatele cu cele obținute prin metoda lui Euler.",
+  "lab8.compare.order2.note":
+    "Coloanele metodei lui Heun și ale metodei Runge–Kutta de ordinul 2 coincid, așa cum e de așteptat: pentru un f liniar, cum este y + x, ambele metode înmulțesc la fiecare pas y + x + 1 cu 1 + h + h²/2, deci dau aceleași valori yᵢ. În x = 1, eroarea lor este de aproximativ 0,0084, iar cea a metodei lui Euler de aproximativ 0,249, de circa 30 de ori mai mare.",
+  "lab8.compare.order3":
+    "Exemplu numeric: metodele Runge–Simpson și Runge, comparate cu metoda lui Euler și cu metodele de ordinul 2, pentru y′ = y + x",
+  "lab8.compare.order3.task":
+    "Aproximează valorile soluției problemei y′ = y + x, y(0) = 1 în nodurile xᵢ, i = 1, …, 10, prin metodele Runge–Kutta de ordinul 3 (Runge–Simpson și Runge), cu h = 0,1, și compară-le cu valorile soluției exacte y = 2eˣ − x − 1 în aceste noduri. Compară apoi rezultatele cu cele obținute prin metoda lui Euler și prin metodele Runge–Kutta de ordinul 2 (metoda lui Heun și metoda Runge–Kutta de ordinul 2).",
+  "lab8.compare.order3.note":
+    "Coloanele metodelor Runge–Simpson și Runge coincid, la fel și cele ale metodei lui Heun și ale metodei Runge–Kutta de ordinul 2: pentru un f liniar, cum este y + x, ambele metode de ordinul 3 înmulțesc la fiecare pas y + x + 1 cu 1 + h + h²/2 + h³/6, iar ambele metode de ordinul 2 cu 1 + h + h²/2. În x = 1, eroarea este de aproximativ 0,00021 la metodele de ordinul 3, 0,0084 la cele de ordinul 2 și 0,249 la metoda lui Euler: cu h = 0,1, fiecare ordin în plus micșorează eroarea de 30–40 de ori.",
 };

@@ -115,7 +115,13 @@ All methods use K₁ = f(xᵢ₋₁, yᵢ₋₁) and the shared node rules.
 **8d. Runge (1895, order 3).** K₂ = f(x + h/2, y + (h/2)K₁), K₃ = f(x + h, y + hK₁), K₄ = f(x + h, y + hK₃). yᵢ = yᵢ₋₁ + (h/6)(K₁ + 4K₂ + K₄).
 Here x and y mean xᵢ₋₁ and yᵢ₋₁.
 
-Example: y′ = y + x, y(0) = 1, [0, 1], h = 0.1. Exact y = 2eˣ − x − 1. Compare 8a–8d with each other and with Euler.
+Numerical examples (unnumbered in the lab), all on y′ = y + x, y(0) = 1, [0, 1], h = 0.1 (n = 10), exact y = 2eˣ − x − 1. One preset per method: `example-heun` (8a), `example-rk2` (8b), `example-simpson` (8c), `example-runge` (8d), each its tab's default.
+
+1. 8a alone against the exact solution: the `example-heun` run, whose node table already shows y(xᵢ) and the error. y₁ = 1.11, y₁₀ = 3.4281617, error 8.4019637·10⁻³.
+2. 8a and 8b against the exact solution, then against Euler: comparison `order-2`, rows Heun, RK2, Euler (Lab 7's 7a, comparison-only, preset `example-euler`). 8b matches 8a; Euler's error at x = 1 is 0.2490787.
+3. 8c and 8d against the exact solution, then against Euler and the order-2 methods: comparison `order-3`, rows Simpson, Runge, Euler, Heun, RK2. Both give y₁ = 1.1103333, y₁₀ = 3.4363545, error 2.0913195·10⁻⁴.
+
+On this linear f, every step multiplies y + x + 1 by 1 + h + h²/2 (8a, 8b, as Lab 7's 7b, 7c) or 1 + h + h²/2 + h³/6 (8c, 8d), so each pair gives the same yᵢ; both cards' notes say so. On y′ = x² − y, y(0) = 1, T = 4, n = 16 the four differ: y₁₆ = 10.0040917 / 10.0070105 / 9.9802988 / 9.9788551.
 
 ## Lab 9: Runge–Kutta methods of order 4
 

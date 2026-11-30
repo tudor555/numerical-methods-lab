@@ -6,11 +6,19 @@ import { lab4 } from "@/labs/lab-4";
 import { lab5 } from "@/labs/lab-5";
 import { lab6 } from "@/labs/lab-6";
 import { lab7 } from "@/labs/lab-7";
+import { lab8 } from "@/labs/lab-8";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
 import type { ScalarRunResult } from "@/lib/methods/types";
 import { count, elements, render, texOf, textOf } from "@/test/render";
 
+// Server rendering has no viewport, so the screen width is set here; both default to a desktop.
+const screen = vi.hoisted(() => ({ phone: false, belowLarge: false }));
+vi.mock("./table-layout", async (original) => ({
+  ...(await original<typeof import("./table-layout")>()),
+  useIsPhone: () => screen.phone,
+  useIsBelowLarge: () => screen.belowLarge,
+}));
 vi.mock("./plotly-chart", () => ({
   PlotlyChart: ({ title, spec }: { title: string; spec: { traces: { name?: string }[] } }) => (
     <figure data-traces={spec.traces.map((t) => t.name ?? "").join("|")}>{title}</figure>
@@ -536,7 +544,7 @@ describe("ComparisonPanel for Lab 7", () => {
     expect(last[4]).toMatch(/5\.926e-2$/);
   });
 
-  it("ex. 1 charts the three errors against x and explains the table", () => {
+  it("ex. 1 charts the three errors against x, naming each h since the runs differ in it", () => {
     const html = results("ex1");
     expect(elements(html, "figure").map(textOf)).toEqual([
       "Error |y(xᵢ) − yᵢ| at the nodes, on a log scale",
@@ -587,6 +595,128 @@ describe("ComparisonPanel for Lab 7", () => {
     const rows = bodyRows(html);
     expect(cellTexts(rows[0])).toEqual(["0.1", "1.1", "—", "1.1"]);
     expect(cellTexts(rows[5])[3]).toBe("—");
+  });
+});
+
+describe("ComparisonPanel for Lab 8", () => {
+  const nodeComparison = (id: string): NodeComparison => {
+    const found = lab8.comparisons.find((c) => c.id === id);
+    if (found?.kind !== "nodes") throw new Error(id);
+    return found;
+  };
+  const results = (id: string, lang: "en" | "ro" = "en") =>
+    render(
+      <NodeComparisonResults
+        lab={lab8}
+        comparison={nodeComparison(id)}
+        cells={runNodeComparison(lab8, nodeComparison(id))}
+      />,
+      lang,
+    );
+  const bodyRows = (html: string) => elements(html.slice(html.indexOf("<tbody")), "tr");
+  const cellTexts = (row: string) => elements(row, "td").map((cell) => textOf(cell));
+
+  it("shows the order-2 and order-3 comparisons, each with its task, Euler listed in its row", () => {
+    const html = render(<ComparisonPanel lab={lab8} />, "ro");
+    expect(elements(html, "h3").map(textOf)).toEqual([
+      "Exemplu numeric: metoda lui Heun, metoda Runge–Kutta de ordinul 2 și metoda lui Euler pentru y′ = y + x",
+      "Exemplu numeric: metodele Runge–Simpson și Runge, comparate cu metoda lui Euler și cu metodele de ordinul 2, pentru y′ = y + x",
+    ]);
+    const [order2, order3] = cards(html);
+    for (const card of [order2, order3]) {
+      expect(textOf(card)).toContain("Cerința:");
+      expect(textOf(card)).not.toContain("Precizia");
+    }
+    expect(elements(order2, "dt").map(textOf)).toEqual([
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
+      "Metoda lui Euler",
+    ]);
+    expect(elements(order3, "dt").map(textOf)).toEqual([
+      "Metoda Runge–Simpson",
+      "Metoda lui Runge",
+      "Metoda lui Euler",
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
+    ]);
+  });
+
+  it("order-2 shows Heun, RK2 and Euler at x₁…x₁₀ with the exact value, and why the first two match", () => {
+    const html = results("order-2");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    const [x, exact, heun, rk2, euler] = cellTexts(rows[9]);
+    expect([x, exact]).toEqual(["1", expect.stringMatching(/^3\.43656365/)]);
+    expect(heun).toMatch(/^3\.4281616932\d*8\.402e-3$/);
+    expect(rk2).toMatch(/^3\.4281616932\d*8\.402e-3$/);
+    expect(euler).toMatch(/^3\.18748492\d*2\.491e-1$/);
+    expect(textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "")).toBe(
+      "Heun's method|Runge–Kutta method of order 2|Euler's method",
+    );
+    // Three method columns fit a tablet: only a phone stacks the table.
+    expect(html).toMatch(/<thead[^>]*max-sm:hidden/);
+    expect(html).not.toContain("max-lg:hidden");
+    expect(textOf(html)).toContain("1 + h + h²/2");
+  });
+
+  it("order-3 charts five error lines, in the lab's order, and explains both matching pairs", () => {
+    const html = results("order-3", "ro");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    const last = cellTexts(rows[9]);
+    expect(last).toHaveLength(7);
+    expect(last[2]).toMatch(/2\.091e-4$/);
+    expect(last[3]).toBe(last[2]);
+    expect(last[4]).toMatch(/^3\.18748492\d*2\.491e-1$/);
+    expect(last[5]).toMatch(/8\.402e-3$/);
+    expect(last[6]).toBe(last[5]);
+    expect(textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "").split("|")).toEqual([
+      "Metoda Runge–Simpson",
+      "Metoda lui Runge",
+      "Metoda lui Euler",
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
+    ]);
+    // Five method columns are too wide for a tablet, so the table stacks below lg as well.
+    expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
+    expect(textOf(html)).toContain("1 + h + h²/2 + h³/6");
+  });
+});
+
+describe("NodeComparisonResults on a tablet", () => {
+  const firstRowTex = (lab: typeof lab8, id: string) => {
+    const comparison = lab.comparisons.find((c) => c.id === id) as NodeComparison;
+    const html = render(
+      <NodeComparisonResults
+        lab={lab}
+        comparison={comparison}
+        cells={runNodeComparison(lab, comparison)}
+      />,
+    );
+    return texOf(elements(html.slice(html.indexOf("<tbody")), "tr")[0]);
+  };
+
+  it("labels each cell of a 5-method table, which stacks below lg, but not of a 3-method one", () => {
+    screen.belowLarge = true;
+    try {
+      // Order-3: x, the exact value and five methods, each cell labelled with its column.
+      expect(firstRowTex(lab8, "order-3")).toEqual(
+        expect.arrayContaining(["x_i", "y(x_i)", "h = \\frac{1}{10},\\ n = 10"]),
+      );
+      // Order-2 fits a tablet as a table, so its cells carry no labels there.
+      expect(firstRowTex(lab8, "order-2")).toEqual([]);
+    } finally {
+      screen.belowLarge = false;
+    }
+  });
+
+  it("labels a 3-method table's cells on a phone", () => {
+    screen.phone = true;
+    try {
+      expect(firstRowTex(lab8, "order-2")).toEqual(expect.arrayContaining(["x_i", "y(x_i)"]));
+    } finally {
+      screen.phone = false;
+    }
   });
 });
 

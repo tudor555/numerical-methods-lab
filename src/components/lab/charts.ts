@@ -686,22 +686,39 @@ export function nodeError(row: CauchyNodeRow, exact: (x: number) => number): num
   }
 }
 
-const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text];
-/** Dashes for the second and later rounds of colors; the first round is solid, solid, dotted. */
-const ROUND_DASHES = ["dash", "dashdot", "longdash", "longdashdot"] as const;
+/** Five line colors: the theme's orange, sky, cream and green, plus a violet. */
+const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text, "#6BDB8F", "#C59BFF"];
+/** Six dashes, so (color, dash) pairs stay distinct for 30 runs and neighbours never share a dash. */
+const SERIES_DASHES = [undefined, "dash", "dot", "dashdot", "longdash", "longdashdot"] as const;
+
+export interface SeriesStyle {
+  color: string;
+  dash?: (typeof SERIES_DASHES)[number];
+  marker: {
+    symbol: "circle" | "circle-open";
+    size: number;
+    color: string;
+    line?: { color: string; width: number };
+  };
+}
+
+/** A run with more error points than this draws its markers at {@link DENSE_SCALE} of their size. */
+const DENSE_POINTS = 20;
+const DENSE_SCALE = 0.6;
 
 /**
- * The color and dash of the k-th run's line, distinct for the first 15 runs (Lab 8 compares five).
- * The third run is dotted, so a line that matches another one (7b and 7c on y + x) still shows.
+ * The line and marker of the k-th run. On y + x some runs give equal values (7b and 7c, Heun and
+ * RK2, Runge–Simpson and Runge), and each one sits on the run before it. So even runs get a small
+ * filled dot and odd runs a large ring: where two points coincide, the ring circles the dot.
  */
-export function seriesStyle(k: number): {
-  color: string;
-  dash?: (typeof ROUND_DASHES)[number] | "dot";
-} {
+export function seriesStyle(k: number): SeriesStyle {
   const color = SERIES_COLORS[k % SERIES_COLORS.length];
-  const round = Math.floor(k / SERIES_COLORS.length);
-  if (round === 0) return { color, dash: k === 2 ? "dot" : undefined };
-  return { color, dash: ROUND_DASHES[(round - 1) % ROUND_DASHES.length] };
+  const dash = SERIES_DASHES[k % SERIES_DASHES.length];
+  const marker: SeriesStyle["marker"] =
+    k % 2 === 0
+      ? { symbol: "circle", size: 7, color }
+      : { symbol: "circle-open", size: 12, color, line: { color, width: 2 } };
+  return { color, dash, marker };
 }
 
 /**
@@ -717,7 +734,9 @@ export function buildCauchyErrorChart(
       const error = row.i >= 1 ? nodeError(row, exact) : null;
       return error !== null && error > 0 ? [{ i: row.i, x: row.x, error }] : [];
     });
-    const { color, dash } = seriesStyle(k);
+    const { color, dash, marker } = seriesStyle(k);
+    // Past 20 points (Lab 7's h = 1/8 and 1/16 runs) full-size rings overlap into a chain on a phone.
+    const dense = points.length > DENSE_POINTS;
     return {
       count: points.length,
       trace: {
@@ -728,7 +747,7 @@ export function buildCauchyErrorChart(
         y: points.map((p) => p.error),
         customdata: points.map((p) => p.i),
         line: { color, width: 2, dash },
-        marker: { color, size: 6 },
+        marker: dense ? { ...marker, size: Math.round(marker.size * DENSE_SCALE) } : marker,
         hovertemplate: `${name}<br>i = %{customdata}<br>xᵢ = %{x:.6g}<br>|y(xᵢ) − yᵢ| = %{y:.3e}<extra></extra>`,
       } satisfies Data,
     };

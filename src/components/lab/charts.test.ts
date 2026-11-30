@@ -856,31 +856,72 @@ describe("buildCauchyErrorChart", () => {
 describe("buildCauchyErrorChart with many runs", () => {
   interface StyledTrace extends Trace {
     line: { color: string; dash?: string };
+    marker: { symbol: string; size: number };
   }
 
-  it("keeps the first three styles and gives every one of five or more runs its own line", () => {
-    const series = Array.from({ length: 8 }, (_, k) => ({
+  const fiveRuns = () => {
+    const series = Array.from({ length: 5 }, (_, k) => ({
       name: `run ${k}`,
       rows: nodes,
       exact: (x: number) => 2 + x,
     }));
-    const spec = buildCauchyErrorChart(series, labels);
-    const lines = (spec?.traces as StyledTrace[]).map((t) => t.line);
-    expect(lines.slice(0, 3)).toEqual([
+    return buildCauchyErrorChart(series, labels)?.traces as StyledTrace[];
+  };
+
+  it("gives each of Lab 8's five lines its own color and dash, with alternating dots and rings", () => {
+    const traces = fiveRuns();
+    expect(traces.map((t) => t.line)).toEqual([
       { color: "#FF6A1A", width: 2, dash: undefined },
-      { color: "#7FD1FF", width: 2, dash: undefined },
+      { color: "#7FD1FF", width: 2, dash: "dash" },
       { color: "#F3EEE9", width: 2, dash: "dot" },
+      { color: "#6BDB8F", width: 2, dash: "dashdot" },
+      { color: "#C59BFF", width: 2, dash: "longdash" },
     ]);
-    const styles = lines.map((line) => `${line.color} ${line.dash ?? "solid"}`);
-    expect(new Set(styles).size).toBe(8);
+    expect(traces.map((t) => t.marker.symbol)).toEqual([
+      "circle",
+      "circle-open",
+      "circle",
+      "circle-open",
+      "circle",
+    ]);
   });
 
-  it("stays distinct for the first 15 runs", () => {
-    const styles = Array.from({ length: 15 }, (_, k) => {
+  it("rings each run's points with the next run's larger hollow marker, so equal values both show", () => {
+    for (let k = 1; k < 10; k++) {
+      const [earlier, later] = [seriesStyle(k - 1).marker, seriesStyle(k).marker];
+      const hollow = k % 2 === 1 ? later : earlier;
+      const filled = k % 2 === 1 ? earlier : later;
+      expect(hollow.symbol, `run ${k}`).toMatch(/-open$/);
+      expect(filled.symbol, `run ${k}`).not.toMatch(/-open$/);
+      expect(hollow.size, `run ${k}`).toBeGreaterThan(filled.size);
+    }
+  });
+
+  it("shrinks a run's markers past 20 error points, keeping each ring larger than its dot", () => {
+    const rowsOf = (n: number): CauchyNodeRow[] =>
+      Array.from({ length: n + 1 }, (_, i) => ({ i, x: i / n, y: 1 }));
+    const sizes = (n: number) =>
+      (
+        buildCauchyErrorChart(
+          [0, 1].map((k) => ({ name: `run ${k}`, rows: rowsOf(n), exact: () => 2 })),
+          labels,
+        )?.traces as StyledTrace[]
+      ).map((t) => t.marker.size);
+    expect(sizes(20)).toEqual([7, 12]);
+    const [dot, ring] = sizes(21);
+    expect([dot, ring]).toEqual([4, 7]);
+    expect(ring).toBeGreaterThan(dot);
+  });
+
+  it("gives each run a dash unlike the run before it, and stays distinct for the first 30 runs", () => {
+    for (let k = 1; k < 30; k++) {
+      expect(seriesStyle(k).dash, `run ${k}`).not.toBe(seriesStyle(k - 1).dash);
+    }
+    const styles = Array.from({ length: 30 }, (_, k) => {
       const { color, dash } = seriesStyle(k);
       return `${color} ${dash ?? "solid"}`;
     });
-    expect(new Set(styles).size).toBe(15);
+    expect(new Set(styles).size).toBe(30);
   });
 });
 
