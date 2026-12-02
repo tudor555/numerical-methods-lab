@@ -125,13 +125,18 @@ On this linear f, every step multiplies y + x + 1 by 1 + h + h²/2 (8a, 8b, as L
 
 ## Lab 9: Runge–Kutta methods of order 4
 
-**9a. Classic RK4 (Kutta).** K₁ = h f(x, y), K₂ = h f(x + h/2, y + K₁/2), K₃ = h f(x + h/2, y + K₂/2), K₄ = h f(x + h, y + K₃). yᵢ = yᵢ₋₁ + (K₁ + 2K₂ + 2K₃ + K₄)/6.
+Uses the shared node rules for the Cauchy problem; x and y mean xᵢ₋₁ and yᵢ₋₁.
+**9a. Classic RK4 (Kutta).** K₁ = h f(x, y), K₂ = h f(x + h/2, y + K₁/2), K₃ = h f(x + h/2, y + K₂/2), K₄ = h f(x + h, y + K₃). yᵢ = yᵢ₋₁ + (K₁ + 2K₂ + 2K₃ + K₄)/6. The K's include h, as the lab writes them.
 **9b. RK "3/8 rule".** K₁ = f(x, y), K₂ = f(x + h/3, y + (h/3)K₁), K₃ = f(x + 2h/3, y + h(−K₁/3 + K₂)), K₄ = f(x + h, y + h(K₁ − K₂ + K₃)). yᵢ = yᵢ₋₁ + (h/8)(K₁ + 3K₂ + 3K₃ + K₄).
 
 Examples:
 
-1. 9a and 9b: y′ = y + x, y(0) = 1, [0, 1], h = 0.1. Exact y = 2eˣ − x − 1. Compare with Heun and with RK of orders 2 and 3.
-2. 9a: y′ = 1/(1 + x²) − 2y², y(0) = 0, [0, 4], h = 1/4 (n = 16). Exact y = x/(1 + x²). Watch how the error grows with distance from x₀.
+1. 9a: y′ = y + x, y(0) = 1, [0, 1], h = 0.1 (n = 10), exact y = 2eˣ − x − 1. Preset `ex1`, 9a's default. y₁ = 1.1103417, y₁₀ = 3.4365595, error 4.1686478·10⁻⁶. Compared with Heun and with RK of orders 2 and 3 in comparison `ex1`: rows 9a, then Lab 8's 8a, 8b, 8c, 8d (comparison-only, presets `example-heun`, `example-rk2`, `example-simpson`, `example-runge`, the same problem).
+2. 9a: y′ = 1/(1 + x²) − 2y², y(0) = 0 (the lab writes "y′(0) = 0"), [0, 4], h = 1/4 (n = 16). Exact y = x/(1 + x²). Preset `ex2`. y₁₆ = 0.2352916. The lab asks to watch the error with the distance from x₀; comparison `ex2` (one row, 9a `ex2`) answers it: |error| grows to 2.1060·10⁻⁴ at x = 0.75, then shrinks at every node to 2.5234·10⁻⁶ at x = 4, about 80-fold, because −2y² draws nearby solutions together.
+
+Numerical example (9b, the only example of the 3/8 section, unnumbered): the problem of ex. 1. Preset `example`, 9b's default; same y₁, y₁₀ and error as 9a. Comparison `example`: rows 9b, 8a, 8b, 8c, 8d, 9a `ex1`, in the lab's order ("Heun, orders 2, 3 and 4"). Its six error lines each get their own color.
+
+On this linear f, every step multiplies y + x + 1 by 1 + h + h²/2 (8a, 8b), + h³/6 (8c, 8d) or + h⁴/24 (9a, 9b), so each pair gives the same yᵢ; the `ex1` and `example` notes say so. On y′ = x² − y, y(0) = 1, T = 4, n = 16 the two differ: y₁₆ = 9.9817717 (9a) / 9.9817416 (9b). Card order: `ex1`, `ex2`, `example`.
 
 ## Lab 10: Successive approximations (Picard with the trapezoidal rule) for first-order Cauchy problems
 
