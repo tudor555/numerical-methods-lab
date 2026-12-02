@@ -7,6 +7,7 @@ import { lab5 } from "@/labs/lab-5";
 import { lab6 } from "@/labs/lab-6";
 import { lab7 } from "@/labs/lab-7";
 import { lab8 } from "@/labs/lab-8";
+import { lab9 } from "@/labs/lab-9";
 import { elements, render, texOf, textOf } from "@/test/render";
 import { LabPage } from "./lab-page";
 
@@ -99,7 +100,7 @@ describe("LabPage", () => {
   });
 
   it("throws for a slug that is not a ready lab", () => {
-    expect(() => render(<LabPage slug="runge-kutta-4" />)).toThrow("Unknown lab: runge-kutta-4");
+    expect(() => render(<LabPage slug="picard" />)).toThrow("Unknown lab: picard");
   });
 });
 
@@ -520,6 +521,76 @@ describe("LabPage, Lab 8", () => {
     openTab.id = id;
     const html = render(<LabPage slug="runge-kutta-2-3" />);
     expect(pressedPresets(html)).toEqual(["Numerical example: y′ = y + x, h = 0.1"]);
+    expect(textOf(elements(html, "h2")[0])).toBe(heading);
+    expect(html).not.toContain("katex-error");
+    const tex = texOf(html);
+    expect(tex.some((t) => t.includes(formula))).toBe(true);
+    expect(tex.some((t) => t.startsWith("h = \\frac{T}{n}"))).toBe(true);
+  });
+});
+
+describe("LabPage, Lab 9", () => {
+  const pressedPresets = (html: string) =>
+    elements(html, "button")
+      .filter((b) => b.includes("min-h-8") && b.includes('aria-pressed="true"'))
+      .map(textOf);
+
+  it.each([
+    [
+      "en",
+      "Lab 9",
+      "Runge–Kutta methods of order 4",
+      "Solve the Cauchy problem y′ = f(x, y), y(x₀) = y₀",
+      ["9a · RK4 (Kutta)", "9b · 3/8 rule"],
+      "How it works: Classic Runge–Kutta method of order 4 (Kutta)",
+      "Ex. 1: y′ = y + x, h = 0.1",
+    ],
+    [
+      "ro",
+      "Laboratorul 9",
+      "Metode Runge–Kutta de ordinul 4",
+      "Rezolvă problema Cauchy y′ = f(x, y), y(x₀) = y₀",
+      ["9a · RK4 (Kutta)", "9b · Regula 3/8"],
+      "Cum funcționează: Metoda clasică Runge–Kutta de ordinul 4 (a lui Kutta)",
+      "Ex. 1: y′ = y + x, h = 0,1",
+    ],
+  ] as const)("first render in %s", (lang, chip, title, intro, methodTabs, heading, preset) => {
+    const html = render(<LabPage slug="runge-kutta-4" />, lang);
+    const header = html.slice(0, html.indexOf("</header>"));
+    expect(
+      textOf(elements(header, "span").find((s) => s.includes('data-slot="badge"')) ?? ""),
+    ).toBe(chip);
+    expect(textOf(elements(header, "h1")[0])).toBe(title);
+    expect(textOf(elements(header, "p")[0])).toContain(intro);
+    expect(textOf(elements(header, "p")[0])).not.toContain(chip);
+    expect(tabs(html).map(textOf)).toEqual(methodTabs);
+    expect(textOf(elements(html, "h2")[0])).toBe(heading);
+    const fieldIds = [...html.matchAll(/id="field-([\w]+)"/g)].map((m) => m[1]);
+    expect(fieldIds).toEqual(["x0", "y0", "T", "n", "f", "exact"]);
+    expect(html).toContain('value="y + x"');
+    expect(pressedPresets(html)).toEqual([preset]);
+    expect(elements(html, "h3").filter((h) => h.includes("text-balance"))).toHaveLength(
+      lab9.comparisons.length,
+    );
+  });
+
+  it.each([
+    [
+      "9a",
+      "How it works: Classic Runge–Kutta method of order 4 (Kutta)",
+      "Ex. 1: y′ = y + x, h = 0.1",
+      "K_4 &= h\\,f(x_{i-1} + h,\\ y_{i-1} + K_3)",
+    ],
+    [
+      "9b",
+      "How it works: Runge–Kutta method of order 4, 3/8 type",
+      "Numerical example: y′ = y + x, h = 0.1",
+      "\\tfrac{h}{8}(K_1 + 3K_2 + 3K_3 + K_4)",
+    ],
+  ])("opens %s on its default example, with its formula", (id, heading, preset, formula) => {
+    openTab.id = id;
+    const html = render(<LabPage slug="runge-kutta-4" />);
+    expect(pressedPresets(html)).toEqual([preset]);
     expect(textOf(elements(html, "h2")[0])).toBe(heading);
     expect(html).not.toContain("katex-error");
     const tex = texOf(html);

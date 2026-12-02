@@ -6,9 +6,10 @@ import { lab5 } from "./lab-5";
 import { lab6 } from "./lab-6";
 import { lab7 } from "./lab-7";
 import { lab8 } from "./lab-8";
+import { lab9 } from "./lab-9";
 import type { LabDefinition, ReadyLab } from "./types";
 
-type PlannedNumber = 9 | 10 | 11 | 12 | 13;
+type PlannedNumber = 10 | 11 | 12 | 13;
 
 const planned = <N extends PlannedNumber>(number: N, slug: string): LabDefinition => ({
   number,
@@ -28,7 +29,7 @@ export const labs: readonly LabDefinition[] = [
   lab6,
   lab7,
   lab8,
-  planned(9, "runge-kutta-4"),
+  lab9,
   planned(10, "picard"),
   planned(11, "boundary-value"),
   planned(12, "green-function"),

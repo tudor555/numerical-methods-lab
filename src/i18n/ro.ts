@@ -642,4 +642,48 @@ export const ro: Record<MessageKey, string> = {
     "Aproximează valorile soluției problemei y′ = y + x, y(0) = 1 în nodurile xᵢ, i = 1, …, 10, prin metodele Runge–Kutta de ordinul 3 (Runge–Simpson și Runge), cu h = 0,1, și compară-le cu valorile soluției exacte y = 2eˣ − x − 1 în aceste noduri. Compară apoi rezultatele cu cele obținute prin metoda lui Euler și prin metodele Runge–Kutta de ordinul 2 (metoda lui Heun și metoda Runge–Kutta de ordinul 2).",
   "lab8.compare.order3.note":
     "Coloanele metodelor Runge–Simpson și Runge coincid, la fel și cele ale metodei lui Heun și ale metodei Runge–Kutta de ordinul 2: pentru un f liniar, cum este y + x, ambele metode de ordinul 3 înmulțesc la fiecare pas y + x + 1 cu 1 + h + h²/2 + h³/6, iar ambele metode de ordinul 2 cu 1 + h + h²/2. În x = 1, eroarea este de aproximativ 0,00021 la metodele de ordinul 3, 0,0084 la cele de ordinul 2 și 0,249 la metoda lui Euler: cu h = 0,1, fiecare ordin în plus micșorează eroarea de 30–40 de ori.",
+  "lab9.intro":
+    "Rezolvă problema Cauchy y′ = f(x, y), y(x₀) = y₀ în noduri echidistante prin două metode Runge–Kutta de ordinul 4: metoda clasică a lui Kutta și regula 3/8. Compară apoi aproximațiile, nod cu nod, cu soluția exactă, între ele și cu metodele Runge–Kutta de ordinul 2 și 3.",
+  "lab9.method.rk4.tab": "9a · RK4 (Kutta)",
+  "lab9.method.rk4.title": "Metoda clasică Runge–Kutta de ordinul 4 (a lui Kutta)",
+  "lab9.method.rk4.name": "Metoda Runge–Kutta clasică",
+  "lab9.method.rk4.idea":
+    "Pasul evaluează panta soluției de patru ori: în nod, de două ori la mijlocul pasului și la capătul lui. Fiecare $K$ este panta respectivă înmulțită cu $h$, adică variația lui $y$ pe care ar da-o ea pe un pas întreg. $K_2$ se calculează la o jumătate de pas pe direcția lui $K_1$, $K_3$ la o jumătate de pas pe direcția lui $K_2$, iar $K_4$ la un pas întreg pe direcția lui $K_3$. Pasul le combină apoi cu ponderile $1, 2, 2, 1$, adică ponderile lui Simpson, cu mijlocul împărțit în două:",
+  "lab9.method.rk4.steps":
+    "Intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Se afișează $y_1, \\dots, y_n$, aproximațiile valorilor $y(x_1), \\dots, y(x_n)$. Un pas costă patru valori ale lui $f$, iar metoda este de ordinul patru: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ 16 ori.",
+  "lab9.method.rk4.failure":
+    "Dacă $f$ nu este definită într-un nod sau într-unul dintre punctele în care se calculează $K_2$, $K_3$ și $K_4$, de pildă din cauza unui radical dintr-un număr negativ, metoda se oprește cu eroare și păstrează nodurile calculate până atunci. Dacă $|y_i|$ depășește $10^{100}$, aproximațiile cresc nemărginit, iar metoda se oprește de asemenea.",
+  "lab9.method.rk4.chart":
+    "Primul grafic arată valorile $y_i$ calculate în fiecare nod. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, ca să vezi cât de aproape sunt punctele de curbă. Tot atunci apare un al doilea grafic, cu eroarea $|y(x_i) - y_i|$ din fiecare nod. Axa lui verticală este pe scară logaritmică, ca să se vadă și erorile foarte mici.",
+  "lab9.method.threeEighths.tab": "9b · Regula 3/8",
+  "lab9.method.threeEighths.title": "Metoda Runge–Kutta „de tipul 3/8”, de ordinul 4",
+  "lab9.method.threeEighths.name": "Regula 3/8",
+  "lab9.method.threeEighths.idea":
+    "Metoda folosește tot patru pante pe pas, ca metoda clasică, dar le așază în treimile pasului: $K_1$ în nod, $K_2$ în $x_{i-1} + h/3$, $K_3$ în $x_{i-1} + 2h/3$ și $K_4$ la capătul pasului. Aici $K$-urile sunt chiar pante, iar $h$ le înmulțește în formule. Fiecare etapă pornește din nod și urmează o combinație a pantelor găsite până atunci, iar pasul le combină pe toate patru cu ponderile $1, 3, 3, 1$ ale regulii 3/8 pentru integrale, de unde și numele metodei:",
+  "lab9.method.threeEighths.steps":
+    "Ca la metoda clasică, intervalul $[x_0; x_0 + T]$ se împarte în $n$ pași egali, iar pasul se aplică pentru $i = 1, \\dots, n$, pornind de la $y_0 = y(x_0)$. Un pas costă patru valori ale lui $f$, iar metoda este de ordinul patru: dacă pasul $h$ se înjumătățește, eroarea scade de aproximativ 16 ori.",
+  "lab9.method.threeEighths.failure":
+    "Dacă $f$ nu este definită într-un nod sau într-unul dintre punctele în care se calculează $K_2$, $K_3$ și $K_4$, de pildă din cauza unui radical dintr-un număr negativ, metoda se oprește cu eroare și păstrează nodurile calculate până atunci. Dacă $|y_i|$ depășește $10^{100}$, aproximațiile cresc nemărginit, iar metoda se oprește de asemenea.",
+  "lab9.method.threeEighths.chart":
+    "Primul grafic arată valorile $y_i$ calculate în fiecare nod. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, ca să vezi cât de aproape sunt punctele de curbă. Tot atunci apare un al doilea grafic, cu eroarea $|y(x_i) - y_i|$ din fiecare nod. Axa lui verticală este pe scară logaritmică, ca să se vadă și erorile foarte mici.",
+  "lab9.preset.ex1": "Ex. 1: y′ = y + x, h = 0,1",
+  "lab9.preset.ex2": "Ex. 2: y′ = 1/(1 + x²) − 2y², h = 1/4",
+  "lab9.preset.example": "Exemplu numeric: y′ = y + x, h = 0,1",
+  "lab9.compare.ex1":
+    "Ex. 1: metoda clasică, comparată cu metoda lui Heun și cu metodele Runge–Kutta de ordinul 2 și 3, pentru y′ = y + x",
+  "lab9.compare.ex1.task":
+    "Aproximează valorile soluției problemei y′ = y + x, y(0) = 1 în nodurile xᵢ, i = 1, …, 10, prin metoda clasică Runge–Kutta de ordinul 4, cu h = 0,1, și compară-le cu valorile soluției exacte y = 2eˣ − x − 1 în aceste noduri. Compară apoi rezultatele cu cele obținute prin metoda lui Heun, metoda Runge–Kutta de ordinul 2 și metodele Runge–Kutta de ordinul 3 (Runge–Simpson și Runge).",
+  "lab9.compare.ex1.note":
+    "Coloanele metodei lui Heun și ale metodei de ordinul 2 coincid, la fel și cele ale metodelor Runge–Simpson și Runge: pentru un f liniar, cum este y + x, ambele metode de ordinul 2 înmulțesc la fiecare pas y + x + 1 cu 1 + h + h²/2, ambele metode de ordinul 3 cu 1 + h + h²/2 + h³/6, iar metoda clasică cu 1 + h + h²/2 + h³/6 + h⁴/24. În x = 1, eroarea este de aproximativ 4,2·10⁻⁶ la metoda clasică, 0,00021 la metodele de ordinul 3 și 0,0084 la cele de ordinul 2: cu h = 0,1, trecerea de la ordinul 3 la ordinul 4 micșorează eroarea de circa 50 de ori.",
+  "lab9.compare.ex2": "Ex. 2: metoda clasică pentru y′ = 1/(1 + x²) − 2y²",
+  "lab9.compare.ex2.task":
+    "Aproximează valorile soluției problemei y′ = 1/(1 + x²) − 2y², y(0) = 0 pe [0; 4] prin metoda clasică Runge–Kutta de ordinul 4, cu h = 1/4, compară-le cu valorile soluției exacte y = x/(1 + x²) în noduri și urmărește cum se comportă eroarea pe măsură ce distanța față de x₀ = 0 crește.",
+  "lab9.compare.ex2.note":
+    "Eroarea crește în primele noduri, atinge maximul în x = 0,75, de aproximativ 2,1·10⁻⁴, apoi scade în fiecare nod, până la aproximativ 2,5·10⁻⁶ în x = 4, de circa 80 de ori mai puțin. Termenul −2y² explică ambele etape: diferența a două soluții apropiate y și ỹ variază cu viteza −2(y + ỹ)(y − ỹ), adică aproximativ −4y înmulțit cu diferența. Lângă x₀, y ≈ 0, deci atenuarea este slabă și erorile primilor pași se adună; după ce y crește, termenul apropie soluțiile între ele, pentru că y este pozitiv pentru x > 0. Astfel, după maxim, eroarea acumulată la început se stinge în loc să crească mai departe.",
+  "lab9.compare.example":
+    "Exemplu numeric: regula 3/8, comparată cu metoda lui Heun și cu metodele Runge–Kutta de ordinul 2, 3 și 4, pentru y′ = y + x",
+  "lab9.compare.example.task":
+    "Aproximează valorile soluției problemei y′ = y + x, y(0) = 1 în nodurile xᵢ, i = 1, …, 10, prin metoda Runge–Kutta „de tipul 3/8”, de ordinul 4, cu h = 0,1, și compară-le cu valorile soluției exacte y = 2eˣ − x − 1 în aceste noduri. Compară apoi rezultatele cu cele obținute prin metoda lui Heun și prin metodele Runge–Kutta de ordinul 2, 3 și 4 (metoda Runge–Kutta de ordinul 2, metodele Runge–Simpson și Runge, apoi metoda clasică).",
+  "lab9.compare.example.note":
+    "Trei perechi de coloane coincid: metoda lui Heun și metoda de ordinul 2, metodele Runge–Simpson și Runge, regula 3/8 și metoda clasică. Pentru un f liniar, cum este y + x, metodele de același ordin înmulțesc la fiecare pas y + x + 1 cu același factor: 1 + h + h²/2 la ordinul 2, 1 + h + h²/2 + h³/6 la ordinul 3 și 1 + h + h²/2 + h³/6 + h⁴/24 la ordinul 4. În x = 1, eroarea este de aproximativ 0,0084 la ordinul 2, 0,00021 la ordinul 3 și 4,2·10⁻⁶ la ordinul 4.",
 };

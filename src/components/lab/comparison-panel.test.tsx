@@ -7,6 +7,7 @@ import { lab5 } from "@/labs/lab-5";
 import { lab6 } from "@/labs/lab-6";
 import { lab7 } from "@/labs/lab-7";
 import { lab8 } from "@/labs/lab-8";
+import { lab9 } from "@/labs/lab-9";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
 import type { ScalarRunResult } from "@/lib/methods/types";
@@ -680,6 +681,103 @@ describe("ComparisonPanel for Lab 8", () => {
     // Five method columns are too wide for a tablet, so the table stacks below lg as well.
     expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
     expect(textOf(html)).toContain("1 + h + h²/2 + h³/6");
+  });
+});
+
+describe("ComparisonPanel for Lab 9", () => {
+  const nodeComparison = (id: string): NodeComparison => {
+    const found = lab9.comparisons.find((c) => c.id === id);
+    if (found?.kind !== "nodes") throw new Error(id);
+    return found;
+  };
+  const results = (id: string, lang: "en" | "ro" = "en") =>
+    render(
+      <NodeComparisonResults
+        lab={lab9}
+        comparison={nodeComparison(id)}
+        cells={runNodeComparison(lab9, nodeComparison(id))}
+      />,
+      lang,
+    );
+  const bodyRows = (html: string) => elements(html.slice(html.indexOf("<tbody")), "tr");
+  const cellTexts = (row: string) => elements(row, "td").map((cell) => textOf(cell));
+  const traces = (html: string) => textOf(/data-traces="([^"]*)"/.exec(html)?.[1] ?? "").split("|");
+
+  it("shows ex. 1, ex. 2 and the numerical example, each with its task, rows in the lab's order", () => {
+    const html = render(<ComparisonPanel lab={lab9} />, "ro");
+    expect(elements(html, "h3").map(textOf)).toEqual([
+      "Ex. 1: metoda clasică, comparată cu metoda lui Heun și cu metodele Runge–Kutta de ordinul 2 și 3, pentru y′ = y + x",
+      "Ex. 2: metoda clasică pentru y′ = 1/(1 + x²) − 2y²",
+      "Exemplu numeric: regula 3/8, comparată cu metoda lui Heun și cu metodele Runge–Kutta de ordinul 2, 3 și 4, pentru y′ = y + x",
+    ]);
+    const [ex1, ex2, example] = cards(html);
+    for (const card of [ex1, ex2, example]) {
+      expect(textOf(card)).toContain("Cerința:");
+      expect(textOf(card)).not.toContain("Precizia");
+    }
+    const lab8Names = [
+      "Metoda lui Heun",
+      "Metoda Runge–Kutta de ordinul 2",
+      "Metoda Runge–Simpson",
+      "Metoda lui Runge",
+    ];
+    expect(elements(ex1, "dt").map(textOf)).toEqual(["Metoda Runge–Kutta clasică", ...lab8Names]);
+    expect(elements(ex2, "dt").map(textOf)).toEqual(["Metoda Runge–Kutta clasică"]);
+    expect(elements(example, "dt").map(textOf)).toEqual([
+      "Regula 3/8",
+      ...lab8Names,
+      "Metoda Runge–Kutta clasică",
+    ]);
+  });
+
+  it("ex1 shows five runs at x₁…x₁₀, stacked below lg, and explains the matching pairs", () => {
+    const html = results("ex1");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    const [x, exact, rk4, heun, rk2, simpson, runge] = cellTexts(rows[9]);
+    expect([x, exact]).toEqual(["1", expect.stringMatching(/^3\.43656365/)]);
+    expect(rk4).toMatch(/^3\.4365594\d*4\.169e-6$/);
+    expect(heun).toMatch(/8\.402e-3$/);
+    expect(rk2).toBe(heun);
+    expect(simpson).toMatch(/2\.091e-4$/);
+    expect(runge).toBe(simpson);
+    expect(traces(html)).toEqual([
+      "Classic Runge–Kutta method",
+      "Heun's method",
+      "Runge–Kutta method of order 2",
+      "Runge–Simpson method",
+      "Runge's method",
+    ]);
+    expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
+    expect(textOf(html)).toContain("1 + h + h²/2 + h³/6 + h⁴/24");
+  });
+
+  it("ex2 shows the classic method at 16 nodes as a table, with the note on its error", () => {
+    const html = results("ex2", "ro");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(16);
+    expect(cellTexts(rows[2])[2]).toMatch(/2\.106e-4$/);
+    expect(cellTexts(rows[15])[2]).toMatch(/^0\.235291594\d*2\.523e-6$/);
+    expect(traces(html)).toEqual(["Metoda Runge–Kutta clasică"]);
+    expect(html).not.toContain("max-lg:hidden");
+    expect(textOf(html)).toContain("x = 0,75");
+  });
+
+  it("example charts six error lines in the lab's order, the 3/8 rule matching the classic method", () => {
+    const html = results("example");
+    const last = cellTexts(bodyRows(html)[9]);
+    expect(last).toHaveLength(8);
+    expect(last[2]).toMatch(/4\.169e-6$/);
+    expect(last[7]).toBe(last[2]);
+    expect(traces(html)).toEqual([
+      "3/8 rule",
+      "Heun's method",
+      "Runge–Kutta method of order 2",
+      "Runge–Simpson method",
+      "Runge's method",
+      "Classic Runge–Kutta method",
+    ]);
+    expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
   });
 });
 

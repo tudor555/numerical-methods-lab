@@ -634,6 +634,50 @@ export const en = {
     "Approximate the solution of y′ = y + x, y(0) = 1 at the nodes xᵢ, i = 1, …, 10, by the Runge–Kutta methods of order 3 (Runge–Simpson and Runge) with h = 0.1, and compare the values with the exact solution y = 2eˣ − x − 1 at these nodes. Then compare the results with Euler's method and with the Runge–Kutta methods of order 2 (Heun's method and the Runge–Kutta method of order 2).",
   "lab8.compare.order3.note":
     "The Runge–Simpson and Runge columns match, and so do Heun's and the Runge–Kutta method of order 2: for a linear f such as y + x, both order-3 methods multiply y + x + 1 by 1 + h + h²/2 + h³/6 at every step, and both order-2 methods by 1 + h + h²/2. At x = 1 the error is about 0.00021 for the order-3 methods, 0.0084 for the order-2 methods and 0.249 for Euler's method: with h = 0.1, each order gained cuts the error 30 to 40 times.",
+  "lab9.intro":
+    "Solve the Cauchy problem y′ = f(x, y), y(x₀) = y₀ on equally spaced nodes with two Runge–Kutta methods of order 4: Kutta's classic method and the 3/8 rule. Then compare the approximations with the exact solution, with each other and with the Runge–Kutta methods of orders 2 and 3, node by node.",
+  "lab9.method.rk4.tab": "9a · RK4 (Kutta)",
+  "lab9.method.rk4.title": "Classic Runge–Kutta method of order 4 (Kutta)",
+  "lab9.method.rk4.name": "Classic Runge–Kutta method",
+  "lab9.method.rk4.idea":
+    "The step samples the slope of the solution four times: at the node, twice at the midpoint and at the end of the step. Each $K$ is that slope times $h$, the change in $y$ it would give over a whole step. $K_2$ is computed half a step along $K_1$, $K_3$ half a step along $K_2$ and $K_4$ a full step along $K_3$. The step then weighs them $1, 2, 2, 1$, Simpson's weights with the midpoint split in two:",
+  "lab9.method.rk4.steps":
+    "The interval $[x_0, x_0 + T]$ is split into $n$ equal steps, and the step runs for $i = 1, \\dots, n$, starting from $y_0 = y(x_0)$. The output is $y_1, \\dots, y_n$, the approximations of $y(x_1), \\dots, y(x_n)$. Each step costs four values of $f$, and the method is of order four: halving $h$ cuts the error about sixteenfold.",
+  "lab9.method.rk4.failure":
+    "If $f$ is undefined at a node or at one of the points where $K_2$, $K_3$ and $K_4$ are computed, such as a square root of a negative number, the method stops with an error and keeps the nodes computed so far. If $|y_i|$ passes $10^{100}$, the approximation has blown up, and the method stops as well.",
+  "lab9.method.rk4.chart":
+    "The first chart shows the computed values $y_i$ at each node. If you enter the exact solution $y(x)$, it is drawn on the same chart, so you can see how close the points stay to the curve. A second chart then shows the error $|y(x_i) - y_i|$ at each node. Its vertical axis is logarithmic, so even very small errors stay visible.",
+  "lab9.method.threeEighths.tab": "9b · 3/8 rule",
+  "lab9.method.threeEighths.title": "Runge–Kutta method of order 4, 3/8 type",
+  "lab9.method.threeEighths.name": "3/8 rule",
+  "lab9.method.threeEighths.idea":
+    "This method also uses four slopes per step, as the classic method does, but places them at the thirds of the step: $K_1$ at the node, $K_2$ at $x_{i-1} + h/3$, $K_3$ at $x_{i-1} + 2h/3$ and $K_4$ at the end. Here the $K$'s are plain slopes, and $h$ multiplies them in the formulas. Each stage starts from the node and follows a mix of the slopes found so far, and the step weighs the four $1, 3, 3, 1$, the weights of the 3/8 rule for integrals, which gives the method its name:",
+  "lab9.method.threeEighths.steps":
+    "As in the classic method, the interval $[x_0, x_0 + T]$ is split into $n$ equal steps, and the step runs for $i = 1, \\dots, n$, starting from $y_0 = y(x_0)$. Each step costs four values of $f$, and the method is of order four: halving $h$ cuts the error about sixteenfold.",
+  "lab9.method.threeEighths.failure":
+    "If $f$ is undefined at a node or at one of the points where $K_2$, $K_3$ and $K_4$ are computed, such as a square root of a negative number, the method stops with an error and keeps the nodes computed so far. If $|y_i|$ passes $10^{100}$, the approximation has blown up, and the method stops as well.",
+  "lab9.method.threeEighths.chart":
+    "The first chart shows the computed values $y_i$ at each node. If you enter the exact solution $y(x)$, it is drawn on the same chart, so you can see how close the points stay to the curve. A second chart then shows the error $|y(x_i) - y_i|$ at each node. Its vertical axis is logarithmic, so even very small errors stay visible.",
+  "lab9.preset.ex1": "Ex. 1: y′ = y + x, h = 0.1",
+  "lab9.preset.ex2": "Ex. 2: y′ = 1/(1 + x²) − 2y², h = 1/4",
+  "lab9.preset.example": "Numerical example: y′ = y + x, h = 0.1",
+  "lab9.compare.ex1":
+    "Ex. 1: the classic method against Heun and the Runge–Kutta methods of orders 2 and 3 on y′ = y + x",
+  "lab9.compare.ex1.task":
+    "Approximate the solution of y′ = y + x, y(0) = 1 at the nodes xᵢ, i = 1, …, 10, by the classic Runge–Kutta method of order 4 with h = 0.1, and compare the values with the exact solution y = 2eˣ − x − 1 at these nodes. Then compare the results with Heun's method, the Runge–Kutta method of order 2 and the Runge–Kutta methods of order 3 (Runge–Simpson and Runge).",
+  "lab9.compare.ex1.note":
+    "Heun's and the order-2 columns match, and so do Runge–Simpson's and Runge's: for a linear f such as y + x, both order-2 methods multiply y + x + 1 by 1 + h + h²/2 at every step, both order-3 methods by 1 + h + h²/2 + h³/6, and the classic method by 1 + h + h²/2 + h³/6 + h⁴/24. At x = 1 the error is about 4.2·10⁻⁶ for the classic method, 0.00021 for the order-3 methods and 0.0084 for the order-2 methods: with h = 0.1, going from order 3 to order 4 cuts the error about 50 times.",
+  "lab9.compare.ex2": "Ex. 2: the classic method on y′ = 1/(1 + x²) − 2y²",
+  "lab9.compare.ex2.task":
+    "Approximate the solution of y′ = 1/(1 + x²) − 2y², y(0) = 0 on [0, 4] by the classic Runge–Kutta method of order 4 with h = 1/4, compare the values with the exact solution y = x/(1 + x²) at the nodes, and follow how the error behaves as the distance from x₀ = 0 grows.",
+  "lab9.compare.ex2.note":
+    "The error grows over the first nodes, peaks at x = 0.75 at about 2.1·10⁻⁴, then shrinks at every node, down to about 2.5·10⁻⁶ at x = 4, some 80 times less. The term −2y² explains both: the difference of two nearby solutions y and ỹ changes at the rate −2(y + ỹ)(y − ỹ), about −4y times the difference. Near x₀, y ≈ 0, so this damping is weak and the errors of the first steps add up; once y has grown, it pulls nearby solutions together, since y is positive for x > 0. So past the peak, the error made early on fades out instead of building up further.",
+  "lab9.compare.example":
+    "Numerical example: the 3/8 rule against Heun and the Runge–Kutta methods of orders 2, 3 and 4 on y′ = y + x",
+  "lab9.compare.example.task":
+    "Approximate the solution of y′ = y + x, y(0) = 1 at the nodes xᵢ, i = 1, …, 10, by the Runge–Kutta method of order 4, 3/8 type, with h = 0.1, and compare the values with the exact solution y = 2eˣ − x − 1 at these nodes. Then compare the results with Heun's method and with the Runge–Kutta methods of orders 2, 3 and 4 (the Runge–Kutta method of order 2, Runge–Simpson and Runge, then the classic method).",
+  "lab9.compare.example.note":
+    "Three pairs of columns match: Heun's and the order-2 method, Runge–Simpson's and Runge's, and the 3/8 rule and the classic method. For a linear f such as y + x, the methods of one order multiply y + x + 1 by the same factor at every step: 1 + h + h²/2 for order 2, 1 + h + h²/2 + h³/6 for order 3 and 1 + h + h²/2 + h³/6 + h⁴/24 for order 4. At x = 1 the error is about 0.0084 for order 2, 0.00021 for order 3 and 4.2·10⁻⁶ for order 4.",
 } as const;
 
 export type MessageKey = keyof typeof en;
