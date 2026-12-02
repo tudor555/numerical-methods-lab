@@ -5,6 +5,8 @@ metode-numerice-pentru-ecuatii-operatoriale/
 _bmad/
 .agents/
 .claude/
+.autohand/
+skills-lock.json
 
 # Dependencies and build output
 node_modules/
