@@ -686,9 +686,16 @@ export function nodeError(row: CauchyNodeRow, exact: (x: number) => number): num
   }
 }
 
-/** Five line colors: the theme's orange, sky, cream and green, plus a violet. */
-const SERIES_COLORS = [COLORS.accent, COLORS.secondary, COLORS.text, "#6BDB8F", "#C59BFF"];
-/** Six dashes, so (color, dash) pairs stay distinct for 30 runs and neighbours never share a dash. */
+/** Six line colors: the theme's orange, sky, cream and green, plus a violet and a pink. */
+const SERIES_COLORS = [
+  COLORS.accent,
+  COLORS.secondary,
+  COLORS.text,
+  "#6BDB8F",
+  "#C59BFF",
+  "#FF7AB8",
+] as const;
+/** Six dashes, one per color in the first round; later rounds shift them (see `seriesStyle`). */
 const SERIES_DASHES = [undefined, "dash", "dot", "dashdot", "longdash", "longdashdot"] as const;
 
 export interface SeriesStyle {
@@ -708,12 +715,16 @@ const DENSE_SCALE = 0.6;
 
 /**
  * The line and marker of the k-th run. On y + x some runs give equal values (7b and 7c, Heun and
- * RK2, Runge–Simpson and Runge), and each one sits on the run before it. So even runs get a small
- * filled dot and odd runs a large ring: where two points coincide, the ring circles the dot.
+ * RK2, Runge–Simpson and Runge, the two order-4 methods), and in every comparison one run of such a
+ * pair is even and the other odd. So even runs get a small filled dot and odd runs a large ring:
+ * where two points coincide, the ring circles the dot.
  */
 export function seriesStyle(k: number): SeriesStyle {
   const color = SERIES_COLORS[k % SERIES_COLORS.length];
-  const dash = SERIES_DASHES[k % SERIES_DASHES.length];
+  // With as many dashes as colors, each round of six shifts the dashes by one more, so the
+  // (color, dash) pairs stay distinct for 36 runs and neighbours never share a dash.
+  const round = Math.floor(k / SERIES_COLORS.length);
+  const dash = SERIES_DASHES[(k + round) % SERIES_DASHES.length];
   const marker: SeriesStyle["marker"] =
     k % 2 === 0
       ? { symbol: "circle", size: 7, color }
