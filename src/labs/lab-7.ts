@@ -1,6 +1,6 @@
-import { solveCauchy, type CauchyStep } from "@/lib/methods/cauchy";
+import type { CauchyStep } from "@/lib/methods/cauchy";
 import { euler, eulerHeun, modifiedEuler } from "@/lib/methods/lab7/euler";
-import { parseFields } from "./fields";
+import { NODES_TEX, prepareCauchy, stepTex } from "./cauchy-method";
 import { cauchyFields } from "./shared-fields";
 import type { ExplanationBlock, FieldValues, MethodDefinition, Preset, ReadyLab } from "./types";
 
@@ -27,9 +27,6 @@ const text = (key: MethodKey, part: "idea" | "steps" | "failure" | "chart"): Exp
   key: `lab7.method.${key}.${part}`,
 });
 
-/** The node layout every Cauchy-problem method shares, shown under its steps. */
-export const NODES_TEX = "h = \\frac{T}{n}, \\qquad x_i = x_0 + i\\,h, \\quad i = 0, 1, \\dots, n";
-
 function cauchyMethod(
   id: "7a" | "7b" | "7c",
   key: MethodKey,
@@ -52,20 +49,7 @@ function cauchyMethod(
     ],
     fields: cauchyFields,
     defaults,
-    prepare(values) {
-      const { numbers, functions, errors } = parseFields(cauchyFields, values);
-      if (Object.keys(errors).length > 0) return { ok: false, errors };
-      const { f, exact } = functions;
-      const { x0, y0, T, n } = numbers;
-      return {
-        ok: true,
-        prepared: {
-          kind: "cauchy",
-          run: () => solveCauchy({ f, x0, y0, T, n }, step),
-          exact: exact ? (x: number) => exact(x) : undefined,
-        },
-      };
-    },
+    prepare: prepareCauchy(step),
   };
 }
 
@@ -93,10 +77,6 @@ const heunMethod = cauchyMethod(
   ex2Values,
   eulerHeun,
 );
-
-/** Language-neutral tag for comparison rows: the step as the lab writes it, and n. */
-export const stepTex = (denominator: number, n: number) =>
-  `h = \\frac{1}{${denominator}},\\ n = ${n}`;
 
 const presets: readonly Preset[] = [
   {

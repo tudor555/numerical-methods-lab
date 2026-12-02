@@ -4,7 +4,7 @@ import { ro } from "@/i18n/ro";
 import { cauchyRun, cauchyView } from "@/test/runs";
 import { findComparisonMethod, findComparisonPreset, runNodeComparison } from "./compare";
 import { eulerMethod, lab7 } from "./lab-7";
-import { lab8 } from "./lab-8";
+import { heunMethod, lab8, rungeKutta2Method, rungeMethod, rungeSimpsonMethod } from "./lab-8";
 import { initialLabState, labReducer, toRunView } from "./lab-state";
 import { findReadyLab } from "./registry";
 import type { FieldValues, NodeComparison } from "./types";
@@ -51,6 +51,10 @@ describe("Lab 8 registry", () => {
     expect(findReadyLab("runge-kutta-2-3")).toBe(lab8);
     expect(lab8.number).toBe(8);
     expect(lab8.methods.map((m) => m.id)).toEqual(["8a", "8b", "8c", "8d"]);
+  });
+
+  it("exports its tab methods, so Lab 9 can compare with them", () => {
+    expect(lab8.methods).toEqual([heunMethod, rungeKutta2Method, rungeSimpsonMethod, rungeMethod]);
   });
 
   it("borrows Lab 7's Euler method for the comparisons only, with no tab or preset button", () => {
