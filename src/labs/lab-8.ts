@@ -1,7 +1,7 @@
-import { solveCauchy, type CauchyStep } from "@/lib/methods/cauchy";
+import type { CauchyStep } from "@/lib/methods/cauchy";
 import { heun, runge, rungeKutta2, rungeSimpson } from "@/lib/methods/lab8/runge-kutta";
-import { parseFields } from "./fields";
-import { eulerMethod, NODES_TEX, stepTex } from "./lab-7";
+import { NODES_TEX, prepareCauchy, stepTex } from "./cauchy-method";
+import { eulerMethod } from "./lab-7";
 import { cauchyFields } from "./shared-fields";
 import type {
   ComparisonPreset,
@@ -53,20 +53,7 @@ function cauchyMethod(
     ],
     fields: cauchyFields,
     defaults: exampleValues,
-    prepare(values) {
-      const { numbers, functions, errors } = parseFields(cauchyFields, values);
-      if (Object.keys(errors).length > 0) return { ok: false, errors };
-      const { f, exact } = functions;
-      const { x0, y0, T, n } = numbers;
-      return {
-        ok: true,
-        prepared: {
-          kind: "cauchy",
-          run: () => solveCauchy({ f, x0, y0, T, n }, step),
-          exact: exact ? (x: number) => exact(x) : undefined,
-        },
-      };
-    },
+    prepare: prepareCauchy(step),
   };
 }
 
@@ -76,7 +63,8 @@ const MIDPOINT_K2_TEX =
   "K_2 &= f\\left(x_{i-1} + \\tfrac{h}{2},\\ y_{i-1} + \\tfrac{h K_1}{2}\\right)";
 const aligned = (...lines: string[]) => `\\begin{aligned} ${lines.join(" \\\\ ")} \\end{aligned}`;
 
-const heunMethod = cauchyMethod(
+/** The four methods are exported for Lab 9, which compares its methods with them. */
+export const heunMethod = cauchyMethod(
   "8a",
   "heun",
   aligned(
@@ -87,7 +75,7 @@ const heunMethod = cauchyMethod(
   heun,
 );
 
-const rungeKutta2Method = cauchyMethod(
+export const rungeKutta2Method = cauchyMethod(
   "8b",
   "rk2",
   aligned(
@@ -98,7 +86,7 @@ const rungeKutta2Method = cauchyMethod(
   rungeKutta2,
 );
 
-const rungeSimpsonMethod = cauchyMethod(
+export const rungeSimpsonMethod = cauchyMethod(
   "8c",
   "simpson",
   aligned(
@@ -110,7 +98,7 @@ const rungeSimpsonMethod = cauchyMethod(
   rungeSimpson,
 );
 
-const rungeMethod = cauchyMethod(
+export const rungeMethod = cauchyMethod(
   "8d",
   "runge",
   aligned(

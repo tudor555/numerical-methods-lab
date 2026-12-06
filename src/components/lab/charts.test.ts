@@ -859,8 +859,8 @@ describe("buildCauchyErrorChart with many runs", () => {
     marker: { symbol: string; size: number };
   }
 
-  const fiveRuns = () => {
-    const series = Array.from({ length: 5 }, (_, k) => ({
+  const sixRuns = () => {
+    const series = Array.from({ length: 6 }, (_, k) => ({
       name: `run ${k}`,
       rows: nodes,
       exact: (x: number) => 2 + x,
@@ -868,14 +868,15 @@ describe("buildCauchyErrorChart with many runs", () => {
     return buildCauchyErrorChart(series, labels)?.traces as StyledTrace[];
   };
 
-  it("gives each of Lab 8's five lines its own color and dash, with alternating dots and rings", () => {
-    const traces = fiveRuns();
+  it("gives each of Lab 9's six lines its own color and dash, with alternating dots and rings", () => {
+    const traces = sixRuns();
     expect(traces.map((t) => t.line)).toEqual([
       { color: "#FF6A1A", width: 2, dash: undefined },
       { color: "#7FD1FF", width: 2, dash: "dash" },
       { color: "#F3EEE9", width: 2, dash: "dot" },
       { color: "#6BDB8F", width: 2, dash: "dashdot" },
       { color: "#C59BFF", width: 2, dash: "longdash" },
+      { color: "#FF7AB8", width: 2, dash: "longdashdot" },
     ]);
     expect(traces.map((t) => t.marker.symbol)).toEqual([
       "circle",
@@ -883,6 +884,7 @@ describe("buildCauchyErrorChart with many runs", () => {
       "circle",
       "circle-open",
       "circle",
+      "circle-open",
     ]);
   });
 
@@ -913,15 +915,22 @@ describe("buildCauchyErrorChart with many runs", () => {
     expect(ring).toBeGreaterThan(dot);
   });
 
-  it("gives each run a dash unlike the run before it, and stays distinct for the first 30 runs", () => {
-    for (let k = 1; k < 30; k++) {
+  it("gives each run a dash unlike the run before it, and stays distinct for the first 36 runs", () => {
+    for (let k = 1; k < 36; k++) {
       expect(seriesStyle(k).dash, `run ${k}`).not.toBe(seriesStyle(k - 1).dash);
     }
-    const styles = Array.from({ length: 30 }, (_, k) => {
+    const styles = Array.from({ length: 36 }, (_, k) => {
       const { color, dash } = seriesStyle(k);
       return `${color} ${dash ?? "solid"}`;
     });
-    expect(new Set(styles).size).toBe(30);
+    expect(new Set(styles).size).toBe(36);
+  });
+
+  it("gives six consecutive runs six colors, as Lab 9's six-method comparison needs", () => {
+    for (const start of [0, 1, 5, 6, 13]) {
+      const colors = Array.from({ length: 6 }, (_, k) => seriesStyle(start + k).color);
+      expect(new Set(colors).size, `runs ${start}–${start + 5}`).toBe(6);
+    }
   });
 });
 

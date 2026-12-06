@@ -71,9 +71,16 @@ describe("/labs/[slug]", () => {
     expect(html).toContain('id="field-exact"');
   });
 
+  it("renders the lab page for the ready order-4 Runge–Kutta lab /labs/runge-kutta-4", async () => {
+    const html = render(await LabRoute(props("runge-kutta-4")));
+    expect(textOf(html)).toContain("Runge–Kutta methods of order 4");
+    expect(html).toContain('id="field-f"');
+    expect(html).toContain('id="field-exact"');
+  });
+
   it.each([
     ["an unknown slug", "nope"],
-    ["a lab that is not built yet", "runge-kutta-4"],
+    ["a lab that is not built yet", "picard"],
   ])("calls notFound() for %s", async (_, slug) => {
     const { notFound } = await import("next/navigation");
     vi.mocked(notFound).mockClear();
@@ -157,6 +164,18 @@ describe("/labs/[slug] metadata", () => {
     });
   });
 
+  it("names Lab 9 in its metadata, in both languages", async () => {
+    await expect(generateMetadata(props("runge-kutta-4"))).resolves.toEqual({
+      title: "Lab 9: Runge–Kutta methods of order 4",
+      description: "Classic RK4 and the 3/8 rule",
+    });
+    cookieJar.set(LANG_COOKIE, "ro");
+    await expect(generateMetadata(props("runge-kutta-4"))).resolves.toEqual({
+      title: "Laboratorul 9: Metode Runge–Kutta de ordinul 4",
+      description: "Metoda Runge–Kutta clasică și regula 3/8",
+    });
+  });
+
   it("is in Romanian when the language cookie is ro", async () => {
     cookieJar.set(LANG_COOKIE, "ro");
     await expect(generateMetadata(props("newton"))).resolves.toEqual({
@@ -166,6 +185,6 @@ describe("/labs/[slug] metadata", () => {
   });
 
   it("is empty for a slug that is not a ready lab", async () => {
-    await expect(generateMetadata(props("runge-kutta-4"))).resolves.toEqual({});
+    await expect(generateMetadata(props("picard"))).resolves.toEqual({});
   });
 });
