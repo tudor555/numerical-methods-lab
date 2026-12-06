@@ -65,7 +65,7 @@ context:
 - `src/labs/compare.ts` -- resolves `comparisonOnly` already; no change.
 - `src/labs/registry.ts` -- `lab9` replaces `planned(9, …)`; `PlannedNumber` drops 9.
 - `src/components/lab/charts.ts:690` -- add a sixth entry to `SERIES_COLORS` (distinct from the five, readable in both themes); fix the "30 runs" comment and `charts.test.ts`. Check which other charts call `seriesStyle` with k ≥ 5.
-- `src/components/lab/comparison-panel.tsx:360` -- `wide` at ≥ 4 rows: both cards stack per node below `lg`, as Lab 8's `order-3`.
+- `src/components/lab/comparison-panel.tsx:360` -- `wide` at ≥ 4 rows: both cards stack per node below `lg`, as Lab 8's `order-3`. Turned out to need no change (see Implementation Notes).
 - `src/i18n/{en,ro}.ts` -- `lab9.title`/`topic` exist. Add `lab9.intro`, `lab9.method.{rk4,threeEighths}.{tab,title,name,idea,steps,failure,chart}`, `lab9.preset.{ex1,ex2,example}`, `lab9.compare.{ex1,ex2,example}` + `.task` + `.note`. Copy style follows `lab8.*`.
 - Tests with Lab 9 as the unbuilt lab, move to `picard` (Lab 10): `src/labs/lab-1.test.ts:34`, `src/app/labs/[slug]/page.test.tsx:76,169`, `src/components/lab/lab-page.test.tsx:102`, `src/components/hub.test.tsx`, `src/labs/lab-8.test.ts`.
 - `docs/labs-catalog.md` -- Lab 9 section as built.
@@ -102,6 +102,7 @@ On y′ = y + x every step multiplies u = y + x + 1 by a polynomial in h: 1 + h 
 - `ex2` task (open point in the lab): the lab says to watch how the error "grows" with the distance from x₀, but on this problem it grows only up to x = 0.75 and then falls. The "Cerința" line says "follow how the error behaves as the distance from x₀ = 0 grows", and the note gives the actual trend (peak 2.1·10⁻⁴ at 0.75, 2.5·10⁻⁶ at 4, about 80-fold less) and the reason (the difference of two solutions changes at rate −2(y + ỹ)(y − ỹ)).
 - `lab-8.test.ts` gains one test locking the four exports; its existing assertions are unchanged. Lab 9 page and comparison-card tests were added to `lab-page.test.tsx` and `comparison-panel.test.tsx`, as for Lab 8.
 - Prettier realigned the frozen matrix table (spacing only) so `format:check` passes.
+- Lab text audit (2026-12-06): every item of the lab was checked against the build: both algorithms (inputs, h = T/n, xᵢ = x₀ + i·h, the K and yᵢ formulas, the yᵢ output), ex. 1 and its comparison with Heun and orders 2 and 3, ex. 2 with xᵢ = h·i, h = 1/4, n = 16 and the trend away from x₀, and the 3/8 example with its comparison with Heun and orders 2, 3 and 4. Nothing is missing. The 3/8 example says only "order 4" for the method to run; since it sits in the 3/8 section, it runs 9b, and 9a is its order-4 comparison row.
 
 ## Spec Change Log
 
@@ -149,3 +150,9 @@ Review pass 1 (2026-12-02; blind = B, edge-case = E, verification-gap = VG: no g
 
 - After review pass 1 (four copy patches, triage rows 3, 4, 9, 10): `bun run typecheck` clean; `bun run test` 49 files, 1129 tests pass; `bun run format:check` clean; `bun run build` succeeds. Nothing deferred.
 - Still not done: the browser checks (360/768/1024 px, six error lines told apart by eye, which also settles triage row 6).
+
+**Results (2026-12-06):**
+
+- `bun run typecheck` clean; `bun run test` 49 files, 1129 tests pass; `bun run format:check` clean; `bun run build` succeeds (run beside the dev server, which writes to `.next/dev`).
+- Coverage of the files this build touched (`lab9/runge-kutta-4.ts`, `cauchy.ts`, `cauchy-method.ts`, `lab-7.ts`, `lab-8.ts`, `lab-9.ts`, `registry.ts`): 100% statements, branches, functions and lines. `charts.ts`: 100% lines, one branch at line 405 (`finiteAt`, from Lab 6) not taken.
+- Browser checks: the user reported the UI looks good (2026-12-06), which closes triage row 6 (pink and orange tell apart). The Code Map entry for `comparison-panel.tsx` now says it needed no change (triage row 11).
