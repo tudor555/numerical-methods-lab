@@ -83,16 +83,26 @@ describe("Hub", () => {
     expect(ninth).not.toContain("Coming soon");
   });
 
-  it("shows labs 10–13 as coming soon, without a link", () => {
-    const rest = cards("en").slice(9);
-    expect(rest).toHaveLength(4);
+  it("links Lab 10 to /labs/picard", () => {
+    const tenth = cards("en")[9];
+    expect(tenth).toContain('href="/labs/picard"');
+    expect(tenth).toContain(
+      'aria-label="Lab 10: Successive approximations for the first-order Cauchy problem. Open lab"',
+    );
+    expect(textOf(tenth)).toContain("Picard iteration with the trapezoidal rule");
+    expect(tenth).not.toContain("Coming soon");
+  });
+
+  it("shows labs 11–13 as coming soon, without a link", () => {
+    const rest = cards("en").slice(10);
+    expect(rest).toHaveLength(3);
     rest.forEach((card, i) => {
-      expect(textOf(card)).toContain(`Lab ${i + 10}`);
+      expect(textOf(card)).toContain(`Lab ${i + 11}`);
       expect(card).toContain("Coming soon");
       expect(card).toContain('aria-disabled="true"');
       expect(card).not.toContain("<a ");
     });
-    expect(count(render(<Hub />), "href=")).toBe(9);
+    expect(count(render(<Hub />), "href=")).toBe(10);
   });
 
   it("renders in Romanian", () => {
@@ -111,7 +121,10 @@ describe("Hub", () => {
     expect(textOf(html)).toContain("Metode de tip Euler");
     expect(textOf(html)).toContain("Metode Runge–Kutta de ordinul 2 și 3");
     expect(textOf(html)).toContain("Metode Runge–Kutta de ordinul 4");
-    expect(count(html, "În curând")).toBe(4);
+    expect(textOf(html)).toContain(
+      "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul întâi",
+    );
+    expect(count(html, "În curând")).toBe(3);
     expect(html).not.toContain("Coming soon");
   });
 });

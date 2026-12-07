@@ -8,6 +8,7 @@ import { lab6 } from "@/labs/lab-6";
 import { lab7 } from "@/labs/lab-7";
 import { lab8 } from "@/labs/lab-8";
 import { lab9 } from "@/labs/lab-9";
+import { lab10 } from "@/labs/lab-10";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
 import type { ScalarRunResult } from "@/lib/methods/types";
@@ -778,6 +779,89 @@ describe("ComparisonPanel for Lab 9", () => {
       "Classic Runge–Kutta method",
     ]);
     expect(html).toMatch(/<thead[^>]*max-lg:hidden/);
+  });
+});
+
+describe("ComparisonPanel for Lab 10", () => {
+  const nodeComparison = (id: string): NodeComparison => {
+    const found = lab10.comparisons.find((c) => c.id === id);
+    if (found?.kind !== "nodes") throw new Error(id);
+    return found;
+  };
+  const results = (id: string, lang: "en" | "ro" = "en") =>
+    render(
+      <NodeComparisonResults
+        lab={lab10}
+        comparison={nodeComparison(id)}
+        cells={runNodeComparison(lab10, nodeComparison(id))}
+      />,
+      lang,
+    );
+  const bodyRows = (html: string) => elements(html.slice(html.indexOf("<tbody")), "tr");
+  const cellTexts = (row: string) => elements(row, "td").map((cell) => textOf(cell));
+  const headers = (html: string) =>
+    elements(html.slice(html.indexOf("<thead"), html.indexOf("</thead>")), "th");
+
+  it("shows ex. 1 and ex. 2, each with its task, rows in the lab's order", () => {
+    const html = render(<ComparisonPanel lab={lab10} />, "ro");
+    expect(elements(html, "h3").map(textOf)).toEqual([
+      "Ex. 1: metoda aproximațiilor succesive cu n = 10 și n = 20, comparată cu metoda Runge–Kutta clasică, pentru y′ = y + x",
+      "Ex. 2: metoda aproximațiilor succesive pentru y′ = 1/(1 + x²) − 2y²",
+    ]);
+    const [ex1, ex2] = cards(html);
+    for (const card of [ex1, ex2]) expect(textOf(card)).toContain("Cerința:");
+    expect(elements(ex1, "dt").map(textOf)).toEqual([
+      "Metoda aproximațiilor succesive",
+      "Metoda Runge–Kutta clasică",
+      "Metoda aproximațiilor succesive",
+    ]);
+    expect(elements(ex2, "dt").map(textOf)).toEqual(["Metoda aproximațiilor succesive"]);
+  });
+
+  it("ex1 shows n = 10, RK4 and n = 20 at x₁…x₁₀, with each successive-approximations m", () => {
+    const html = results("ex1");
+    const [, , picard10, rk4, picard20] = headers(html);
+    expect(texOf(picard10)).toContain("m = 18");
+    expect(texOf(rk4).some((tex) => tex.startsWith("m ="))).toBe(false);
+    expect(texOf(picard20)).toContain("m = 17");
+    expect(textOf(picard10)).not.toContain("Converged");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    const [x, , n10, rk, n20] = cellTexts(rows[9]);
+    expect(x).toBe("1");
+    expect(n10).toMatch(/^3\.441102\d*4\.539e-3$/);
+    expect(rk).toMatch(/4\.169e-6$/);
+    expect(n20).toMatch(/^3\.437696\d*1\.133e-3$/);
+    expect(textOf(html)).toContain("m = 18 for n = 10 and m = 17 for n = 20");
+  });
+
+  it("ex2 shows iteration m = 10 at all 16 nodes, marks the error and explains the blow-up", () => {
+    const html = results("ex2", "ro");
+    const [, , picard] = headers(html);
+    expect(texOf(picard)).toContain("m = 10");
+    expect(textOf(picard)).toContain("Eroare");
+    expect(picard).toContain("text-error");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(16);
+    expect(cellTexts(rows[0])[2]).toMatch(/5\.813e-3$/);
+    expect(cellTexts(rows[15])[2]).toMatch(/e\+199/);
+    expect(textOf(html)).toContain("x = 3,25");
+  });
+
+  it("marks a run that reached the cap in its header", () => {
+    const capped = lab10.methods[0].prepare({ ...lab10.presets[0].values, maxIter: "5" });
+    if (!capped.ok || capped.prepared.kind !== "cauchy") throw new Error("ex1 with N_max = 5");
+    const html = render(
+      <NodeComparisonResults
+        lab={lab10}
+        comparison={{ ...nodeComparison("ex2"), rows: [{ methodId: "10", presetId: "ex1" }] }}
+        cells={[{ result: capped.prepared.run(), exact: capped.prepared.exact }]}
+      />,
+    );
+    const [, , picard] = headers(html);
+    expect(texOf(picard)).toContain("m = 5");
+    expect(textOf(picard)).toContain("Max iterations reached");
+    expect(picard).toContain("text-warning");
   });
 });
 

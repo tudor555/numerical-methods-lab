@@ -25,6 +25,7 @@ import type { Comparison, MethodDefinition, NodeComparison, ReadyLab } from "@/l
 import { formatEpsTex, formatPoint, formatSmall, formatValue, pointValues } from "@/lib/format";
 import type { CauchyNodeRow } from "@/lib/methods/types";
 import { cn } from "@/lib/utils";
+import { lastIteration } from "./cauchy-results-panel";
 import { exactAt } from "./cauchy-node-table";
 import { buildCauchyErrorChart, nodeError, type CauchyErrorSeries } from "./charts";
 import { Tex } from "./formula";
@@ -374,6 +375,8 @@ export function NodeComparisonResults({
         tex: preset?.tex,
         // Plain text for the chart legend, which can't show TeX.
         legend: cell && steps.size > 1 ? `${name}, h = ${formatValue(cell.result.h)}` : name,
+        // The iteration m a Lab 10 run stopped at; null for the runs that do not iterate.
+        iteration: cell ? lastIteration(cell.result) : null,
         cell,
       };
     });
@@ -407,6 +410,17 @@ export function NodeComparisonResults({
         <span className="flex flex-col font-sans">
           <span>{run.name}</span>
           {run.tex && <Tex tex={run.tex} className="text-muted-foreground text-sm font-normal" />}
+          {run.iteration !== null && (
+            <span className="text-muted-foreground text-sm font-normal">
+              <Tex tex={`m = ${run.iteration}`} />
+              {run.cell && run.cell.result.status !== "converged" && (
+                <span className={cn("font-medium", STATUS_STYLE[run.cell.result.status].text)}>
+                  {" "}
+                  · {t(`result.status.${run.cell.result.status}`)}
+                </span>
+              )}
+            </span>
+          )}
         </span>
       ),
       value: (node: ComparisonNode) => {

@@ -9,7 +9,7 @@ The methods, inputs, algorithm steps and worked examples for each of the 13 labs
 - **Rule R0 (choosing x₀):** x₀ = a if f(a)·f″(a) > 0, otherwise x₀ = b. Here f″(a) is either the input value `dda` or the expression `ddf` evaluated at a.
 - **Cauchy problem nodes (Labs 7–9):** inputs x₀, y₀, T, n; h = T/n; xᵢ = x₀ + i·h; output yᵢ for i = 1..n.
 - **ε presets:** "ε ∈ {10⁻⁴, 10⁻⁸, 10⁻¹²}" means run once per value and compare the iteration counts (CAP-7).
-- **Input limits:** interval ends and starting values (including Lab 5's x₀ and y₀) lie in [−10⁶, 10⁶]; ε in [10⁻¹⁵, 1]; the iteration cap is an integer from 1 to 100 000. Values outside are rejected next to the field. A value used only for its sign (`dda`) has no limit. In Lab 1, c is in (0, 10⁶] and k is an integer from 2 to 100. In Lab 4, 4b's a is in (0, 10⁶]. In Labs 7–9, x₀ and y₀ lie in [−10⁶, 10⁶], T is in (0, 10⁶] and n is an integer from 1 to 10 000; there is no ε and no iteration cap. The limits live in `src/labs/shared-fields.ts`.
+- **Input limits:** interval ends and starting values (including Lab 5's x₀ and y₀) lie in [−10⁶, 10⁶]; ε in [10⁻¹⁵, 1]; the iteration cap is an integer from 1 to 100 000. Values outside are rejected next to the field. A value used only for its sign (`dda`) has no limit. In Lab 1, c is in (0, 10⁶] and k is an integer from 2 to 100. In Lab 4, 4b's a is in (0, 10⁶]. In Labs 7–9, x₀ and y₀ lie in [−10⁶, 10⁶], T is in (0, 10⁶] and n is an integer from 1 to 10 000; there is no ε and no iteration cap. In Lab 10, a, b and y₀ lie in [−10⁶, 10⁶] with a < b, n is an integer from 1 to 1000 and the iteration cap N_max an integer from 1 to 10 000 (default 1000), so a run evaluates f at most (n + 1)·N_max times, about 10⁷. The limits live in `src/labs/shared-fields.ts`.
 
 ---
 
@@ -140,16 +140,20 @@ On this linear f, every step multiplies y + x + 1 by 1 + h + h²/2 (8a, 8b), + h
 
 ## Lab 10: Successive approximations (Picard with the trapezoidal rule) for first-order Cauchy problems
 
-Inputs: a, b, y₀, ε, n, f. h = (b − a)/n, xᵢ = a + ih.
+Inputs: a, b, y₀, ε, n, f, plus the iteration cap N_max and the optional exact y(x). h = (b − a)/n, xᵢ = a + ih.
 y[0, i] = y₀ for all i. y[1, 0] = y₀, and y[1, i] = y₀ + ((b−a)/(2n)) Σⱼ₌₁ⁱ [f(xⱼ₋₁, y₀) + f(xⱼ, y₀)].
 Starting at m = 1, keep going while maxᵢ₌₁..ₙ |y[m, i] − y[m−1, i]| ≥ ε:
 y[m+1, 0] = y₀, y[m+1, i] = y₀ + ((b−a)/(2n)) Σⱼ₌₁ⁱ [f(xⱼ₋₁, y[m, j−1]) + f(xⱼ, y[m, j])].
 Output: the last iteration m and y[m, i].
 
+Each iteration evaluates f once per node. A NaN or ±∞ while computing y[m, i] stops the run (`undefined-value`, `overflow`) and keeps y[m − 1, i]; an |y[m, i]| above 10¹⁰⁰ stops it as `diverged` and keeps iteration m. The messages name m and the node. Reaching N_max ends the run as `max-iterations` with the last iteration. The page shows m beside yₙ, a convergence chart of maxᵢ |y[m, i] − y[m − 1, i]| against m with the ε line, and the usual Cauchy charts and node table.
+
 Examples (ε = 10⁻¹⁴):
 
-1. y′ = y + x, y(0) = 1, [0, 1], n = 10, then n = 20. Exact y = 2eˣ − x − 1. Compare with RK4, and report the iteration where it stops and the error.
-2. y′ = 1/(1 + x²) − 2y², y(0) = 0, [0, 4], n = 16. Exact y = x/(1 + x²).
+1. y′ = y + x, y(0) = 1, [0, 1], n = 10, then n = 20. Exact y = 2eˣ − x − 1. Compare with RK4, and report the iteration where it stops and the error. Presets `ex1` (n = 10, the tab's default) and `ex1-n20`. n = 10 stops at m = 18 with y₁₀ = 3.4411028, error 4.5392·10⁻³ at x = 1; n = 20 stops at m = 17 with y₂₀ = 3.4376968, error 1.1332·10⁻³, about a quarter (the trapezoid fixed point is of order two). Comparison `ex1`: rows `ex1`, Lab 9's 9a (comparison-only, preset `ex1-rk4`, the same problem, y₁₀ = 3.4365595, error 4.1686·10⁻⁶) and `ex1-n20`, on the n = 10 nodes; each successive-approximations header shows its m.
+2. y′ = 1/(1 + x²) − 2y², y(0) = 0, [0, 4], n = 16. Exact y = x/(1 + x²). Preset `ex2`. Run as the lab states, the iterations do not settle: the run ends `diverged` at m = 10, node 13 (x = 3.25), and keeps that iteration. Comparison `ex2` (one row) shows it: up to x = 1.5 the error stays below 6·10⁻³, from x = 2.75 on the values blow up. On [0, 2.5] with n = 10 the same f converges at m = 38. Card order: `ex1`, `ex2`.
+
+Other checks: N_max = 5 on ex. 1 gives `max-iterations`, m = 5, y₁₀ = 3.4390319; n = 1 on ex. 1 converges at m = 49 to the trapezoid fixed point y₁ = 4; f = √(y − 2) stops with `undefined-value` at m = 1, node 1; f = y² on [0, 10], n = 10 diverges at m = 8, node 5.
 
 ## Lab 11: Successive approximations for second-order boundary-value problems
 

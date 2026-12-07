@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, textOf } from "@/test/render";
-import { cauchyErrorKey, runErrorKey, StatusBadge, systemErrorKey } from "./status";
+import { cauchyErrorKey, picardErrorKey, runErrorKey, StatusBadge, systemErrorKey } from "./status";
 
 describe("StatusBadge", () => {
   it.each([
@@ -36,6 +36,12 @@ describe("error message keys", () => {
     expect(cauchyErrorKey("diverged")).toBe("run.cauchyError.diverged");
     expect(cauchyErrorKey("overflow")).toBe("run.cauchyError.overflow");
     expect(cauchyErrorKey(undefined)).toBe("run.cauchyError.undefined-value");
+  });
+
+  it("uses the iteration-and-node wording for a run over the whole grid", () => {
+    expect(picardErrorKey("diverged")).toBe("run.picardError.diverged");
+    expect(picardErrorKey("overflow")).toBe("run.picardError.overflow");
+    expect(picardErrorKey(undefined)).toBe("run.picardError.undefined-value");
   });
 
   it("uses the shared scalar wording unless the method has its own", () => {

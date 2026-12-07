@@ -38,8 +38,8 @@ export const en = {
   "lab8.topic": "Heun, RK2, Runge–Simpson and Runge (1895)",
   "lab9.title": "Runge–Kutta methods of order 4",
   "lab9.topic": "Classic RK4 and the 3/8 rule",
-  "lab10.title": "Picard iteration with the trapezoidal rule",
-  "lab10.topic": "Successive approximations for first-order Cauchy problems",
+  "lab10.title": "Successive approximations for the first-order Cauchy problem",
+  "lab10.topic": "Picard iteration with the trapezoidal rule",
   "lab11.title": "Successive approximations for boundary-value problems",
   "lab11.topic": "Second-order problems x″ = f(t, x)",
   "lab12.title": "Green's function method",
@@ -103,6 +103,8 @@ export const en = {
   "field.steps": "Number of steps, h = T/n",
   "field.fxy": "Right-hand side of y′ = f(x, y)",
   "field.exactY": "Exact solution",
+  "field.picardY0": "Initial value, at a",
+  "field.picardSteps": "Number of steps, h = (b − a)/n",
   "field.optional": "optional",
 
   "field.error.empty": "Required.",
@@ -157,6 +159,12 @@ export const en = {
   "result.steps": "Number of steps",
   "result.valueAtEnd": "Approximation at x₀ + T",
   "result.maxError": "Largest error at the nodes",
+  "result.picard.converged":
+    "maxᵢ |y[m, i] − y[m − 1, i]| < ε at iteration m = {m}, with the step h = {h} (n = {n}).",
+  "result.picard.maxIterations":
+    "Stopped at the cap of {m} iterations while maxᵢ |y[m, i] − y[m − 1, i]| was still ≥ ε. The last iteration is shown, but it does not meet the tolerance.",
+  "result.picard.valueAtEnd": "Approximation at b",
+  "result.lastIteration": "Last iteration",
 
   "run.error.zero-derivative":
     "The derivative is zero at n = {n}, xₙ = {x}. The step divides by zero, so xₙ₊₁ is undefined.",
@@ -186,6 +194,12 @@ export const en = {
     "A value overflowed to ±∞ in the step from node i = {i}, where xᵢ = {x} and yᵢ = {y}.",
   "run.cauchyError.diverged":
     "The approximation blows up: |yᵢ| passed 10¹⁰⁰ at node i = {i} (xᵢ = {x}, yᵢ = {y}).",
+  "run.picardError.undefined-value":
+    "Computing y[m, i] failed at iteration m = {m}, node i = {i} (xᵢ = {x}): a value is undefined (NaN). Check the domain of f (√ of a negative number, ln of a non-positive one). The previous iteration is kept below.",
+  "run.picardError.overflow":
+    "Computing y[m, i] failed at iteration m = {m}, node i = {i} (xᵢ = {x}): a value overflowed to ±∞. The previous iteration is kept below.",
+  "run.picardError.diverged":
+    "The iterations blow up: at iteration m = {m}, |y[m, i]| passed 10¹⁰⁰ at node i = {i} (xᵢ = {x}, y[m, i] = {y}). That iteration is kept below.",
 
   "table.title": "Iterations",
   "table.hidden": "Hidden iterations: {count}",
@@ -209,6 +223,7 @@ export const en = {
     "Convergence: |xₙ − xₙ₋₁|, |yₙ − yₙ₋₁| and |zₙ − zₙ₋₁| on a log scale",
   "chart.cauchySolution": "The approximate solution at the nodes",
   "chart.cauchyError": "Error |y(xᵢ) − yᵢ| at the nodes, on a log scale",
+  "chart.picardConvergence": "Convergence: maxᵢ |y[m, i] − y[m − 1, i]| on a log scale",
   "chart.toolbar": "Chart tools",
   "chart.tool.zoom": "Zoom to an area",
   "chart.tool.pan": "Pan",
@@ -678,6 +693,33 @@ export const en = {
     "Approximate the solution of y′ = y + x, y(0) = 1 at the nodes xᵢ, i = 1, …, 10, by the Runge–Kutta method of order 4, 3/8 type, with h = 0.1, and compare the values with the exact solution y = 2eˣ − x − 1 at these nodes. Then compare the results with Heun's method and with the Runge–Kutta methods of orders 2, 3 and 4 (the Runge–Kutta method of order 2, Runge–Simpson and Runge, then the classic method).",
   "lab9.compare.example.note":
     "Three pairs of columns match: Heun's and the order-2 method, Runge–Simpson's and Runge's, and the 3/8 rule and the classic method. For a linear f such as y + x, the methods of one order multiply y + x + 1 by the same factor at every step: 1 + h + h²/2 for order 2, 1 + h + h²/2 + h³/6 for order 3 and 1 + h + h²/2 + h³/6 + h⁴/24 for order 4. At x = 1 the error is about 0.0084 for order 2, 0.00021 for order 3 and 4.2·10⁻⁶ for order 4.",
+  "lab10.intro":
+    "Solve the Cauchy problem y′ = f(x, y), y(a) = y₀ on [a, b] by successive approximations: each iteration rebuilds the approximate solution at all the nodes from the previous one, integrating f with the trapezoidal rule, until two iterations differ by less than ε. Then compare the result, node by node, with the exact solution and with the classic Runge–Kutta method.",
+  "lab10.method.picard.tab": "10 · Successive approximations",
+  "lab10.method.picard.title": "Successive approximations for the first-order Cauchy problem",
+  "lab10.method.picard.name": "Successive approximations",
+  "lab10.method.picard.idea":
+    "The Cauchy problem $y' = f(x, y)$, $y(a) = y_0$ is equivalent to the integral equation $y(x) = y_0 + \\int_a^x f(t, y(t))\\,dt$. Successive approximations (Picard's method) put one approximation into the right-hand side to get the next. Here each iteration is a whole set of values at the nodes, $y[m, i] \\approx y(x_i)$, and the integral from $a$ to $x_i$ is computed with the trapezoidal rule on the nodes $x_0, \\dots, x_i$:",
+  "lab10.method.picard.steps":
+    "The interval $[a, b]$ is split into $n$ equal steps, and the iterations start from the constant $y[0, i] = y_0$. Each iteration computes $y[m, i]$ for $i = 1, \\dots, n$ and costs one value of $f$ per node. From $m = 1$ on, the method stops at the first $m$ whose largest change over the nodes is below $\\varepsilon$, and the output is $m$ and $y[m, i]$:",
+  "lab10.method.picard.failure":
+    "The iterations settle when $f$ changes slowly enough in $y$ (it is Lipschitz in $y$) over the values they pass through. If $f$ grows fast in $y$, as $y^2$ does, an iteration that overshoots makes the next one overshoot further, and this shows first at the nodes far from $a$, whose sums collect the most terms. Once some $|y[m, i]|$ passes $10^{100}$, the method stops: that iteration is kept, and the message names $m$ and the node. If $f$ is undefined (a square root of a negative number, say) or overflows while $y[m, i]$ is computed, the method stops with an error and keeps the previous iteration. If the cap $N_{\\max}$ comes first, the last iteration is shown, but it does not meet the precision.",
+  "lab10.method.picard.chart":
+    "The convergence chart shows, on a log scale, how the largest change $\\max_i |y[m, i] - y[m-1, i]|$ shrinks from one iteration to the next, down to the line $\\varepsilon$. The solution chart shows the values $y[m, i]$ of the last iteration at each node, with the exact solution $y(x)$ when you enter it; the error chart then shows the error $|y(x_i) - y[m, i]|$ at each node, on a log scale. Once the iterations have settled, the error is that of the trapezoidal rule, which is of order two: halving $h$ cuts it about fourfold, whatever $\\varepsilon$ is.",
+  "lab10.preset.ex1": "Ex. 1: y′ = y + x, n = 10",
+  "lab10.preset.ex1-n20": "Ex. 1: y′ = y + x, n = 20",
+  "lab10.preset.ex2": "Ex. 2: y′ = 1/(1 + x²) − 2y², n = 16",
+  "lab10.compare.ex1":
+    "Ex. 1: successive approximations with n = 10 and n = 20, against the classic Runge–Kutta method, on y′ = y + x",
+  "lab10.compare.ex1.task":
+    "Solve y′ = y + x, y(0) = 1 on [0, 1] by successive approximations with ε = 10⁻¹⁴, first with n = 10, then with n = 20. Give the iteration m at which each run stops and its error against the exact solution y = 2eˣ − x − 1, and compare the results with the classic Runge–Kutta method of order 4. The table lists the nodes the runs share, x = 0.1, 0.2, …, 1.",
+  "lab10.compare.ex1.note":
+    "Both runs stop after almost the same number of iterations, m = 18 for n = 10 and m = 17 for n = 20, but the error at x = 1 drops from about 4.5·10⁻³ to 1.1·10⁻³, about 4 times less. The iterations settle on the trapezoidal approximation, whose error is of order two in h, and ε only decides when they stop. The classic Runge–Kutta method is far closer with n = 10 already: its error at x = 1 is about 4.2·10⁻⁶, some thousand times less.",
+  "lab10.compare.ex2": "Ex. 2: successive approximations on y′ = 1/(1 + x²) − 2y²",
+  "lab10.compare.ex2.task":
+    "Solve y′ = 1/(1 + x²) − 2y², y(0) = 0 on [0, 4] by successive approximations with n = 16 and ε = 10⁻¹⁴, compare the values with the exact solution y = x/(1 + x²) at the nodes, and follow how they behave as the distance from x₀ = 0 grows.",
+  "lab10.compare.ex2.note":
+    "On [0, 4] the iterations do not settle. The run stops at iteration m = 10, when |y[10, i]| passes 10¹⁰⁰ at x = 3.25, and the table shows that iteration. The nodes near x₀ settle first: up to x = 1.5 the error stays below 6·10⁻³, and up to x = 1 the values barely change from one iteration to the next. Further out they still swing, with errors up to 0.07 at x = 2.5, and from x = 2.75 on they blow up. The sum at each node collects f over all the nodes before it, so the far nodes take the largest changes; once an iteration overshoots there and turns negative, the term −2y² makes the next one more negative still, about squaring its size every iteration. On a shorter interval the iterations do settle: on [0, 2.5] with n = 10 they stop at m = 38.",
 } as const;
 
 export type MessageKey = keyof typeof en;
