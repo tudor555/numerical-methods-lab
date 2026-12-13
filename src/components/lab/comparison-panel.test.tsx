@@ -11,7 +11,9 @@ import { lab9 } from "@/labs/lab-9";
 import { lab10 } from "@/labs/lab-10";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
-import type { ScalarRunResult } from "@/lib/methods/types";
+import { en } from "@/i18n/en";
+import { ro } from "@/i18n/ro";
+import type { CauchyErrorCode, CauchyRunResult, ScalarRunResult } from "@/lib/methods/types";
 import { count, elements, render, texOf, textOf } from "@/test/render";
 
 // Server rendering has no viewport, so the screen width is set here; both default to a desktop.
@@ -31,6 +33,7 @@ import {
   ComparisonResults,
   NodeComparisonResults,
   sharedNodes,
+  stoppedKey,
 } from "./comparison-panel";
 
 const cards = (html: string) =>
@@ -839,7 +842,8 @@ describe("ComparisonPanel for Lab 10", () => {
     const html = results("ex2", "ro");
     const [, , picard] = headers(html);
     expect(texOf(picard)).toContain("m = 10");
-    expect(textOf(picard)).toContain("Eroare");
+    expect(textOf(picard)).toContain("iterațiile diverg");
+    expect(textOf(picard)).not.toContain("Eroare");
     expect(picard).toContain("text-error");
     const rows = bodyRows(html);
     expect(rows).toHaveLength(16);
@@ -862,6 +866,28 @@ describe("ComparisonPanel for Lab 10", () => {
     expect(texOf(picard)).toContain("m = 5");
     expect(textOf(picard)).toContain("Max iterations reached");
     expect(picard).toContain("text-warning");
+  });
+
+  it("names why a run stopped early: each error, or the cap", () => {
+    const stopped = (
+      status: CauchyRunResult["status"],
+      code?: CauchyErrorCode,
+    ): CauchyRunResult => ({
+      status,
+      result: null,
+      n: 1,
+      h: 1,
+      rows: [],
+      iterations: [],
+      error: code ? { code, m: 1, i: 1, x: 0, y: 0 } : undefined,
+    });
+    expect(stoppedKey(stopped("error", "diverged"))).toBe("compare.stopped.diverged");
+    expect(stoppedKey(stopped("error", "undefined-value"))).toBe("compare.stopped.undefined-value");
+    expect(stoppedKey(stopped("error", "overflow"))).toBe("compare.stopped.overflow");
+    expect(stoppedKey(stopped("max-iterations"))).toBe("result.status.max-iterations");
+    expect(en["compare.stopped.diverged"]).toBe("the iterations diverge");
+    expect(ro["compare.stopped.undefined-value"]).toBe("valoare nedefinită (NaN)");
+    expect(ro["compare.stopped.overflow"]).toBe("valoare infinită (±∞)");
   });
 });
 

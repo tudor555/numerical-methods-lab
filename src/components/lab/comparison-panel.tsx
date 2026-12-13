@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { MessageKey } from "@/i18n/en";
 import { useI18n } from "@/i18n/provider";
 import {
   comparisonInputs,
@@ -23,7 +24,7 @@ import {
 } from "@/labs/compare";
 import type { Comparison, MethodDefinition, NodeComparison, ReadyLab } from "@/labs/types";
 import { formatEpsTex, formatPoint, formatSmall, formatValue, pointValues } from "@/lib/format";
-import type { CauchyNodeRow } from "@/lib/methods/types";
+import type { CauchyNodeRow, CauchyRunResult } from "@/lib/methods/types";
 import { cn } from "@/lib/utils";
 import { lastIteration } from "./cauchy-results-panel";
 import { exactAt } from "./cauchy-node-table";
@@ -302,6 +303,15 @@ function PrecisionComparisonCard({ lab, comparison }: { lab: ReadyLab; compariso
   );
 }
 
+/**
+ * The short reason a run over the whole grid did not converge, for its column header: the error
+ * itself (the iterations diverge, a value is undefined or infinite), or the iteration cap.
+ */
+export function stoppedKey(result: CauchyRunResult): MessageKey {
+  if (result.status !== "error") return `result.status.${result.status}`;
+  return `compare.stopped.${result.error?.code ?? "undefined-value"}`;
+}
+
 /** One table row of a node comparison: a node xᵢ of the run with the fewest, and each run's yᵢ there. */
 export interface ComparisonNode {
   x: number;
@@ -416,7 +426,7 @@ export function NodeComparisonResults({
               {run.cell && run.cell.result.status !== "converged" && (
                 <span className={cn("font-medium", STATUS_STYLE[run.cell.result.status].text)}>
                   {" "}
-                  · {t(`result.status.${run.cell.result.status}`)}
+                  · {t(stoppedKey(run.cell.result))}
                 </span>
               )}
             </span>

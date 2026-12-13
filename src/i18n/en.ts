@@ -268,6 +268,9 @@ export const en = {
   "compare.cell.max": "Cap reached",
   "compare.inputs": "Inputs",
   "compare.precisions": "Precision",
+  "compare.stopped.diverged": "the iterations diverge",
+  "compare.stopped.undefined-value": "undefined value (NaN)",
+  "compare.stopped.overflow": "value overflowed (±∞)",
   "compare.nodesHint":
     "Each row is a node xᵢ: the exact value y(xᵢ), then each run's yᵢ with its error |y(xᵢ) − yᵢ| below it.",
 

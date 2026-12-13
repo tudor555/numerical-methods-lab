@@ -274,6 +274,9 @@ export const ro: Record<MessageKey, string> = {
   "compare.cell.max": "Limită atinsă",
   "compare.inputs": "Date de intrare",
   "compare.precisions": "Precizia",
+  "compare.stopped.diverged": "iterațiile diverg",
+  "compare.stopped.undefined-value": "valoare nedefinită (NaN)",
+  "compare.stopped.overflow": "valoare infinită (±∞)",
   "compare.nodesHint":
     "Fiecare rând este un nod xᵢ: valoarea exactă y(xᵢ), apoi, pentru fiecare calcul, yᵢ și, sub ea, eroarea |y(xᵢ) − yᵢ|.",
 
