@@ -170,6 +170,13 @@ describe("successive approximations errors", () => {
     expect(r.rows.every((row) => row.y === 1)).toBe(true);
   });
 
+  it("stops with undefined-value when a plain f returns NaN, keeping the previous iteration", () => {
+    // The page's compiled f throws on NaN itself; this guards a step that is handed a raw function.
+    const r = picardTrapezoid({ ...ex1, f: () => Number.NaN });
+    expect(r.error).toMatchObject({ code: "undefined-value", m: 1, i: 1 });
+    expect(r.rows.every((row) => row.y === 1)).toBe(true);
+  });
+
   it("stops with overflow when a sum overflows though each f value is finite", () => {
     const r = picardTrapezoid({ ...ex1, f: () => 1e308, maxIter: 1 });
     expect(r.error).toMatchObject({ code: "overflow", m: 1, i: 1 });
