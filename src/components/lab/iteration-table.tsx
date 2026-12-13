@@ -24,16 +24,19 @@ export const FULL_TABLE_LIMIT = 1001;
 const KEEP = 50;
 
 /**
- * Splits a long run into its first and last rows. Rendering 100 000 rows would freeze the page,
- * and the start and the end are what a reader compares.
+ * Splits a long run into its first `keep` and last `keepTail` rows. Rendering 100 000 rows would
+ * freeze the page, and the start and the end are what a reader compares. When the two parts
+ * would meet, every row is shown.
  */
 export function splitRows<T>(
   rows: readonly T[],
   limit = FULL_TABLE_LIMIT,
   keep = KEEP,
+  keepTail = keep,
 ): { head: readonly T[]; tail: readonly T[]; hidden: number } {
-  if (rows.length <= limit) return { head: rows, tail: [], hidden: 0 };
-  return { head: rows.slice(0, keep), tail: rows.slice(-keep), hidden: rows.length - 2 * keep };
+  const hidden = rows.length - keep - keepTail;
+  if (rows.length <= limit || hidden <= 0) return { head: rows, tail: [], hidden: 0 };
+  return { head: rows.slice(0, keep), tail: rows.slice(-keepTail), hidden };
 }
 
 /** One column: its TeX header and how a row fills it. */

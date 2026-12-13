@@ -1,35 +1,61 @@
 import { describe, expect, it } from "vitest";
 import type { CauchyNodeRow } from "@/lib/methods/types";
 import { elements, render, textOf } from "@/test/render";
-import { CauchyNodeTable } from "./cauchy-node-table";
+import { CauchyNodeTable, NODE_HEAD, NODE_STEP, showMoreCount } from "./cauchy-node-table";
+import { splitRows } from "./iteration-table";
 
 const body = (html: string) => html.slice(html.indexOf("<tbody"));
 const cells = (row: string) => elements(row, "td").map(textOf);
 
-describe("CauchyNodeTable for a very long run", () => {
-  const long: CauchyNodeRow[] = Array.from({ length: 1200 }, (_, i) => ({ i, x: i, y: i }));
+describe("CauchyNodeTable for a long run", () => {
+  const long: CauchyNodeRow[] = Array.from({ length: 1001 }, (_, i) => ({ i, x: i, y: i }));
 
-  it("renders the first and last nodes with a hidden-nodes line and a show-all button", () => {
+  it("renders the first 20 and last 10 nodes, with the hidden count and both buttons between", () => {
     const html = render(<CauchyNodeTable rows={long} />);
     const trs = elements(body(html), "tr");
-    expect(trs).toHaveLength(101);
-    expect(textOf(html)).toContain("Hidden nodes: 1100");
-    expect(textOf(elements(trs[50], "button")[0] ?? "")).toBe("Show all");
+    expect(trs).toHaveLength(31);
     expect(cells(trs[0])[0]).toBe("0");
-    expect(cells(trs[49])[0]).toBe("49");
-    expect(cells(trs[51])[0]).toBe("1150");
-    expect(cells(trs[100])[0]).toBe("1199");
+    expect(cells(trs[19])[0]).toBe("19");
+    expect(textOf(trs[20])).toContain("Hidden nodes: 971");
+    expect(elements(trs[20], "button").map(textOf)).toEqual(["Show 50 more", "Show all"]);
+    expect(cells(trs[21])[0]).toBe("991");
+    expect(cells(trs[30])[0]).toBe("1000");
+  });
+
+  it("offers only the nodes left when fewer than 50 are hidden", () => {
+    const html = render(<CauchyNodeTable rows={long.slice(0, 102)} />);
+    expect(textOf(html)).toContain("Hidden nodes: 72");
+    expect(textOf(html)).toContain("Show 50 more");
+    const short = render(<CauchyNodeTable rows={long.slice(0, 60)} />);
+    expect(elements(body(short), "tr")).toHaveLength(60);
   });
 
   it("speaks Romanian", () => {
     const text = textOf(render(<CauchyNodeTable rows={long} />, "ro"));
-    expect(text).toContain("Noduri ascunse: 1100");
+    expect(text).toContain("Noduri ascunse: 971");
+    expect(text).toContain("Arată încă 50");
     expect(text).toContain("Arată toate");
   });
 
-  it("shows every node of a run up to n = 1000", () => {
-    const html = render(<CauchyNodeTable rows={long.slice(0, 1001)} />);
-    expect(elements(body(html), "tr")).toHaveLength(1001);
+  it("adds 50 nodes per click, then the rest, until the head meets the tail", () => {
+    expect(showMoreCount(971)).toBe(NODE_STEP);
+    expect(showMoreCount(21)).toBe(21);
+    // n = 1000 as the table splits it after each click: 20 → 70 → … → 970 → all.
+    let head = NODE_HEAD;
+    let clicks = 0;
+    for (;;) {
+      const { hidden } = splitRows(long, 101, head, 10);
+      if (hidden === 0) break;
+      head += showMoreCount(hidden);
+      clicks++;
+    }
+    expect(clicks).toBe(20);
+    expect(splitRows(long, 101, head, 10)).toEqual({ head: long, tail: [], hidden: 0 });
+  });
+
+  it("shows every node of a run up to n = 100", () => {
+    const html = render(<CauchyNodeTable rows={long.slice(0, 101)} />);
+    expect(elements(body(html), "tr")).toHaveLength(101);
     expect(textOf(html)).not.toContain("Hidden nodes");
   });
 });

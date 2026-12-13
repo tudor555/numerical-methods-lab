@@ -210,6 +210,7 @@ export const ro: Record<MessageKey, string> = {
   "table.title": "Tabelul iterațiilor",
   "table.hidden": "Iterații ascunse: {count}",
   "table.showAll": "Arată toate",
+  "table.showMore": "Arată încă {count}",
   "table.hiddenNodes": "Noduri ascunse: {count}",
   "table.node": "Valorile în noduri",
 

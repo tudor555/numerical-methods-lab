@@ -204,6 +204,7 @@ export const en = {
   "table.title": "Iterations",
   "table.hidden": "Hidden iterations: {count}",
   "table.showAll": "Show all",
+  "table.showMore": "Show {count} more",
   "table.hiddenNodes": "Hidden nodes: {count}",
   "table.node": "Values at the nodes",
 
