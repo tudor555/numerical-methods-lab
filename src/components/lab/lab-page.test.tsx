@@ -8,6 +8,7 @@ import { lab6 } from "@/labs/lab-6";
 import { lab7 } from "@/labs/lab-7";
 import { lab8 } from "@/labs/lab-8";
 import { lab9 } from "@/labs/lab-9";
+import { lab10 } from "@/labs/lab-10";
 import { elements, render, texOf, textOf } from "@/test/render";
 import { LabPage } from "./lab-page";
 
@@ -100,7 +101,7 @@ describe("LabPage", () => {
   });
 
   it("throws for a slug that is not a ready lab", () => {
-    expect(() => render(<LabPage slug="picard" />)).toThrow("Unknown lab: picard");
+    expect(() => render(<LabPage slug="boundary-value" />)).toThrow("Unknown lab: boundary-value");
   });
 });
 
@@ -596,5 +597,54 @@ describe("LabPage, Lab 9", () => {
     const tex = texOf(html);
     expect(tex.some((t) => t.includes(formula))).toBe(true);
     expect(tex.some((t) => t.startsWith("h = \\frac{T}{n}"))).toBe(true);
+  });
+});
+
+describe("LabPage, Lab 10", () => {
+  const pressedPresets = (html: string) =>
+    elements(html, "button")
+      .filter((b) => b.includes("min-h-8") && b.includes('aria-pressed="true"'))
+      .map(textOf);
+
+  it.each([
+    [
+      "en",
+      "Lab 10",
+      "Successive approximations for the first-order Cauchy problem",
+      "Solve the Cauchy problem y′ = f(x, y), y(a) = y₀ on [a, b] by successive approximations",
+      "10 · Successive approximations",
+      "Ex. 1: y′ = y + x, n = 10",
+    ],
+    [
+      "ro",
+      "Laboratorul 10",
+      "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul întâi",
+      "Rezolvă problema Cauchy y′ = f(x, y), y(a) = y₀ pe [a; b] prin metoda aproximațiilor succesive",
+      "10 · Aproximații succesive",
+      "Ex. 1: y′ = y + x, n = 10",
+    ],
+  ] as const)("first render in %s", (lang, chip, title, intro, tab, preset) => {
+    const html = render(<LabPage slug="picard" />, lang);
+    const header = html.slice(0, html.indexOf("</header>"));
+    expect(
+      textOf(elements(header, "span").find((s) => s.includes('data-slot="badge"')) ?? ""),
+    ).toBe(chip);
+    expect(textOf(elements(header, "h1")[0])).toBe(title);
+    expect(textOf(elements(header, "p")[0])).toContain(intro);
+    expect(textOf(elements(header, "p")[0])).not.toContain(chip);
+    expect(tabs(html).map(textOf)).toEqual([tab]);
+    expect(textOf(elements(html, "h2")[0])).toContain(title);
+    const fieldIds = [...html.matchAll(/id="field-([\w]+)"/g)].map((m) => m[1]);
+    expect(fieldIds).toEqual(["a", "b", "y0", "n", "f", "eps", "maxIter", "exact"]);
+    expect(html).toContain('value="1e-14"');
+    expect(pressedPresets(html)).toEqual([preset]);
+    expect(elements(html, "h3").filter((h) => h.includes("text-balance"))).toHaveLength(
+      lab10.comparisons.length,
+    );
+    expect(html).not.toContain("katex-error");
+    const tex = texOf(html);
+    expect(tex.some((t) => t.includes("h = \\frac{b - a}{n}"))).toBe(true);
+    expect(tex.some((t) => t.includes("\\frac{b - a}{2n} \\sum_{j=1}^{i}"))).toBe(true);
+    expect(tex.some((t) => t.includes("< \\varepsilon"))).toBe(true);
   });
 });

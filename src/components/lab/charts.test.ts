@@ -6,6 +6,7 @@ import {
   buildCauchySolutionChart,
   buildComponentsChart,
   buildConvergenceChart,
+  GRID_CONVERGENCE,
   buildFunctionChart,
   buildPathChart,
   buildSystemConvergenceChart,
@@ -487,6 +488,34 @@ describe("buildConvergenceChart", () => {
   it("returns null when no step has a positive, finite difference", () => {
     expect(buildConvergenceChart([], 1e-4, labels)).toBeNull();
     expect(buildConvergenceChart([diffRow(0, null), diffRow(1, 0)], 1e-4, labels)).toBeNull();
+  });
+
+  it("names a run over the whole grid by m and its largest change at the nodes", () => {
+    const rows = [
+      { n: 1, diff: 1.5 },
+      { n: 2, diff: 0.1 },
+      { n: 3, diff: 1e-15 },
+    ];
+    const spec = buildConvergenceChart(rows, 1e-14, labels, undefined, GRID_CONVERGENCE);
+    expect(spec?.xTitle).toBe("m");
+    expect(spec?.yTitle).toBe("maxᵢ |y[m, i] − y[m − 1, i]|");
+    expect(spec?.traces.map((t) => (t as { name?: string }).name)).toEqual([
+      "maxᵢ |y[m, i] − y[m − 1, i]|",
+      "eps",
+    ]);
+    const [diff, eps] = spec?.traces as { x: number[]; hovertemplate: string }[];
+    expect(diff.x).toEqual([1, 2, 3]);
+    expect(diff.hovertemplate).toMatch(/^m = %\{x\}<br>maxᵢ \|y\[m, i\]/);
+    expect(eps.x).toEqual([1, 3]);
+  });
+
+  it("keeps the n naming by default", () => {
+    const spec = buildConvergenceChart([diffRow(1, 0.5)], 1e-4, labels);
+    expect(spec?.xTitle).toBe("n");
+    expect(spec?.yTitle).toBe("diff");
+    expect((spec?.traces[0] as { hovertemplate: string }).hovertemplate).toMatch(
+      /^n = %\{x\}<br>\|xₙ − xₙ₋₁\|/,
+    );
   });
 });
 

@@ -337,32 +337,60 @@ export function buildFunctionChart(
   };
 }
 
+/**
+ * One point of a convergence chart: the iteration and its difference. A scalar iteration row fits;
+ * `x` is only read for the error line, when the exact value is known.
+ */
+export interface ConvergencePoint {
+  n: number;
+  diff: number | null;
+  x?: number;
+}
+
+/**
+ * How the iterations are named: n with |xₙ − xₙ₋₁| (the default), or, for a run over a whole grid
+ * (Lab 10), m with maxᵢ |y[m, i] − y[m − 1, i]|.
+ */
+export interface ConvergenceNaming {
+  index: string;
+  diff: string;
+}
+
+/** The naming of Lab 10's convergence chart; it is pure notation, the same in every language. */
+export const GRID_CONVERGENCE: ConvergenceNaming = {
+  index: "m",
+  diff: "maxᵢ |y[m, i] − y[m − 1, i]|",
+};
+
 /** |xₙ − xₙ₋₁| per iteration on a log scale, with ε as a reference line. */
 export function buildConvergenceChart(
-  rows: readonly ScalarIterationRow[],
+  rows: readonly ConvergencePoint[],
   eps: number,
   labels: ChartLabels,
   exact?: number,
+  naming?: ConvergenceNaming,
 ): ChartSpec | null {
   const steps = rows.filter((r) => r.diff !== null && r.diff > 0 && Number.isFinite(r.diff));
   if (steps.length === 0) return null;
   const lastN = rows[rows.length - 1].n;
   // A run that stops at n = 1 would give a zero-length line, so give it some width around n = 1.
   const epsSpan = lastN > 1 ? [1, lastN] : [0.5, 1.5];
+  const index = naming?.index ?? "n";
+  const diffName = naming?.diff ?? labels.diff;
   return {
-    xTitle: "n",
-    yTitle: labels.diff,
+    xTitle: index,
+    yTitle: diffName,
     yLog: true,
     traces: [
       {
         type: "scatter",
         mode: "lines+markers",
-        name: labels.diff,
+        name: diffName,
         x: steps.map((r) => r.n),
         y: steps.map((r) => r.diff),
         line: { color: COLORS.accent, width: 2 },
         marker: { color: COLORS.accent, size: 6 },
-        hovertemplate: "n = %{x}<br>|xₙ − xₙ₋₁| = %{y:.3e}<extra></extra>",
+        hovertemplate: `${index} = %{x}<br>${naming ? diffName : "|xₙ − xₙ₋₁|"} = %{y:.3e}<extra></extra>`,
       },
       {
         type: "scatter",
@@ -379,9 +407,9 @@ export function buildConvergenceChart(
 }
 
 /** |xₙ − exact| per iterate, for methods whose exact solution is known. Zero errors can't sit on a log axis. */
-function errorTrace(rows: readonly ScalarIterationRow[], exact: number, labels: ChartLabels): Data {
+function errorTrace(rows: readonly ConvergencePoint[], exact: number, labels: ChartLabels): Data {
   const points = rows
-    .map((r) => ({ n: r.n, error: Math.abs(r.x - exact) }))
+    .flatMap((r) => (r.x === undefined ? [] : [{ n: r.n, error: Math.abs(r.x - exact) }]))
     .filter((p) => p.error > 0 && Number.isFinite(p.error));
   return {
     type: "scatter",

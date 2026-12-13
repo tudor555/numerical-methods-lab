@@ -127,6 +127,8 @@ export interface CauchyPreparedRun {
   run: () => CauchyRunResult;
   /** The exact solution y(x), when the user gives one; it may throw where it is undefined. */
   exact?: (x: number) => number;
+  /** The precision ε of a run that iterates over the whole grid (Lab 10); absent for Labs 7–9. */
+  eps?: number;
 }
 
 export type PreparedRun = ScalarPreparedRun | SystemPreparedRun | CauchyPreparedRun;

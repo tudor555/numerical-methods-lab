@@ -70,7 +70,7 @@ function cauchyMethod(
 
 const aligned = (...lines: string[]) => `\\begin{aligned} ${lines.join(" \\\\ ")} \\end{aligned}`;
 
-const rungeKutta4Method = cauchyMethod(
+export const rungeKutta4Method = cauchyMethod(
   "9a",
   "rk4",
   aligned(

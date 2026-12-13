@@ -84,6 +84,18 @@ describe("splitRows", () => {
   it("shows everything when the limit is lifted", () => {
     expect(splitRows(many, Infinity).hidden).toBe(0);
   });
+
+  it("keeps a head and a tail of different sizes", () => {
+    const { head, tail, hidden } = splitRows(many, 101, 70, 10);
+    expect(head).toEqual(many.slice(0, 70));
+    expect(tail).toEqual(many.slice(-10));
+    expect(hidden).toBe(1420);
+  });
+
+  it("shows every row once the head and the tail meet", () => {
+    expect(splitRows(many, 101, 1490, 10)).toEqual({ head: many, tail: [], hidden: 0 });
+    expect(splitRows(many, 101, Infinity, 10)).toEqual({ head: many, tail: [], hidden: 0 });
+  });
 });
 
 describe("IterationTable for a very long run", () => {

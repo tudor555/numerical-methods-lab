@@ -4,16 +4,31 @@ import { useMemo } from "react";
 import { useI18n } from "@/i18n/provider";
 import type { RunView } from "@/labs/lab-state";
 import { formatSmall, formatValue } from "@/lib/format";
-import type { CauchyNodeRow } from "@/lib/methods/types";
+import type { CauchyNodeRow, CauchyRunResult } from "@/lib/methods/types";
 import { cn } from "@/lib/utils";
 import { CauchyNodeTable, exactAt } from "./cauchy-node-table";
-import { buildCauchyErrorChart, buildCauchySolutionChart, nodeError } from "./charts";
+import {
+  buildCauchyErrorChart,
+  buildCauchySolutionChart,
+  buildConvergenceChart,
+  GRID_CONVERGENCE,
+  nodeError,
+} from "./charts";
 import { Tex } from "./formula";
 import { PlotlyChart } from "./plotly-chart";
 import { Stat, useChartLabels } from "./results-common";
-import { cauchyErrorKey, STATUS_STYLE, StatusBadge } from "./status";
+import { cauchyErrorKey, picardErrorKey, STATUS_STYLE, StatusBadge } from "./status";
 
 type CauchyRunView = Extract<RunView, { kind: "cauchy" }>;
+
+/**
+ * The iteration m whose rows a run over the whole grid (Lab 10) shows: its last iteration, or 0
+ * when it failed before the first one finished. Null for Labs 7–9, which do not iterate.
+ */
+export function lastIteration(result: CauchyRunResult): number | null {
+  if (!result.iterations) return null;
+  return result.iterations[result.iterations.length - 1]?.m ?? 0;
+}
 
 /** The largest |y(xᵢ) − yᵢ| over the nodes computed; null when no node has a defined error. */
 export function maxNodeError(
@@ -30,18 +45,34 @@ export function maxNodeError(
 
 /**
  * Results of a Cauchy run: status, yₙ, h and n; with an exact solution also y(xₙ), the error there
- * and the largest error at the nodes. Then the solution and error charts, and the node table.
+ * and the largest error at the nodes. Then the solution and error charts, and the node table. A run
+ * over the whole grid (Lab 10) also shows its last iteration m and a convergence chart against ε.
  */
 export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
   const { t } = useI18n();
-  const { result, exact } = view;
+  const { result, exact, eps } = view;
   const style = STATUS_STYLE[result.status];
   const x0 = result.rows[0]?.x ?? Number.NaN;
   const end = x0 + result.n * result.h;
 
+  const m = lastIteration(result);
+  const params = { n: result.n, h: formatValue(result.h), m: m ?? 0 };
+
   let message: string;
   if (result.status === "completed") {
-    message = t("result.cauchy.completed", { n: result.n, h: formatValue(result.h) });
+    message = t("result.cauchy.completed", params);
+  } else if (result.status === "converged") {
+    message = t("result.picard.converged", params);
+  } else if (result.status === "max-iterations") {
+    message = t("result.picard.maxIterations", params);
+  } else if (m !== null) {
+    const error = result.error;
+    message = t(picardErrorKey(error?.code), {
+      m: error?.m ?? 0,
+      i: error?.i ?? 0,
+      x: formatValue(error?.x ?? Number.NaN),
+      y: formatValue(error?.y ?? Number.NaN),
+    });
   } else {
     const error = result.error;
     const detail = t(cauchyErrorKey(error?.code), {
@@ -65,23 +96,44 @@ export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
     [result, labels, exact],
   );
 
+  const convergenceChart = useMemo(
+    () =>
+      result.iterations && eps !== undefined
+        ? buildConvergenceChart(
+            result.iterations.map(({ m, diff }) => ({ n: m, diff })),
+            eps,
+            labels,
+            undefined,
+            GRID_CONVERGENCE,
+          )
+        : null,
+    [result, eps, labels],
+  );
+
   const exactEnd = exact ? exactAt(exact, end) : null;
 
   return (
     <div className="flex flex-col gap-4">
       <div
-        role={result.status === "completed" ? "status" : "alert"}
+        role={result.status === "completed" || result.status === "converged" ? "status" : "alert"}
         className={cn("flex flex-col gap-2 rounded-xl border p-4", style.tint)}
       >
         <StatusBadge status={result.status} />
         <p className="text-base">{message}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-4",
+          m === null
+            ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
+            : "sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]",
+        )}
+      >
         <Stat
           label={
             <>
-              {t("result.valueAtEnd")} <Tex tex="y_n" />
+              {t(m === null ? "result.valueAtEnd" : "result.picard.valueAtEnd")} <Tex tex="y_n" />
             </>
           }
         >
@@ -105,6 +157,17 @@ export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
         >
           {result.n}
         </Stat>
+        {m !== null && (
+          <Stat
+            label={
+              <>
+                {t("result.lastIteration")} <Tex tex="m" />
+              </>
+            }
+          >
+            {m}
+          </Stat>
+        )}
       </div>
 
       {exact && (
@@ -141,8 +204,11 @@ export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
         </div>
       )}
 
-      {(solutionChart || errorChart) && (
+      {(convergenceChart || solutionChart || errorChart) && (
         <div className="grid min-w-0 gap-4">
+          {convergenceChart && (
+            <PlotlyChart title={t("chart.picardConvergence")} spec={convergenceChart} />
+          )}
           {solutionChart && <PlotlyChart title={t("chart.cauchySolution")} spec={solutionChart} />}
           {errorChart && <PlotlyChart title={t("chart.cauchyError")} spec={errorChart} />}
         </div>

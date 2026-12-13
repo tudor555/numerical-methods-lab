@@ -29,6 +29,18 @@ export function exactAt(exact: (x: number) => number, x: number): number | null 
   }
 }
 
+/** Runs up to n = 100 show every node; longer ones show the first and last nodes. */
+export const NODE_TABLE_LIMIT = 101;
+/** First nodes shown at the start, last nodes always shown, and how many more each click adds. */
+export const NODE_HEAD = 20;
+export const NODE_TAIL = 10;
+export const NODE_STEP = 50;
+
+/** How many nodes "Show more" adds: a full step, or the hidden ones left when fewer remain. */
+export function showMoreCount(hidden: number): number {
+  return Math.min(NODE_STEP, hidden);
+}
+
 /** One column: its TeX header and how a row fills it. */
 type Column = { tex: string; value: (row: CauchyNodeRow) => ReactNode; muted?: boolean };
 
@@ -48,9 +60,11 @@ export function CauchyNodeTable({
 }) {
   const { t } = useI18n();
   const phone = useIsPhone();
-  // "Show all" belongs to the run it was clicked for; a new run starts shortened again.
-  const [shownInFull, setShownInFull] = useState<readonly CauchyNodeRow[] | null>(null);
-  const { head, tail, hidden } = splitRows(rows, shownInFull === rows ? Infinity : undefined);
+  // How many first nodes are shown belongs to the run it was set for; a new run starts short again.
+  const [shown, setShown] = useState<{ rows: readonly CauchyNodeRow[]; head: number } | null>(null);
+  const headCount = shown?.rows === rows ? shown.head : NODE_HEAD;
+  const { head, tail, hidden } = splitRows(rows, NODE_TABLE_LIMIT, headCount, NODE_TAIL);
+  const more = showMoreCount(hidden);
   const columns: Column[] = [
     { tex: "i", value: (row) => row.i, muted: true },
     { tex: "x_i", value: (row) => formatValue(row.x) },
@@ -116,14 +130,24 @@ export function CauchyNodeTable({
                 <span className="text-muted-foreground mr-4">
                   {t("table.hiddenNodes", { count: hidden })}
                 </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setShownInFull(rows)}
-                >
-                  {t("table.showAll")}
-                </Button>
+                <span className="inline-flex flex-wrap justify-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShown({ rows, head: headCount + more })}
+                  >
+                    {t("table.showMore", { count: more })}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setShown({ rows, head: Infinity })}
+                  >
+                    {t("table.showAll")}
+                  </Button>
+                </span>
               </TableCell>
             </TableRow>
           )}

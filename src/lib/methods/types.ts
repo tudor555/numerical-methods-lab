@@ -131,27 +131,44 @@ export type CauchyErrorCode = "undefined-value" | "overflow" | "diverged";
  * The node a Cauchy run failed at. For `undefined-value` and `overflow` it is the last valid node,
  * the one the failing step started from; for `diverged` it is the first node whose |yᵢ| passed
  * {@link DIVERGENCE_LIMIT}, which is kept as a row.
+ *
+ * A run that iterates over the whole grid (Lab 10) also names the iteration m. There `i` is the
+ * node of iteration m that failed: for `undefined-value` and `overflow`, y[m, i] could not be
+ * computed and `y` is y[m − 1, i]; for `diverged`, |y[m, i]| passed the limit and `y` is y[m, i].
  */
 export interface CauchyMethodError {
   code: CauchyErrorCode;
+  m?: number;
   i: number;
   x: number;
   y: number;
 }
 
+/** One iteration of a run over the whole grid: m and maxᵢ |y[m, i] − y[m − 1, i]|. */
+export interface GridIterationRow {
+  m: number;
+  diff: number;
+}
+
 /**
  * Result of a Cauchy-problem method. `rows` holds every node computed so far, from i = 0, also
  * when the run ends in an error.
+ *
+ * Labs 7–9 step from node to node and end `completed` or `error`. Lab 10 iterates over the whole
+ * grid until a precision ε is met, so it ends `converged`, `max-iterations` or `error`, its rows
+ * are those of the last iteration kept, and `iterations` lists each iteration's difference.
  */
 export interface CauchyRunResult {
-  status: "completed" | "error";
-  /** yₙ, the approximation at x₀ + T. Null when status is `error`. */
+  status: "completed" | "converged" | "max-iterations" | "error";
+  /** yₙ, the approximation at the last node. Null when status is `error`. */
   result: number | null;
   /** The number of steps n asked for, so the last node is i = n. */
   n: number;
-  /** The step h = T/n. */
+  /** The step h = T/n (Labs 7–9) or (b − a)/n (Lab 10). */
   h: number;
   rows: CauchyNodeRow[];
+  /** Iterations m = 1, 2, … of a run over the whole grid; absent for Labs 7–9. */
+  iterations?: GridIterationRow[];
   error?: CauchyMethodError;
 }
 

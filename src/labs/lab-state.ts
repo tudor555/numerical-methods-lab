@@ -33,12 +33,20 @@ export type RunView =
       kind: "cauchy";
       result: CauchyRunResult;
       exact?: (x: number) => number;
+      /** ε of a run that iterates over the whole grid (Lab 10). */
+      eps?: number;
     };
 
 /** Runs a prepared method and keeps what the results panel needs, with its kind. */
 export function toRunView(prepared: PreparedRun): RunView {
   if (prepared.kind === "cauchy") {
-    return { kind: "cauchy", result: prepared.run(), exact: prepared.exact };
+    const { exact, eps } = prepared;
+    return {
+      kind: "cauchy",
+      result: prepared.run(),
+      exact,
+      ...(eps === undefined ? {} : { eps }),
+    };
   }
   if (prepared.kind === "system") {
     const { plot, eps, exact } = prepared;

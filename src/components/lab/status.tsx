@@ -52,6 +52,14 @@ export function cauchyErrorKey(code: CauchyErrorCode | undefined): MessageKey {
   return `run.cauchyError.${code ?? "undefined-value"}` satisfies MessageKey;
 }
 
+/**
+ * The message key for an error of a run over the whole grid (Lab 10); its params are `m`, `i`, `x`
+ * and `y`, the iteration and node it names.
+ */
+export function picardErrorKey(code: CauchyErrorCode | undefined): MessageKey {
+  return `run.picardError.${code ?? "undefined-value"}` satisfies MessageKey;
+}
+
 /** Status pill: color, icon and text, so it never relies on color alone. */
 export function StatusBadge({ status }: { status: RunStatus }) {
   const { t } = useI18n();

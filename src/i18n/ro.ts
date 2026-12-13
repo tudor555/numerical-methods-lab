@@ -42,8 +42,8 @@ export const ro: Record<MessageKey, string> = {
   "lab8.topic": "Metoda lui Heun, RK2, Runge–Simpson și Runge (1895)",
   "lab9.title": "Metode Runge–Kutta de ordinul 4",
   "lab9.topic": "Metoda Runge–Kutta clasică și regula 3/8",
-  "lab10.title": "Metoda aproximațiilor succesive și formula trapezelor",
-  "lab10.topic": "Probleme Cauchy de ordinul întâi",
+  "lab10.title": "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul întâi",
+  "lab10.topic": "Iterația Picard cu formula trapezelor",
   "lab11.title": "Aproximații succesive pentru probleme bilocale",
   "lab11.topic": "Probleme de ordinul doi x″ = f(t, x)",
   "lab12.title": "Metoda funcției Green",
@@ -107,6 +107,8 @@ export const ro: Record<MessageKey, string> = {
   "field.steps": "Numărul de pași, h = T/n",
   "field.fxy": "Membrul drept al ecuației y′ = f(x, y)",
   "field.exactY": "Soluția exactă",
+  "field.picardY0": "Valoarea inițială, în a",
+  "field.picardSteps": "Numărul de pași, h = (b − a)/n",
   "field.optional": "opțional",
 
   "field.error.empty": "Câmpul este obligatoriu.",
@@ -162,6 +164,12 @@ export const ro: Record<MessageKey, string> = {
   "result.steps": "Numărul de pași",
   "result.valueAtEnd": "Aproximația în x₀ + T",
   "result.maxError": "Eroarea maximă în noduri",
+  "result.picard.converged":
+    "Precizia dorită a fost atinsă la iterația m = {m}: maxᵢ |y[m, i] − y[m − 1, i]| < ε, cu pasul h = {h} (n = {n}).",
+  "result.picard.maxIterations":
+    "Calculul s-a oprit la limita de iterații (m = {m}), înainte ca maxᵢ |y[m, i] − y[m − 1, i]| să scadă sub ε. Ultima iterație este afișată, dar nu atinge precizia dorită.",
+  "result.picard.valueAtEnd": "Aproximația în b",
+  "result.lastIteration": "Ultima iterație",
 
   "run.error.zero-derivative":
     "Derivata se anulează la n = {n}, în xₙ = {x}: tangenta este orizontală, deci xₙ₊₁ nu poate fi calculat.",
@@ -192,10 +200,17 @@ export const ro: Record<MessageKey, string> = {
     "La pasul care pornește din nodul i = {i}, cu xᵢ = {x} și yᵢ = {y}, o valoare a devenit infinită (±∞).",
   "run.cauchyError.diverged":
     "Aproximațiile cresc nemărginit: |yᵢ| a depășit 10¹⁰⁰ în nodul i = {i} (xᵢ = {x}, yᵢ = {y}).",
+  "run.picardError.undefined-value":
+    "Calculul lui y[m, i] a eșuat la iterația m = {m}, în nodul i = {i} (xᵢ = {x}): o valoare nu este definită (NaN). Verifică domeniul de definiție al lui f (radical dintr-un număr negativ, logaritm dintr-un număr nepozitiv). Iterația anterioară este afișată mai jos.",
+  "run.picardError.overflow":
+    "Calculul lui y[m, i] a eșuat la iterația m = {m}, în nodul i = {i} (xᵢ = {x}): o valoare a devenit infinită (±∞). Iterația anterioară este afișată mai jos.",
+  "run.picardError.diverged":
+    "Aproximațiile succesive cresc nemărginit: la iterația m = {m}, |y[m, i]| a depășit 10¹⁰⁰ în nodul i = {i} (xᵢ = {x}, y[m, i] = {y}). Această iterație este afișată mai jos.",
 
   "table.title": "Tabelul iterațiilor",
   "table.hidden": "Iterații ascunse: {count}",
   "table.showAll": "Arată toate",
+  "table.showMore": "Arată încă {count}",
   "table.hiddenNodes": "Noduri ascunse: {count}",
   "table.node": "Valorile în noduri",
 
@@ -215,6 +230,7 @@ export const ro: Record<MessageKey, string> = {
     "Convergența: |xₙ − xₙ₋₁|, |yₙ − yₙ₋₁| și |zₙ − zₙ₋₁| pe scară logaritmică",
   "chart.cauchySolution": "Soluția aproximativă în noduri",
   "chart.cauchyError": "Eroarea |y(xᵢ) − yᵢ| în noduri, pe scară logaritmică",
+  "chart.picardConvergence": "Convergența: maxᵢ |y[m, i] − y[m − 1, i]| pe scară logaritmică",
   "chart.toolbar": "Instrumente pentru grafic",
   "chart.tool.zoom": "Mărește o zonă",
   "chart.tool.pan": "Deplasează graficul",
@@ -258,6 +274,9 @@ export const ro: Record<MessageKey, string> = {
   "compare.cell.max": "Limită atinsă",
   "compare.inputs": "Date de intrare",
   "compare.precisions": "Precizia",
+  "compare.stopped.diverged": "iterațiile diverg",
+  "compare.stopped.undefined-value": "valoare nedefinită (NaN)",
+  "compare.stopped.overflow": "valoare infinită (±∞)",
   "compare.nodesHint":
     "Fiecare rând este un nod xᵢ: valoarea exactă y(xᵢ), apoi, pentru fiecare calcul, yᵢ și, sub ea, eroarea |y(xᵢ) − yᵢ|.",
 
@@ -686,4 +705,32 @@ export const ro: Record<MessageKey, string> = {
     "Aproximează valorile soluției problemei y′ = y + x, y(0) = 1 în nodurile xᵢ, i = 1, …, 10, prin metoda Runge–Kutta „de tipul 3/8”, de ordinul 4, cu h = 0,1, și compară-le cu valorile soluției exacte y = 2eˣ − x − 1 în aceste noduri. Compară apoi rezultatele cu cele obținute prin metoda lui Heun și prin metodele Runge–Kutta de ordinul 2, 3 și 4 (metoda Runge–Kutta de ordinul 2, metodele Runge–Simpson și Runge, apoi metoda clasică).",
   "lab9.compare.example.note":
     "Trei perechi de coloane coincid: metoda lui Heun și metoda de ordinul 2, metodele Runge–Simpson și Runge, regula 3/8 și metoda clasică. Pentru un f liniar, cum este y + x, metodele de același ordin înmulțesc la fiecare pas y + x + 1 cu același factor: 1 + h + h²/2 la ordinul 2, 1 + h + h²/2 + h³/6 la ordinul 3 și 1 + h + h²/2 + h³/6 + h⁴/24 la ordinul 4. În x = 1, eroarea este de aproximativ 0,0084 la ordinul 2, 0,00021 la ordinul 3 și 4,2·10⁻⁶ la ordinul 4.",
+  "lab10.intro":
+    "Rezolvă problema Cauchy y′ = f(x, y), y(a) = y₀ pe [a; b] prin metoda aproximațiilor succesive: fiecare iterație reface soluția aproximativă în toate nodurile pornind de la iterația anterioară, integrând f cu formula trapezelor, până când două iterații consecutive diferă cu mai puțin de ε. Compară apoi rezultatul, nod cu nod, cu soluția exactă și cu metoda Runge–Kutta clasică.",
+  "lab10.method.picard.tab": "10 · Aproximații succesive",
+  "lab10.method.picard.title":
+    "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul întâi",
+  "lab10.method.picard.name": "Metoda aproximațiilor succesive",
+  "lab10.method.picard.idea":
+    "Problema Cauchy $y' = f(x, y)$, $y(a) = y_0$ se scrie ca ecuație integrală, $y(x) = y_0 + \\int_a^x f(t, y(t))\\,dt$. Metoda aproximațiilor succesive pune o aproximație în membrul drept și obține următoarea. Fiecare iterație dă valorile din toate nodurile, $y[m, i] \\approx y(x_i)$, iar integrala se calculează cu formula trapezelor:",
+  "lab10.method.picard.steps":
+    "Intervalul $[a; b]$ se împarte în $n$ pași egali, iar iterațiile pornesc de la $y[0, i] = y_0$. Calculul se oprește la primul $m$ pentru care două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile. Rezultatul este $m$ împreună cu $y[m, i]$:",
+  "lab10.method.picard.failure":
+    "Dacă $f$ crește repede în $y$, cum face $y^2$, iterațiile pot crește nemărginit, întâi în nodurile depărtate de $a$. Metoda se oprește când un $|y[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
+  "lab10.method.picard.chart":
+    "Graficul convergenței arată cum scade, de la o iterație la alta, cea mai mare variație din noduri, până sub dreapta $\\varepsilon$. Graficul soluției arată valorile $y[m, i]$ ale ultimei iterații. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, iar graficul erorii arată $|y(x_i) - y[m, i]|$ în fiecare nod.",
+  "lab10.preset.ex1": "Ex. 1: y′ = y + x, n = 10",
+  "lab10.preset.ex1-n20": "Ex. 1: y′ = y + x, n = 20",
+  "lab10.preset.ex2": "Ex. 2: y′ = 1/(1 + x²) − 2y², n = 16",
+  "lab10.compare.ex1":
+    "Ex. 1: metoda aproximațiilor succesive cu n = 10 și n = 20, comparată cu metoda Runge–Kutta clasică, pentru y′ = y + x",
+  "lab10.compare.ex1.task":
+    "Rezolvă problema y′ = y + x, y(0) = 1 pe [0; 1] prin metoda aproximațiilor succesive, cu ε = 10⁻¹⁴, întâi cu h = 0,1 (n = 10), apoi cu n = 20. Precizează iterația m la care se oprește fiecare calcul și eroarea față de soluția exactă y = 2eˣ − x − 1, apoi compară rezultatele cu metoda Runge–Kutta clasică de ordinul 4. Tabelul cuprinde nodurile comune ale calculelor, x = 0,1; 0,2; …; 1.",
+  "lab10.compare.ex1.note":
+    "Cele două calcule se opresc după aproape același număr de iterații, m = 18 pentru n = 10 și m = 17 pentru n = 20, dar eroarea în x = 1 scade de la aproximativ 4,5·10⁻³ la 1,1·10⁻³, de circa 4 ori. Iterațiile se stabilizează pe aproximația dată de formula trapezelor, a cărei eroare este de ordinul doi în h, iar ε decide doar când se opresc. Metoda Runge–Kutta clasică este mult mai precisă încă de la n = 10: eroarea ei în x = 1 este de aproximativ 4,2·10⁻⁶, de circa o mie de ori mai mică.",
+  "lab10.compare.ex2": "Ex. 2: metoda aproximațiilor succesive pentru y′ = 1/(1 + x²) − 2y²",
+  "lab10.compare.ex2.task":
+    "Rezolvă problema y′ = 1/(1 + x²) − 2y², y(0) = 0 pe [0; 4] prin metoda aproximațiilor succesive, cu h = 1/4 (n = 16) și ε = 10⁻¹⁴, compară valorile cu cele ale soluției exacte y = x/(1 + x²) în noduri și urmărește cum se comportă ele pe măsură ce distanța față de x₀ = 0 crește.",
+  "lab10.compare.ex2.note":
+    "Pe [0; 4] iterațiile nu se stabilizează. Calculul se oprește la iterația m = 10, când |y[10, i]| depășește 10¹⁰⁰ în x = 3,25, iar tabelul arată această iterație. Nodurile apropiate de x₀ se stabilizează primele: până la x = 1,5 eroarea rămâne sub 6·10⁻³, iar până la x = 1 valorile aproape nu se mai schimbă de la o iterație la alta. Mai departe, ele încă oscilează, cu erori de până la 0,07 în x = 2,5, iar de la x = 2,75 încolo cresc nemărginit. Suma din fiecare nod adună valorile lui f din toate nodurile dinaintea lui, deci nodurile depărtate preiau cele mai mari variații; odată ce o iterație depășește soluția acolo și devine negativă, termenul −2y² o face pe următoarea și mai negativă, cam ridicându-i mărimea la pătrat la fiecare iterație. Pe un interval mai scurt iterațiile se stabilizează: pe [0; 2,5], cu n = 10, ele se opresc la m = 38.",
 };

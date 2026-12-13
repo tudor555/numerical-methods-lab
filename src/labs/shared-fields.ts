@@ -156,6 +156,46 @@ export const cauchyFields: readonly FieldDefinition[] = [
   },
 ];
 
+// Form fields of the Cauchy problem solved by successive approximations (Lab 10): y′ = f(x, y),
+// y(a) = y₀ on [a, b], iterated over the whole grid until ε is met.
+
+/**
+ * Lower caps than Labs 7–9: every iteration evaluates f at all n + 1 nodes, and runs are
+ * synchronous, so (n + 1)·N_max stays at about 10⁷ evaluations.
+ */
+export const PICARD_NODE_LIMIT = 1000;
+export const PICARD_ITERATION_LIMIT = 10000;
+
+/** The lab's inputs a, b, y₀, n, f, ε, then the iteration cap and the optional exact solution. */
+export const picardFields: readonly FieldDefinition[] = [
+  ...intervalFields,
+  { id: "y0", kind: "number", symbol: "y_0 = y(a)", labelKey: "field.picardY0", rule: valueRule },
+  {
+    id: "n",
+    kind: "number",
+    symbol: "n",
+    labelKey: "field.picardSteps",
+    rule: { integer: true, min: 1, max: PICARD_NODE_LIMIT },
+  },
+  { id: "f", kind: "expression", symbol: "f(x, y)", labelKey: "field.fxy", variables: XY },
+  epsField,
+  {
+    id: "maxIter",
+    kind: "number",
+    symbol: "N_{\\max}",
+    labelKey: "field.maxIter",
+    rule: { integer: true, min: 1, max: PICARD_ITERATION_LIMIT },
+  },
+  {
+    id: "exact",
+    kind: "expression",
+    symbol: "y(x)",
+    labelKey: "field.exactY",
+    variables: X,
+    optional: true,
+  },
+];
+
 /** Adds the "b must be greater than a" error when both ends parsed. */
 export function checkInterval({ numbers, errors }: ParsedFields): void {
   if (numbers.a !== undefined && numbers.b !== undefined && !(numbers.a < numbers.b)) {
