@@ -9,7 +9,7 @@ The methods, inputs, algorithm steps and worked examples for each of the 13 labs
 - **Rule R0 (choosing x₀):** x₀ = a if f(a)·f″(a) > 0, otherwise x₀ = b. Here f″(a) is either the input value `dda` or the expression `ddf` evaluated at a.
 - **Cauchy problem nodes (Labs 7–9):** inputs x₀, y₀, T, n; h = T/n; xᵢ = x₀ + i·h; output yᵢ for i = 1..n.
 - **ε presets:** "ε ∈ {10⁻⁴, 10⁻⁸, 10⁻¹²}" means run once per value and compare the iteration counts (CAP-7).
-- **Input limits:** interval ends and starting values (including Lab 5's x₀ and y₀) lie in [−10⁶, 10⁶]; ε in [10⁻¹⁵, 1]; the iteration cap is an integer from 1 to 100 000. Values outside are rejected next to the field. A value used only for its sign (`dda`) has no limit. In Lab 1, c is in (0, 10⁶] and k is an integer from 2 to 100. In Lab 4, 4b's a is in (0, 10⁶]. In Labs 7–9, x₀ and y₀ lie in [−10⁶, 10⁶], T is in (0, 10⁶] and n is an integer from 1 to 10 000; there is no ε and no iteration cap. In Lab 10, a, b and y₀ lie in [−10⁶, 10⁶] with a < b, n is an integer from 1 to 1000 and the iteration cap N_max an integer from 1 to 10 000 (default 1000), so a run evaluates f at most (n + 1)·N_max times, about 10⁷. The limits live in `src/labs/shared-fields.ts`.
+- **Input limits:** interval ends and starting values (including Lab 5's x₀ and y₀) lie in [−10⁶, 10⁶]; ε in [10⁻¹⁵, 1]; the iteration cap is an integer from 1 to 100 000. Values outside are rejected next to the field. A value used only for its sign (`dda`) has no limit. In Lab 1, c is in (0, 10⁶] and k is an integer from 2 to 100. In Lab 4, 4b's a is in (0, 10⁶]. In Labs 7–9, x₀ and y₀ lie in [−10⁶, 10⁶], T is in (0, 10⁶] and n is an integer from 1 to 10 000; there is no ε and no iteration cap. In Lab 10, a, b and y₀ lie in [−10⁶, 10⁶] with a < b, n is an integer from 1 to 1000 and the iteration cap N_max an integer from 1 to 10 000 (default 1000), so a run evaluates f at most (n + 1)·N_max times, about 10⁷. Lab 11 has the same limits, with α and β in place of y₀ and n from 2 (with n = 1 there is no interior node for the stop rule). The limits live in `src/labs/shared-fields.ts`.
 
 ---
 
@@ -170,10 +170,16 @@ x[m+1, i] = L(tᵢ)
 
 Output: m and x[m, i] for i = 0..n.
 
+The inputs also take the iteration cap N_max (default 1000) and the optional exact x(t). The page reads the lab's t and x everywhere (form, stats, node table, charts, comparison cards) and leaves out the value at b, which is β by construction. Each iteration evaluates f once per node, F[j] = f(tⱼ, x[m, j]) for j = 0..n, and forms both sums for every i in O(n) with a prefix sum of (tⱼ₋₁ − a)F[j−1] + (tⱼ − a)F[j] and a suffix sum of (b − tⱼ₋₁)F[j−1] + (b − tⱼ)F[j]. A NaN or ±∞ from f, or in a sum, stops the run (`undefined-value`, `overflow`) and keeps x[m − 1, i]; an |x[m, i]| above 10¹⁰⁰ stops it as `diverged` and keeps iteration m. The messages name m and the node. Reaching N_max ends the run as `max-iterations` with the last iteration. The page shows h, n, m and the largest node error, a convergence chart of maxᵢ |x[m, i] − x[m − 1, i]| against m with the ε line, the solution and error charts and the node table.
+
 Examples (n = 10, ε = 10⁻¹⁴):
 
-1. f = (2/3)eᵗ + (1/3)x, [0, 1], α = 1, β = e. Exact x = eᵗ.
-2. f = −(1/2)cos t − (1/2)x, [0, π/4], α = 1, β = √2/2. Exact x = cos t.
+1. f = (2/3)eᵗ + (1/3)x, [0, 1], α = 1, β = e. Exact x = eᵗ. Preset `ex1`, the tab's default. Stops at m = 11 with x₅ = 1.648890587; the largest error is 1.6932·10⁻⁴, at t = 0.5.
+2. f = −(1/2)cos t − (1/2)x, [0, π/4], α = 1, β = √2/2. Exact x = cos t. Preset `ex2`. Stops at m = 10 with x₅ = 0.9239169; the largest error is 3.7369·10⁻⁵, at t = π/8.
+
+Comparisons `ex1` and `ex2` (in that order) are one-row node cards: the preset's run at t₁ … tₙ against the exact solution, with its "Cerința" line (n and ε) and a note on the error size. Every interior xᵢ lies slightly above the exact value, and the error is largest mid-interval and falls off toward both ends.
+
+Other checks: N_max = 5 on ex. 1 gives `max-iterations`, m = 5, x[5, 5] = 1.648890577; n = 2 on ex. 1 converges at m = 11 with x₁ = 1.6528776; f = √(x − 2) on ex. 1's interval and ends stops with `undefined-value` at m = 1, node 0 (f(t₀, α) is NaN); f = 20x on [0, 1], α = 0, β = 1, n = 10 diverges at m = 324, node 3.
 
 ## Lab 12: Green's function method for boundary-value and higher-order Cauchy problems
 
