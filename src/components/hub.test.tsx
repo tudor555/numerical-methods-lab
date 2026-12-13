@@ -93,16 +93,26 @@ describe("Hub", () => {
     expect(tenth).not.toContain("Coming soon");
   });
 
-  it("shows labs 11–13 as coming soon, without a link", () => {
-    const rest = cards("en").slice(10);
-    expect(rest).toHaveLength(3);
+  it("links Lab 11 to /labs/boundary-value", () => {
+    const eleventh = cards("en")[10];
+    expect(eleventh).toContain('href="/labs/boundary-value"');
+    expect(eleventh).toContain(
+      'aria-label="Lab 11: Successive approximations for the second-order boundary-value problem. Open lab"',
+    );
+    expect(textOf(eleventh)).toContain("The trapezoidal rule between x(a) = α and x(b) = β");
+    expect(eleventh).not.toContain("Coming soon");
+  });
+
+  it("shows labs 12–13 as coming soon, without a link", () => {
+    const rest = cards("en").slice(11);
+    expect(rest).toHaveLength(2);
     rest.forEach((card, i) => {
-      expect(textOf(card)).toContain(`Lab ${i + 11}`);
+      expect(textOf(card)).toContain(`Lab ${i + 12}`);
       expect(card).toContain("Coming soon");
       expect(card).toContain('aria-disabled="true"');
       expect(card).not.toContain("<a ");
     });
-    expect(count(render(<Hub />), "href=")).toBe(10);
+    expect(count(render(<Hub />), "href=")).toBe(11);
   });
 
   it("renders in Romanian", () => {
@@ -124,7 +134,10 @@ describe("Hub", () => {
     expect(textOf(html)).toContain(
       "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul întâi",
     );
-    expect(count(html, "În curând")).toBe(3);
+    expect(textOf(html)).toContain(
+      "Metoda aproximațiilor succesive pentru problema bilocală de ordinul doi",
+    );
+    expect(count(html, "În curând")).toBe(2);
     expect(html).not.toContain("Coming soon");
   });
 });

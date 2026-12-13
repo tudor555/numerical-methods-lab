@@ -9,6 +9,7 @@ import { lab7 } from "@/labs/lab-7";
 import { lab8 } from "@/labs/lab-8";
 import { lab9 } from "@/labs/lab-9";
 import { lab10 } from "@/labs/lab-10";
+import { lab11 } from "@/labs/lab-11";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
 import { en } from "@/i18n/en";
@@ -888,6 +889,79 @@ describe("ComparisonPanel for Lab 10", () => {
     expect(en["compare.stopped.diverged"]).toBe("the iterations diverge");
     expect(ro["compare.stopped.undefined-value"]).toBe("valoare nedefinită (NaN)");
     expect(ro["compare.stopped.overflow"]).toBe("valoare infinită (±∞)");
+  });
+});
+
+describe("ComparisonPanel for Lab 11", () => {
+  const nodeComparison = (id: string): NodeComparison => {
+    const found = lab11.comparisons.find((c) => c.id === id);
+    if (found?.kind !== "nodes") throw new Error(id);
+    return found;
+  };
+  const results = (id: string, lang: "en" | "ro" = "en") =>
+    render(
+      <NodeComparisonResults
+        lab={lab11}
+        comparison={nodeComparison(id)}
+        cells={runNodeComparison(lab11, nodeComparison(id))}
+      />,
+      lang,
+    );
+  const bodyRows = (html: string) => elements(html.slice(html.indexOf("<tbody")), "tr");
+  const cellTexts = (row: string) => elements(row, "td").map((cell) => textOf(cell));
+  const headers = (html: string) =>
+    elements(html.slice(html.indexOf("<thead"), html.indexOf("</thead>")), "th");
+
+  it("shows ex. 1 and ex. 2, each with its task line and one row", () => {
+    const html = render(<ComparisonPanel lab={lab11} />, "ro");
+    expect(elements(html, "h3").map(textOf)).toEqual([
+      "Ex. 1: metoda aproximațiilor succesive pentru x″ = (2/3)eᵗ + (1/3)x",
+      "Ex. 2: metoda aproximațiilor succesive pentru x″ = −(1/2)cos t − (1/2)x",
+    ]);
+    const [ex1, ex2] = cards(html);
+    for (const card of [ex1, ex2]) {
+      expect(textOf(card)).toContain("Cerința:");
+      expect(textOf(card)).toContain("n = 10 și ε = 10⁻¹⁴");
+      expect(elements(card, "dt").map(textOf)).toEqual(["Metoda aproximațiilor succesive"]);
+    }
+  });
+
+  it("ex1 reads tᵢ and x(tᵢ), shows m = 11 and the largest error at t = 0.5", () => {
+    const html = results("ex1");
+    const [t, exact, run] = headers(html);
+    expect(texOf(t)).toEqual(["t_i"]);
+    expect(texOf(exact)).toEqual(["x(t_i)"]);
+    expect(texOf(run)).toContain("m = 11");
+    expect(textOf(run)).not.toContain("Converged");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    expect(cellTexts(rows[4])).toEqual([
+      "0.5",
+      "1.64872127070013",
+      expect.stringMatching(/^1\.6488905\d*1\.693e-4$/),
+    ]);
+    expect(cellTexts(rows[9])[0]).toBe("1");
+    const text = textOf(html);
+    expect(text).toContain("Each row is a node tᵢ: the exact value x(tᵢ)");
+    expect(text).toContain("m = 11");
+    expect(text).toContain("about 1.7·10⁻⁴ at t = 0.5");
+    expect(elements(html, "figure").map(textOf)).toEqual([
+      "Error |x(tᵢ) − xᵢ| at the nodes, on a log scale",
+    ]);
+    expect(texOf(html)).not.toContain("y(x_i)");
+  });
+
+  it("ex2 shows m = 10 and the largest error at t = π/8, in Romanian", () => {
+    const html = results("ex2", "ro");
+    const [, , run] = headers(html);
+    expect(texOf(run)).toContain("m = 10");
+    const rows = bodyRows(html);
+    expect(rows).toHaveLength(10);
+    expect(cellTexts(rows[4])[2]).toMatch(/^0[.,]9239169\d*3\.737e-5$/);
+    const text = textOf(html);
+    expect(text).toContain("Fiecare rând este un nod tᵢ");
+    expect(text).toContain("3,7·10⁻⁵ în t = π/8 ≈ 0,39");
+    expect(text).toContain("Eroarea |x(tᵢ) − xᵢ| în noduri, pe scară logaritmică");
   });
 });
 

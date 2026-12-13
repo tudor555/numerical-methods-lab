@@ -40,8 +40,8 @@ export const en = {
   "lab9.topic": "Classic RK4 and the 3/8 rule",
   "lab10.title": "Successive approximations for the first-order Cauchy problem",
   "lab10.topic": "Picard iteration with the trapezoidal rule",
-  "lab11.title": "Successive approximations for boundary-value problems",
-  "lab11.topic": "Second-order problems x″ = f(t, x)",
+  "lab11.title": "Successive approximations for the second-order boundary-value problem",
+  "lab11.topic": "The trapezoidal rule between x(a) = α and x(b) = β",
   "lab12.title": "Green's function method",
   "lab12.topic": "Second-order Cauchy and fourth-order boundary-value problems",
   "lab13.title": "Finite differences",
@@ -105,6 +105,9 @@ export const en = {
   "field.exactY": "Exact solution",
   "field.picardY0": "Initial value, at a",
   "field.picardSteps": "Number of steps, h = (b − a)/n",
+  "field.boundaryAlpha": "Boundary value at a",
+  "field.boundaryBeta": "Boundary value at b",
+  "field.ftx": "Right-hand side of x″ = f(t, x)",
   "field.optional": "optional",
 
   "field.error.empty": "Required.",
@@ -741,6 +744,32 @@ export const en = {
     "Solve y′ = 1/(1 + x²) − 2y², y(0) = 0 on [0, 4] by successive approximations with h = 1/4 (n = 16) and ε = 10⁻¹⁴, compare the values with the exact solution y = x/(1 + x²) at the nodes, and follow how they behave as the distance from x₀ = 0 grows.",
   "lab10.compare.ex2.note":
     "On [0, 4] the iterations do not settle. The run stops at iteration m = 10, when |y[10, i]| passes 10¹⁰⁰ at x = 3.25, and the table shows that iteration. The nodes near x₀ settle first: up to x = 1.5 the error stays below 6·10⁻³, and up to x = 1 the values barely change from one iteration to the next. Further out they still swing, with errors up to 0.07 at x = 2.5, and from x = 2.75 on they blow up. The sum at each node collects f over all the nodes before it, so the far nodes take the largest changes; once an iteration overshoots there and turns negative, the term −2y² makes the next one more negative still, about squaring its size every iteration. On a shorter interval the iterations do settle: on [0, 2.5] with n = 10 they stop at m = 38.",
+  "lab11.intro":
+    "Solve the boundary-value problem x″ = f(t, x), x(a) = α, x(b) = β by successive approximations: each iteration rebuilds the approximate solution at all the nodes from the previous one, through the Green's function and the trapezoidal rule, until two iterations differ by less than ε. Then compare the result, node by node, with the exact solution.",
+  "lab11.method.boundary.tab": "11 · Successive approximations",
+  "lab11.method.boundary.title":
+    "Successive approximations for the second-order boundary-value problem",
+  "lab11.method.boundary.name": "Successive approximations",
+  "lab11.method.boundary.idea":
+    "The boundary-value problem $x'' = f(t, x)$, $x(a) = \\alpha$, $x(b) = \\beta$ can be written as the integral equation $x(t) = L(t) - \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, where $L$ is the straight line through $(a, \\alpha)$ and $(b, \\beta)$ and $G$ is the Green's function, $G(t, s) = \\frac{(s - a)(b - t)}{b - a}$ for $s \\le t$ and $\\frac{(t - a)(b - s)}{b - a}$ for $s \\ge t$. Successive approximations put one approximation into the right-hand side to get the next. Each iteration gives the values at all the nodes, $x[m, i] \\approx x(t_i)$, and the integral is computed with the trapezoidal rule:",
+  "lab11.method.boundary.steps":
+    "The interval $[a, b]$ is split into $n$ equal steps, and the iterations start from the straight line, $x[0, i] = L(t_i)$. The ends keep the boundary values $\\alpha$ and $\\beta$. The method stops at the first $m$ where two consecutive iterations differ by less than $\\varepsilon$ at every interior node. The output is $m$ and $x[m, i]$:",
+  "lab11.method.boundary.failure":
+    "If $f$ grows fast in $x$ or the interval is long, the iterations can blow up instead of settling. The method stops when some $|x[m, i]|$ passes $10^{100}$ or when $f$ is undefined or infinite, and the message names the iteration $m$ and the node. If the cap $N_{\\max}$ comes first, the last iteration does not meet the precision.",
+  "lab11.method.boundary.chart":
+    "The convergence chart shows how the largest change over the interior nodes shrinks from one iteration to the next, down to the line $\\varepsilon$. The solution chart shows the values $x[m, i]$ of the last iteration. If you enter the exact solution $x(t)$, it is drawn on the same chart, and the error chart shows $|x(t_i) - x[m, i]|$ at each node.",
+  "lab11.preset.ex1": "Ex. 1: x″ = (2/3)eᵗ + (1/3)x",
+  "lab11.preset.ex2": "Ex. 2: x″ = −(1/2)cos t − (1/2)x",
+  "lab11.compare.ex1": "Ex. 1: successive approximations on x″ = (2/3)eᵗ + (1/3)x",
+  "lab11.compare.ex1.task":
+    "Solve x″ = (2/3)eᵗ + (1/3)x, x(0) = 1, x(1) = e on [0, 1] by successive approximations with n = 10 and ε = 10⁻¹⁴, and compare the values with the exact solution x = eᵗ at the nodes.",
+  "lab11.compare.ex1.note":
+    "The iterations stop at m = 11. Every interior xᵢ lies slightly above eᵗ: the error is largest in the middle of the interval, about 1.7·10⁻⁴ at t = 0.5, and falls off toward both ends, where x(0) = 1 and x(1) = e hold exactly. It is the error of the trapezoidal rule, of order two in h; ε only decides when the iterations stop.",
+  "lab11.compare.ex2": "Ex. 2: successive approximations on x″ = −(1/2)cos t − (1/2)x",
+  "lab11.compare.ex2.task":
+    "Solve x″ = −(1/2)cos t − (1/2)x, x(0) = 1, x(π/4) = √2/2 on [0, π/4] by successive approximations with n = 10 and ε = 10⁻¹⁴, and compare the values with the exact solution x = cos t at the nodes.",
+  "lab11.compare.ex2.note":
+    "The iterations stop at m = 10. Every interior xᵢ lies slightly above cos t: the error is largest in the middle of the interval, about 3.7·10⁻⁵ at t = π/8 ≈ 0.39, and falls off toward both ends, where x(0) = 1 and x(π/4) = √2/2 hold exactly.",
 } as const;
 
 export type MessageKey = keyof typeof en;

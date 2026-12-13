@@ -9,6 +9,7 @@ import { lab7 } from "@/labs/lab-7";
 import { lab8 } from "@/labs/lab-8";
 import { lab9 } from "@/labs/lab-9";
 import { lab10 } from "@/labs/lab-10";
+import { lab11 } from "@/labs/lab-11";
 import { elements, render, texOf, textOf } from "@/test/render";
 import { LabPage } from "./lab-page";
 
@@ -101,7 +102,7 @@ describe("LabPage", () => {
   });
 
   it("throws for a slug that is not a ready lab", () => {
-    expect(() => render(<LabPage slug="boundary-value" />)).toThrow("Unknown lab: boundary-value");
+    expect(() => render(<LabPage slug="green-function" />)).toThrow("Unknown lab: green-function");
   });
 });
 
@@ -646,5 +647,54 @@ describe("LabPage, Lab 10", () => {
     expect(tex.some((t) => t.includes("h = \\frac{b - a}{n}"))).toBe(true);
     expect(tex.some((t) => t.includes("\\frac{b - a}{2n} \\sum_{j=1}^{i}"))).toBe(true);
     expect(tex.some((t) => t.includes("< \\varepsilon"))).toBe(true);
+  });
+});
+
+describe("LabPage, Lab 11", () => {
+  const pressedPresets = (html: string) =>
+    elements(html, "button")
+      .filter((b) => b.includes("min-h-8") && b.includes('aria-pressed="true"'))
+      .map(textOf);
+
+  it.each([
+    [
+      "en",
+      "Lab 11",
+      "Successive approximations for the second-order boundary-value problem",
+      "Solve the boundary-value problem x″ = f(t, x), x(a) = α, x(b) = β by successive approximations",
+      "11 · Successive approximations",
+    ],
+    [
+      "ro",
+      "Laboratorul 11",
+      "Metoda aproximațiilor succesive pentru problema bilocală de ordinul doi",
+      "Rezolvă problema bilocală x″ = f(t, x), x(a) = α, x(b) = β prin metoda aproximațiilor succesive",
+      "11 · Aproximații succesive",
+    ],
+  ] as const)("first render in %s", (lang, chip, title, intro, tab) => {
+    const html = render(<LabPage slug="boundary-value" />, lang);
+    const header = html.slice(0, html.indexOf("</header>"));
+    expect(
+      textOf(elements(header, "span").find((s) => s.includes('data-slot="badge"')) ?? ""),
+    ).toBe(chip);
+    expect(textOf(elements(header, "h1")[0])).toBe(title);
+    expect(textOf(elements(header, "p")[0])).toContain(intro);
+    expect(textOf(elements(header, "p")[0])).not.toContain(chip);
+    expect(tabs(html).map(textOf)).toEqual([tab]);
+    const fieldIds = [...html.matchAll(/id="field-([\w]+)"/g)].map((m) => m[1]);
+    expect(fieldIds).toEqual(["a", "b", "alpha", "beta", "n", "f", "eps", "maxIter", "exact"]);
+    expect(html).toContain('value="1e-14"');
+    expect(pressedPresets(html)).toEqual(["Ex. 1: x″ = (2/3)eᵗ + (1/3)x"]);
+    expect(elements(html, "h3").filter((h) => h.includes("text-balance"))).toHaveLength(
+      lab11.comparisons.length,
+    );
+    expect(html).not.toContain("katex-error");
+    const tex = texOf(html);
+    expect(tex.some((t) => t.includes("t_i = a + i\\,\\frac{b - a}{n}"))).toBe(true);
+    expect(tex.some((t) => t.includes("L(t) = \\frac{t - a}{b - a}"))).toBe(true);
+    expect(tex.some((t) => t.includes("\\frac{b - a}{2n} \\sum_{j=i+1}^{n}"))).toBe(true);
+    expect(tex.some((t) => t.includes("\\max_{1 \\le i \\le n - 1}"))).toBe(true);
+    expect(tex.some((t) => t.includes("\\alpha = x(a)"))).toBe(true);
+    expect(tex.some((t) => t.includes("f(t, x)"))).toBe(true);
   });
 });
