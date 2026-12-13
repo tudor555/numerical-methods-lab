@@ -716,12 +716,12 @@ export const en = {
   "lab10.compare.ex1":
     "Ex. 1: successive approximations with n = 10 and n = 20, against the classic Runge–Kutta method, on y′ = y + x",
   "lab10.compare.ex1.task":
-    "Solve y′ = y + x, y(0) = 1 on [0, 1] by successive approximations with ε = 10⁻¹⁴, first with n = 10, then with n = 20. Give the iteration m at which each run stops and its error against the exact solution y = 2eˣ − x − 1, and compare the results with the classic Runge–Kutta method of order 4. The table lists the nodes the runs share, x = 0.1, 0.2, …, 1.",
+    "Solve y′ = y + x, y(0) = 1 on [0, 1] by successive approximations with ε = 10⁻¹⁴, first with h = 0.1 (n = 10), then with n = 20. Give the iteration m at which each run stops and its error against the exact solution y = 2eˣ − x − 1, and compare the results with the classic Runge–Kutta method of order 4. The table lists the nodes the runs share, x = 0.1, 0.2, …, 1.",
   "lab10.compare.ex1.note":
     "Both runs stop after almost the same number of iterations, m = 18 for n = 10 and m = 17 for n = 20, but the error at x = 1 drops from about 4.5·10⁻³ to 1.1·10⁻³, about 4 times less. The iterations settle on the trapezoidal approximation, whose error is of order two in h, and ε only decides when they stop. The classic Runge–Kutta method is far closer with n = 10 already: its error at x = 1 is about 4.2·10⁻⁶, some thousand times less.",
   "lab10.compare.ex2": "Ex. 2: successive approximations on y′ = 1/(1 + x²) − 2y²",
   "lab10.compare.ex2.task":
-    "Solve y′ = 1/(1 + x²) − 2y², y(0) = 0 on [0, 4] by successive approximations with n = 16 and ε = 10⁻¹⁴, compare the values with the exact solution y = x/(1 + x²) at the nodes, and follow how they behave as the distance from x₀ = 0 grows.",
+    "Solve y′ = 1/(1 + x²) − 2y², y(0) = 0 on [0, 4] by successive approximations with h = 1/4 (n = 16) and ε = 10⁻¹⁴, compare the values with the exact solution y = x/(1 + x²) at the nodes, and follow how they behave as the distance from x₀ = 0 grows.",
   "lab10.compare.ex2.note":
     "On [0, 4] the iterations do not settle. The run stops at iteration m = 10, when |y[10, i]| passes 10¹⁰⁰ at x = 3.25, and the table shows that iteration. The nodes near x₀ settle first: up to x = 1.5 the error stays below 6·10⁻³, and up to x = 1 the values barely change from one iteration to the next. Further out they still swing, with errors up to 0.07 at x = 2.5, and from x = 2.75 on they blow up. The sum at each node collects f over all the nodes before it, so the far nodes take the largest changes; once an iteration overshoots there and turns negative, the term −2y² makes the next one more negative still, about squaring its size every iteration. On a shorter interval the iterations do settle: on [0, 2.5] with n = 10 they stop at m = 38.",
 } as const;
