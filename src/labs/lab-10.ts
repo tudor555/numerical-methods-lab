@@ -64,9 +64,8 @@ const ITERATION_TEX = aligned(
   `${y("m+1", "i")} &= y_0 + \\frac{b - a}{2n} \\sum_{j=1}^{i} \\Big[ f\\big(x_{j-1}, ${y("m", "j-1")}\\big) + f\\big(x_j, ${y("m", "j")}\\big) \\Big]`,
 );
 
-const NODES_TEX = "h = \\frac{b - a}{n}, \\qquad x_i = a + i\\,h, \\quad i = 0, 1, \\dots, n";
-
-const STOP_TEX = `\\max_{1 \\le i \\le n} \\big| ${y("m", "i")} - ${y("m-1", "i")} \\big| < \\varepsilon`;
+/** The nodes, then the stop rule: one box beside the paragraph that explains both. */
+const NODES_TEX = `\\begin{gathered} h = \\frac{b - a}{n}, \\quad x_i = a + i\\,h, \\quad i = 0, 1, \\dots, n \\\\[4pt] \\max_{1 \\le i \\le n} \\big| ${y("m", "i")} - ${y("m-1", "i")} \\big| < \\varepsilon \\end{gathered}`;
 
 const picardMethod: MethodDefinition = {
   id: "10",
@@ -78,7 +77,6 @@ const picardMethod: MethodDefinition = {
     { kind: "formula", tex: ITERATION_TEX },
     text("steps"),
     { kind: "formula", tex: NODES_TEX },
-    { kind: "formula", tex: STOP_TEX },
     text("failure"),
     text("chart"),
   ],

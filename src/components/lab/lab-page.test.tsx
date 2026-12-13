@@ -643,7 +643,7 @@ describe("LabPage, Lab 10", () => {
     );
     expect(html).not.toContain("katex-error");
     const tex = texOf(html);
-    expect(tex.some((t) => t.startsWith("h = \\frac{b - a}{n}"))).toBe(true);
+    expect(tex.some((t) => t.includes("h = \\frac{b - a}{n}"))).toBe(true);
     expect(tex.some((t) => t.includes("\\frac{b - a}{2n} \\sum_{j=1}^{i}"))).toBe(true);
     expect(tex.some((t) => t.includes("< \\varepsilon"))).toBe(true);
   });
