@@ -60,6 +60,14 @@ export function picardErrorKey(code: CauchyErrorCode | undefined): MessageKey {
   return `run.picardError.${code ?? "undefined-value"}` satisfies MessageKey;
 }
 
+/**
+ * The message key for an error of a boundary-value run (Lab 11); its params are `m`, `i`, `x` and `y`,
+ * the iteration, the node, tᵢ and x[m, i].
+ */
+export function boundaryErrorKey(code: CauchyErrorCode | undefined): MessageKey {
+  return `run.boundaryError.${code ?? "undefined-value"}` satisfies MessageKey;
+}
+
 /** Status pill: color, icon and text, so it never relies on color alone. */
 export function StatusBadge({ status }: { status: RunStatus }) {
   const { t } = useI18n();

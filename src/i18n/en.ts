@@ -165,6 +165,10 @@ export const en = {
     "Stopped at the cap of {m} iterations while maxᵢ |y[m, i] − y[m − 1, i]| was still ≥ ε. The last iteration is shown, but it does not meet the tolerance.",
   "result.picard.valueAtEnd": "Approximation at b",
   "result.lastIteration": "Last iteration",
+  "result.boundary.converged":
+    "maxᵢ |x[m, i] − x[m − 1, i]| < ε at iteration m = {m}, with the step h = {h} (n = {n}).",
+  "result.boundary.maxIterations":
+    "Stopped at the cap of {m} iterations while maxᵢ |x[m, i] − x[m − 1, i]| was still ≥ ε. The last iteration is shown, but it does not meet the tolerance.",
 
   "run.error.zero-derivative":
     "The derivative is zero at n = {n}, xₙ = {x}. The step divides by zero, so xₙ₊₁ is undefined.",
@@ -200,6 +204,12 @@ export const en = {
     "Computing y[m, i] failed at iteration m = {m}, node i = {i} (xᵢ = {x}): a value overflowed to ±∞. The previous iteration is kept below.",
   "run.picardError.diverged":
     "The iterations blow up: at iteration m = {m}, |y[m, i]| passed 10¹⁰⁰ at node i = {i} (xᵢ = {x}, y[m, i] = {y}). That iteration is kept below.",
+  "run.boundaryError.undefined-value":
+    "Iteration m = {m} could not be computed: at node i = {i} (tᵢ = {x}) a value is undefined (NaN). Check the domain of f (√ of a negative number, ln of a non-positive one). The previous iteration is kept below.",
+  "run.boundaryError.overflow":
+    "Iteration m = {m} could not be computed: at node i = {i} (tᵢ = {x}) a value overflowed to ±∞. The previous iteration is kept below.",
+  "run.boundaryError.diverged":
+    "The iterations blow up: at iteration m = {m}, |x[m, i]| passed 10¹⁰⁰ at node i = {i} (tᵢ = {x}, x[m, i] = {y}). That iteration is kept below.",
 
   "table.title": "Iterations",
   "table.hidden": "Hidden iterations: {count}",
@@ -225,6 +235,8 @@ export const en = {
   "chart.cauchySolution": "The approximate solution at the nodes",
   "chart.cauchyError": "Error |y(xᵢ) − yᵢ| at the nodes, on a log scale",
   "chart.picardConvergence": "Convergence: maxᵢ |y[m, i] − y[m − 1, i]| on a log scale",
+  "chart.boundaryConvergence": "Convergence: maxᵢ |x[m, i] − x[m − 1, i]| on a log scale",
+  "chart.boundaryError": "Error |x(tᵢ) − xᵢ| at the nodes, on a log scale",
   "chart.toolbar": "Chart tools",
   "chart.tool.zoom": "Zoom to an area",
   "chart.tool.pan": "Pan",
@@ -259,6 +271,9 @@ export const en = {
   "chart.trace.approximation": "Approximation yᵢ",
   "chart.trace.exactSolution": "Exact solution y(x)",
   "chart.trace.nodeError": "|y(xᵢ) − yᵢ|",
+  "chart.trace.boundaryApproximation": "Approximation xᵢ",
+  "chart.trace.boundaryExactSolution": "Exact solution x(t)",
+  "chart.trace.boundaryNodeError": "|x(tᵢ) − xᵢ|",
 
   "compare.run": "Run comparison",
   "compare.method": "Method",
@@ -273,6 +288,8 @@ export const en = {
   "compare.stopped.overflow": "value overflowed (±∞)",
   "compare.nodesHint":
     "Each row is a node xᵢ: the exact value y(xᵢ), then each run's yᵢ with its error |y(xᵢ) − yᵢ| below it.",
+  "compare.boundaryNodesHint":
+    "Each row is a node tᵢ: the exact value x(tᵢ), then each run's xᵢ with its error |x(tᵢ) − xᵢ| below it.",
 
   "lab1.intro":
     "Solve f(x) = 0 with Newton's tangent method, compute k-th roots with the same idea, and see how both compare with successive approximations.",

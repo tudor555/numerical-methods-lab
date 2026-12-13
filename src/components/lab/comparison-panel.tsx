@@ -28,7 +28,7 @@ import type { CauchyNodeRow, CauchyRunResult } from "@/lib/methods/types";
 import { cn } from "@/lib/utils";
 import { lastIteration } from "./cauchy-results-panel";
 import { exactAt } from "./cauchy-node-table";
-import { buildCauchyErrorChart, nodeError, type CauchyErrorSeries } from "./charts";
+import { buildCauchyErrorChart, nodeError, nodeNotation, type CauchyErrorSeries } from "./charts";
 import { Tex } from "./formula";
 import { PlotlyChart } from "./plotly-chart";
 import { useChartLabels } from "./results-common";
@@ -364,7 +364,11 @@ export function NodeComparisonResults({
   const { t } = useI18n();
   const phone = useIsPhone();
   const belowLarge = useIsBelowLarge();
-  const labels = useChartLabels();
+  // A card of boundary-value runs (Lab 11) reads tᵢ and xᵢ.
+  const boundary = cells.some((cell) => cell?.boundaryValue);
+  const notation = nodeNotation(boundary);
+  const { node: nodeSymbol, value: valueSymbol } = notation;
+  const labels = useChartLabels(boundary);
   const exact = cells.find((cell) => cell?.exact)?.exact;
   const nodes = sharedNodes(cells);
   // Four or more method columns are too wide for a tablet, so such a table stacks there too.
@@ -385,7 +389,7 @@ export function NodeComparisonResults({
         tex: preset?.tex,
         // Plain text for the chart legend, which can't show TeX.
         legend: cell && steps.size > 1 ? `${name}, h = ${formatValue(cell.result.h)}` : name,
-        // The iteration m a Lab 10 run stopped at; null for the runs that do not iterate.
+        // The iteration m a Lab 10 or 11 run stopped at; null for the runs that do not iterate.
         iteration: cell ? lastIteration(cell.result) : null,
         cell,
       };
@@ -396,17 +400,17 @@ export function NodeComparisonResults({
     const series = runs.flatMap((run): CauchyErrorSeries[] =>
       run.cell ? [{ name: run.legend, rows: run.cell.result.rows, exact }] : [],
     );
-    return buildCauchyErrorChart(series, labels);
-  }, [runs, exact, labels]);
+    return buildCauchyErrorChart(series, labels, notation);
+  }, [runs, exact, labels, notation]);
 
   type Column = { id: string; header: ReactNode; value: (node: ComparisonNode) => ReactNode };
   const columns: Column[] = [
-    { id: "x", header: <Tex tex="x_i" />, value: (node) => formatValue(node.x) },
+    { id: "x", header: <Tex tex={`${nodeSymbol}_i`} />, value: (node) => formatValue(node.x) },
     ...(exact
       ? [
           {
             id: "exact",
-            header: <Tex tex="y(x_i)" />,
+            header: <Tex tex={`${valueSymbol}(${nodeSymbol}_i)`} />,
             value: (node: ComparisonNode) => {
               const value = exactAt(exact, node.x);
               return value === null ? "—" : formatValue(value);
@@ -481,9 +485,14 @@ export function NodeComparisonResults({
           </TableBody>
         </Table>
       </div>
-      {errorChart && <PlotlyChart title={t("chart.cauchyError")} spec={errorChart} />}
+      {errorChart && (
+        <PlotlyChart
+          title={t(boundary ? "chart.boundaryError" : "chart.cauchyError")}
+          spec={errorChart}
+        />
+      )}
       <p className="text-muted-foreground text-sm">
-        {t("compare.nodesHint")}
+        {t(boundary ? "compare.boundaryNodesHint" : "compare.nodesHint")}
         {comparison.noteKey && <> {t(comparison.noteKey)}</>}
       </p>
     </div>

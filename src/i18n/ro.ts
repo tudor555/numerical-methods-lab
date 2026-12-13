@@ -170,6 +170,10 @@ export const ro: Record<MessageKey, string> = {
     "Calculul s-a oprit la limita de iterații (m = {m}), înainte ca maxᵢ |y[m, i] − y[m − 1, i]| să scadă sub ε. Ultima iterație este afișată, dar nu atinge precizia dorită.",
   "result.picard.valueAtEnd": "Aproximația în b",
   "result.lastIteration": "Ultima iterație",
+  "result.boundary.converged":
+    "Precizia dorită a fost atinsă la iterația m = {m}: maxᵢ |x[m, i] − x[m − 1, i]| < ε, cu pasul h = {h} (n = {n}).",
+  "result.boundary.maxIterations":
+    "Calculul s-a oprit la limita de iterații (m = {m}), înainte ca maxᵢ |x[m, i] − x[m − 1, i]| să scadă sub ε. Ultima iterație este afișată, dar nu atinge precizia dorită.",
 
   "run.error.zero-derivative":
     "Derivata se anulează la n = {n}, în xₙ = {x}: tangenta este orizontală, deci xₙ₊₁ nu poate fi calculat.",
@@ -206,6 +210,12 @@ export const ro: Record<MessageKey, string> = {
     "Calculul lui y[m, i] a eșuat la iterația m = {m}, în nodul i = {i} (xᵢ = {x}): o valoare a devenit infinită (±∞). Iterația anterioară este afișată mai jos.",
   "run.picardError.diverged":
     "Aproximațiile succesive cresc nemărginit: la iterația m = {m}, |y[m, i]| a depășit 10¹⁰⁰ în nodul i = {i} (xᵢ = {x}, y[m, i] = {y}). Această iterație este afișată mai jos.",
+  "run.boundaryError.undefined-value":
+    "Iterația m = {m} nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare nu este definită (NaN). Verifică domeniul de definiție al lui f (radical dintr-un număr negativ, logaritm dintr-un număr nepozitiv). Iterația anterioară este afișată mai jos.",
+  "run.boundaryError.overflow":
+    "Iterația m = {m} nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare a devenit infinită (±∞). Iterația anterioară este afișată mai jos.",
+  "run.boundaryError.diverged":
+    "Aproximațiile succesive cresc nemărginit: la iterația m = {m}, |x[m, i]| a depășit 10¹⁰⁰ în nodul i = {i} (tᵢ = {x}, x[m, i] = {y}). Această iterație este afișată mai jos.",
 
   "table.title": "Tabelul iterațiilor",
   "table.hidden": "Iterații ascunse: {count}",
@@ -231,6 +241,8 @@ export const ro: Record<MessageKey, string> = {
   "chart.cauchySolution": "Soluția aproximativă în noduri",
   "chart.cauchyError": "Eroarea |y(xᵢ) − yᵢ| în noduri, pe scară logaritmică",
   "chart.picardConvergence": "Convergența: maxᵢ |y[m, i] − y[m − 1, i]| pe scară logaritmică",
+  "chart.boundaryConvergence": "Convergența: maxᵢ |x[m, i] − x[m − 1, i]| pe scară logaritmică",
+  "chart.boundaryError": "Eroarea |x(tᵢ) − xᵢ| în noduri, pe scară logaritmică",
   "chart.toolbar": "Instrumente pentru grafic",
   "chart.tool.zoom": "Mărește o zonă",
   "chart.tool.pan": "Deplasează graficul",
@@ -265,6 +277,9 @@ export const ro: Record<MessageKey, string> = {
   "chart.trace.approximation": "Aproximația yᵢ",
   "chart.trace.exactSolution": "Soluția exactă y(x)",
   "chart.trace.nodeError": "|y(xᵢ) − yᵢ|",
+  "chart.trace.boundaryApproximation": "Aproximația xᵢ",
+  "chart.trace.boundaryExactSolution": "Soluția exactă x(t)",
+  "chart.trace.boundaryNodeError": "|x(tᵢ) − xᵢ|",
 
   "compare.run": "Compară",
   "compare.method": "Metoda",
@@ -279,6 +294,8 @@ export const ro: Record<MessageKey, string> = {
   "compare.stopped.overflow": "valoare infinită (±∞)",
   "compare.nodesHint":
     "Fiecare rând este un nod xᵢ: valoarea exactă y(xᵢ), apoi, pentru fiecare calcul, yᵢ și, sub ea, eroarea |y(xᵢ) − yᵢ|.",
+  "compare.boundaryNodesHint":
+    "Fiecare rând este un nod tᵢ: valoarea exactă x(tᵢ), apoi, pentru fiecare calcul, xᵢ și, sub ea, eroarea |x(tᵢ) − xᵢ|.",
 
   "lab1.intro":
     "Rezolvă ecuația f(x) = 0 prin metoda tangentei a lui Newton, calculează rădăcinile de ordinul k folosind aceeași idee și compară rezultatele cu cele obținute prin metoda aproximațiilor succesive.",

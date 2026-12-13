@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { FunctionPlot, SystemPlot } from "@/labs/types";
 import type { CauchyNodeRow, ScalarIterationRow, SystemIterationRow } from "@/lib/methods/types";
 import {
+  BOUNDARY_CONVERGENCE,
+  BOUNDARY_NOTATION,
   buildCauchyErrorChart,
   buildCauchySolutionChart,
   buildComponentsChart,
   buildConvergenceChart,
+  CAUCHY_NOTATION,
   GRID_CONVERGENCE,
+  nodeNotation,
   buildFunctionChart,
   buildPathChart,
   buildSystemConvergenceChart,
@@ -54,6 +58,7 @@ interface Trace {
   x: (number | null)[];
   y: (number | null)[];
   customdata?: number[];
+  hovertemplate?: string;
 }
 
 function trace(spec: ChartSpec | null, name: string): Trace {
@@ -509,6 +514,21 @@ describe("buildConvergenceChart", () => {
     expect(eps.x).toEqual([1, 3]);
   });
 
+  it("names a boundary-value run's change in the lab's x[m, i]", () => {
+    const spec = buildConvergenceChart(
+      [{ n: 1, diff: 0.2 }],
+      1e-14,
+      labels,
+      undefined,
+      BOUNDARY_CONVERGENCE,
+    );
+    expect(spec?.xTitle).toBe("m");
+    expect(spec?.yTitle).toBe("maxᵢ |x[m, i] − x[m − 1, i]|");
+    expect((spec?.traces[0] as { hovertemplate: string }).hovertemplate).toMatch(
+      /^m = %\{x\}<br>maxᵢ \|x\[m, i\]/,
+    );
+  });
+
   it("keeps the n naming by default", () => {
     const spec = buildConvergenceChart([diffRow(1, 0.5)], 1e-4, labels);
     expect(spec?.xTitle).toBe("n");
@@ -844,6 +864,24 @@ describe("buildCauchySolutionChart", () => {
     expect(exact.y[0]).toBe(0);
   });
 
+  it("reads x and y by default, and t and x for a boundary-value run", () => {
+    const cauchy = buildCauchySolutionChart(nodes, labels, (x) => x, 1);
+    expect([cauchy?.xTitle, cauchy?.yTitle]).toEqual(["x", "y"]);
+    expect(trace(cauchy, "approximation").hovertemplate).toContain("xᵢ = %{x:.12g}<br>yᵢ =");
+    expect(trace(cauchy, "exactSolution").hovertemplate).toMatch(/^x = .*<br>y\(x\) =/);
+    const boundary = buildCauchySolutionChart(nodes, labels, (x) => x, 1, BOUNDARY_NOTATION);
+    expect([boundary?.xTitle, boundary?.yTitle]).toEqual(["t", "x"]);
+    expect(trace(boundary, "approximation").hovertemplate).toContain("tᵢ = %{x:.12g}<br>xᵢ =");
+    expect(trace(boundary, "exactSolution").hovertemplate).toMatch(/^t = .*<br>x\(t\) =/);
+  });
+
+  it("picks the notation from the boundary-value flag", () => {
+    expect(nodeNotation()).toBe(CAUCHY_NOTATION);
+    expect(nodeNotation(false)).toBe(CAUCHY_NOTATION);
+    expect(nodeNotation(true)).toBe(BOUNDARY_NOTATION);
+    expect(BOUNDARY_NOTATION).toEqual({ node: "t", value: "x" });
+  });
+
   it("leaves out non-finite nodes and returns null when none is left", () => {
     const spec = buildCauchySolutionChart([...nodes, { i: 3, x: 1.5, y: Infinity }], labels);
     expect(trace(spec, "approximation").x).toEqual([0, 0.5, 1]);
@@ -867,6 +905,14 @@ describe("buildCauchyErrorChart", () => {
     expect(trace(spec, "h = 1/2").x).toEqual([1]);
     expect(trace(spec, "h = 1/2").y).toEqual([0.5]);
     expect(trace(spec, "other").y).toEqual([0.5, 0.5]);
+  });
+
+  it("reads tᵢ and |x(tᵢ) − xᵢ| for a boundary-value run", () => {
+    const series = [{ name: "a", rows: nodes, exact: (x: number) => 1 + 2 * x }];
+    expect(buildCauchyErrorChart(series, labels)?.xTitle).toBe("x");
+    const spec = buildCauchyErrorChart(series, labels, BOUNDARY_NOTATION);
+    expect(spec?.xTitle).toBe("t");
+    expect(trace(spec, "a").hovertemplate).toContain("tᵢ = %{x:.6g}<br>|x(tᵢ) − xᵢ| =");
   });
 
   it("drops undefined errors, and returns null when no run has a positive error", () => {
