@@ -97,6 +97,7 @@ context:
 - The value-at-b stats are hidden, so a boundary-value run shows h, n, m and, with an exact solution, the largest node error in one row (the error tile is twice as wide on a desktop and spans the row below on a tablet).
 - n = 1 is rejected by the shared integer rule, so the message reads "Must be a whole number between 2 and 1000." (the matrix's "at least 2", with the cap n ≤ 1000 every Lab 10 run has).
 - The comparison cards list t₁ … tₙ, as Lab 10's list x₁ … xₙ (`sharedNodes` is unchanged), so the last row shows β with error 0; both notes say the ends hold exactly. The card's input list writes β as `\beta = x(b) = e`, through `comparisonInputs`, which already reads the α and β fields by their symbols.
+- Lab text audit (2026-12-14): every item of the lab was checked against the build: the inputs a, b, α, β, ε, n and f of two real arguments; the output m ("last iteration") and x[m, i] for i = 0…n; t[i] = a + i(b − a)/n; x[0, i] = L(tᵢ) with L written in the lab's order; the loop from m ≥ 1 while maxᵢ₌₁..ₙ₋₁ |x[m, i] − x[m − 1, i]| ≥ ε, with x[m + 1, 0] = α, x[m + 1, n] = β and the formula for i = 1…n − 1, term by term (the page states the equivalent stop rule < ε, as Lab 10 does). Ex. 1 and ex. 2: the problem, the interval, f, a, b, α, β, n = 10, ε = 10⁻¹⁴ and the comparison with the exact solution, in each preset and each "Cerința" line. Nothing is missing. The lab writes the exact solution x*(t); the task lines say "exact solution x = eᵗ", as Labs 9 and 10 do.
 
 ## Spec Change Log
 
