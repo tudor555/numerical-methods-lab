@@ -121,14 +121,22 @@ export interface SystemPreparedRun {
   exact?: SystemExactSolution;
 }
 
-/** A run that computes y at the nodes of a Cauchy problem y′ = f(x, y), y(x₀) = y₀. */
+/**
+ * A run that computes y at the nodes of a Cauchy problem y′ = f(x, y), y(x₀) = y₀, or x at the nodes
+ * of a boundary-value problem x″ = f(t, x), x(a) = α, x(b) = β (Lab 11).
+ */
 export interface CauchyPreparedRun {
   kind: "cauchy";
   run: () => CauchyRunResult;
   /** The exact solution y(x), when the user gives one; it may throw where it is undefined. */
   exact?: (x: number) => number;
-  /** The precision ε of a run that iterates over the whole grid (Lab 10); absent for Labs 7–9. */
+  /** The precision ε of a run that iterates over the whole grid (Labs 10–11); absent for Labs 7–9. */
   eps?: number;
+  /**
+   * Set for a boundary-value problem: the results read t and x instead of x and y, and leave out the
+   * value at b, which is β by construction.
+   */
+  boundaryValue?: true;
 }
 
 export type PreparedRun = ScalarPreparedRun | SystemPreparedRun | CauchyPreparedRun;

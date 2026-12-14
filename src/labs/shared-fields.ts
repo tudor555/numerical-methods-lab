@@ -11,6 +11,12 @@ export const XY = ["x", "y"] as const;
 /** The variables of a system with three unknowns. */
 export const XYZ = ["x", "y", "z"] as const;
 
+/** The variable of a boundary-value problem's exact solution x(t). */
+export const T = ["t"] as const;
+
+/** The variables of f(t, x) in a boundary-value problem. */
+export const TX = ["t", "x"] as const;
+
 /**
  * Bound on interval ends and starting values. The labs work on small intervals; beyond this the
  * charts and tables stop being readable and double precision leaves few meaningful digits.
@@ -166,6 +172,15 @@ export const cauchyFields: readonly FieldDefinition[] = [
 export const PICARD_NODE_LIMIT = 1000;
 export const PICARD_ITERATION_LIMIT = 10000;
 
+/** The iteration cap N_max of a run over the whole grid. */
+const gridMaxIterField: FieldDefinition = {
+  id: "maxIter",
+  kind: "number",
+  symbol: "N_{\\max}",
+  labelKey: "field.maxIter",
+  rule: { integer: true, min: 1, max: PICARD_ITERATION_LIMIT },
+};
+
 /** The lab's inputs a, b, y₀, n, f, ε, then the iteration cap and the optional exact solution. */
 export const picardFields: readonly FieldDefinition[] = [
   ...intervalFields,
@@ -179,19 +194,56 @@ export const picardFields: readonly FieldDefinition[] = [
   },
   { id: "f", kind: "expression", symbol: "f(x, y)", labelKey: "field.fxy", variables: XY },
   epsField,
-  {
-    id: "maxIter",
-    kind: "number",
-    symbol: "N_{\\max}",
-    labelKey: "field.maxIter",
-    rule: { integer: true, min: 1, max: PICARD_ITERATION_LIMIT },
-  },
+  gridMaxIterField,
   {
     id: "exact",
     kind: "expression",
     symbol: "y(x)",
     labelKey: "field.exactY",
     variables: X,
+    optional: true,
+  },
+];
+
+// Form fields of the second-order boundary-value problem solved by successive approximations
+// (Lab 11): x″ = f(t, x), x(a) = α, x(b) = β, iterated over the whole grid until ε is met.
+
+/**
+ * The lab's inputs a, b, α, β, n, f, ε, then the iteration cap and the optional exact solution, with
+ * Lab 10's caps. n starts at 2: with n = 1 there is no interior node for the stop rule to measure.
+ */
+export const boundaryValueFields: readonly FieldDefinition[] = [
+  ...intervalFields,
+  {
+    id: "alpha",
+    kind: "number",
+    symbol: "\\alpha = x(a)",
+    labelKey: "field.boundaryAlpha",
+    rule: valueRule,
+  },
+  {
+    id: "beta",
+    kind: "number",
+    symbol: "\\beta = x(b)",
+    labelKey: "field.boundaryBeta",
+    rule: valueRule,
+  },
+  {
+    id: "n",
+    kind: "number",
+    symbol: "n",
+    labelKey: "field.picardSteps",
+    rule: { integer: true, min: 2, max: PICARD_NODE_LIMIT },
+  },
+  { id: "f", kind: "expression", symbol: "f(t, x)", labelKey: "field.ftx", variables: TX },
+  epsField,
+  gridMaxIterField,
+  {
+    id: "exact",
+    kind: "expression",
+    symbol: "x(t)",
+    labelKey: "field.exactY",
+    variables: T,
     optional: true,
   },
 ];

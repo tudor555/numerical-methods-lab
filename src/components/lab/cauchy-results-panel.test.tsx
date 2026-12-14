@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { lab10 } from "@/labs/lab-10";
+import { lab11 } from "@/labs/lab-11";
 import { lab9 } from "@/labs/lab-9";
 import { toRunView } from "@/labs/lab-state";
 import type { FieldValues, MethodDefinition } from "@/labs/types";
@@ -94,6 +95,79 @@ describe("CauchyResultsPanel for a run over the whole grid", () => {
       "Computing y[m, i] failed at iteration m = 1, node i = 1 (xᵢ = 0.1): a value is undefined (NaN).",
     );
     expect(text).toContain("The previous iteration is kept below.");
+  });
+});
+
+const [boundaryValue] = lab11.methods;
+
+describe("CauchyResultsPanel for a boundary-value run", () => {
+  it("shows the status, h, n, m and the largest error in t and x, with no value at b", () => {
+    const html = render(<CauchyResultsPanel view={view(boundaryValue)} />);
+    const text = textOf(html);
+    expect(text).toContain("Converged");
+    expect(text).toContain("maxᵢ |x[m, i] − x[m − 1, i]| < ε at iteration m = 11");
+    expect(text).not.toContain("Approximation at b");
+    expect(text).not.toContain("Exact value");
+    expect(text).toContain("Last iteration");
+    expect(html).toMatch(/Last iteration[\s\S]*?<div class="mt-2[^"]*">11<\/div>/);
+    expect(html).toMatch(
+      /Largest error at the nodes[\s\S]*?<div class="mt-2[^"]*">1\.693e-4<\/div>/,
+    );
+    const tex = texOf(html);
+    expect(tex).toContain("\\max_i |x(t_i) - x_i|");
+    expect(tex).not.toContain("y_n");
+    expect(tex).not.toContain("y(x_n)");
+    expect(tex).toEqual(expect.arrayContaining(["t_i", "x_i", "x(t_i)", "|x(t_i) - x_i|"]));
+    expect(tex).not.toContain("y_i");
+    expect(elements(html, "figure").map(textOf)).toEqual([
+      "Convergence: maxᵢ |x[m, i] − x[m − 1, i]| on a log scale",
+      "The approximate solution at the nodes",
+      "Error |x(tᵢ) − xᵢ| at the nodes, on a log scale",
+    ]);
+    expect(elements(html, "figure").map((f) => /data-x="(\w*)"/.exec(f)?.[1])).toEqual([
+      "m",
+      "t",
+      "t",
+    ]);
+  });
+
+  it("shows h, n and m in three equal columns when there is no exact solution", () => {
+    const html = render(<CauchyResultsPanel view={view(boundaryValue, { exact: "" })} />);
+    expect(html).toContain('class="grid grid-cols-1 gap-4 sm:grid-cols-3"');
+    expect(html).not.toContain("minmax(0,2fr)");
+    expect(textOf(html)).not.toContain("Largest error");
+    expect(textOf(html)).toContain("Last iteration");
+  });
+
+  it("speaks Romanian, and warns at the cap", () => {
+    const text = textOf(
+      render(<CauchyResultsPanel view={view(boundaryValue, { maxIter: "5" })} />, "ro"),
+    );
+    expect(text).toContain(
+      "Calculul s-a oprit la limita de iterații (m = 5), înainte ca maxᵢ |x[m, i] − x[m − 1, i]| să scadă sub ε.",
+    );
+    expect(text).toContain("Eroarea maximă în noduri");
+    expect(text).toContain("Eroarea |x(tᵢ) − xᵢ| în noduri, pe scară logaritmică");
+    expect(text).not.toContain("Aproximația în b");
+  });
+
+  it("names m and the node, tᵢ, of an undefined value", () => {
+    const text = textOf(
+      render(<CauchyResultsPanel view={view(boundaryValue, { f: "sqrt(x - 2)" })} />),
+    );
+    expect(text).toContain(
+      "Iteration m = 1 could not be computed: at node i = 0 (tᵢ = 0) a value is undefined (NaN).",
+    );
+    expect(text).toContain("The previous iteration is kept below.");
+  });
+
+  it("names m and the node when the iterations blow up", () => {
+    const run = view(boundaryValue, { f: "20 x", alpha: "0", beta: "1", exact: "" });
+    const text = textOf(render(<CauchyResultsPanel view={run} />));
+    expect(text).toContain(
+      "The iterations blow up: at iteration m = 324, |x[m, i]| passed 10¹⁰⁰ at node i = 3 (tᵢ = 0.3",
+    );
+    expect(text).not.toContain("Largest error");
   });
 });
 

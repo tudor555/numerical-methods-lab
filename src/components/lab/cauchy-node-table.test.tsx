@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CauchyNodeRow } from "@/lib/methods/types";
-import { elements, render, textOf } from "@/test/render";
+import { elements, render, texOf, textOf } from "@/test/render";
+import { BOUNDARY_NOTATION } from "./charts";
 import { CauchyNodeTable, NODE_HEAD, NODE_STEP, showMoreCount } from "./cauchy-node-table";
 import { splitRows } from "./iteration-table";
 
@@ -72,6 +73,21 @@ describe("CauchyNodeTable with an exact solution", () => {
       "tr",
     );
     expect(cells(trs[1])).toEqual(["1", "1", "2", "2.5", "5.000e-1"]);
+  });
+
+  it("heads the columns xᵢ, yᵢ by default and tᵢ, xᵢ for a boundary-value run", () => {
+    const head = (html: string) => texOf(html.slice(0, html.indexOf("<tbody")));
+    const exact = (x: number) => x + 1.5;
+    expect(head(render(<CauchyNodeTable rows={rows} exact={exact} />))).toEqual([
+      "i",
+      "x_i",
+      "y_i",
+      "y(x_i)",
+      "|y(x_i) - y_i|",
+    ]);
+    expect(
+      head(render(<CauchyNodeTable rows={rows} exact={exact} notation={BOUNDARY_NOTATION} />)),
+    ).toEqual(["i", "t_i", "x_i", "x(t_i)", "|x(t_i) - x_i|"]);
   });
 
   it("puts a dash where the exact solution is undefined, such as ln x at x = 0", () => {

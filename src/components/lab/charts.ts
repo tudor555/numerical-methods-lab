@@ -362,6 +362,12 @@ export const GRID_CONVERGENCE: ConvergenceNaming = {
   diff: "maxᵢ |y[m, i] − y[m − 1, i]|",
 };
 
+/** The naming of Lab 11's convergence chart, in the lab's t and x. */
+export const BOUNDARY_CONVERGENCE: ConvergenceNaming = {
+  index: "m",
+  diff: "maxᵢ |x[m, i] − x[m − 1, i]|",
+};
+
 /** |xₙ − xₙ₋₁| per iteration on a log scale, with ε as a reference line. */
 export function buildConvergenceChart(
   rows: readonly ConvergencePoint[],
@@ -657,6 +663,23 @@ export function buildComponentsChart(
 const EXACT_SAMPLES = 200;
 
 /**
+ * The symbols of a node run, the same in every language: the node and the value at it. A Cauchy
+ * problem (Labs 7–10) reads xᵢ and yᵢ, a boundary-value problem (Lab 11) tᵢ and xᵢ.
+ */
+export interface NodeNotation {
+  node: string;
+  value: string;
+}
+
+export const CAUCHY_NOTATION: NodeNotation = { node: "x", value: "y" };
+export const BOUNDARY_NOTATION: NodeNotation = { node: "t", value: "x" };
+
+/** The notation of a run: t and x for a boundary-value run, x and y otherwise. */
+export function nodeNotation(boundaryValue?: boolean): NodeNotation {
+  return boundaryValue ? BOUNDARY_NOTATION : CAUCHY_NOTATION;
+}
+
+/**
  * The nodes of a Cauchy run, yᵢ against xᵢ, over the exact solution y(x) when it is known, sampled
  * on [x₀, end] (x₀ + T for the run; the last node by default). Where y(x) is undefined the curve
  * has a gap.
@@ -666,6 +689,7 @@ export function buildCauchySolutionChart(
   labels: ChartLabels,
   exact?: (x: number) => number,
   end?: number,
+  { node, value }: NodeNotation = CAUCHY_NOTATION,
 ): ChartSpec | null {
   const points = rows.filter((r) => Number.isFinite(r.x) && Number.isFinite(r.y));
   if (points.length === 0) return null;
@@ -680,7 +704,7 @@ export function buildCauchySolutionChart(
       x: curve.xs,
       y: curve.ys,
       line: { color: COLORS.secondary, width: 2 },
-      hovertemplate: "x = %{x:.6g}<br>y(x) = %{y:.12g}<extra></extra>",
+      hovertemplate: `${node} = %{x:.6g}<br>${value}(${node}) = %{y:.12g}<extra></extra>`,
     });
   }
   traces.push({
@@ -692,9 +716,9 @@ export function buildCauchySolutionChart(
     customdata: points.map((r) => r.i),
     line: { color: COLORS.accent, width: 2 },
     marker: { color: COLORS.text, size: 6, line: { color: COLORS.accent, width: 1.5 } },
-    hovertemplate: "i = %{customdata}<br>xᵢ = %{x:.12g}<br>yᵢ = %{y:.12g}<extra></extra>",
+    hovertemplate: `i = %{customdata}<br>${node}ᵢ = %{x:.12g}<br>${value}ᵢ = %{y:.12g}<extra></extra>`,
   });
-  return { xTitle: "x", yTitle: "y", traces };
+  return { xTitle: node, yTitle: value, traces };
 }
 
 /** One line of the node error chart: a run's nodes, the exact solution and the line's name. */
@@ -767,6 +791,7 @@ export function seriesStyle(k: number): SeriesStyle {
 export function buildCauchyErrorChart(
   series: readonly CauchyErrorSeries[],
   labels: ChartLabels,
+  { node, value }: NodeNotation = CAUCHY_NOTATION,
 ): ChartSpec | null {
   const lines = series.map(({ name, rows, exact }, k) => {
     const points = rows.flatMap((row) => {
@@ -787,13 +812,13 @@ export function buildCauchyErrorChart(
         customdata: points.map((p) => p.i),
         line: { color, width: 2, dash },
         marker: dense ? { ...marker, size: Math.round(marker.size * DENSE_SCALE) } : marker,
-        hovertemplate: `${name}<br>i = %{customdata}<br>xᵢ = %{x:.6g}<br>|y(xᵢ) − yᵢ| = %{y:.3e}<extra></extra>`,
+        hovertemplate: `${name}<br>i = %{customdata}<br>${node}ᵢ = %{x:.6g}<br>|${value}(${node}ᵢ) − ${value}ᵢ| = %{y:.3e}<extra></extra>`,
       } satisfies Data,
     };
   });
   if (lines.every((line) => line.count === 0)) return null;
   return {
-    xTitle: "x",
+    xTitle: node,
     yTitle: labels.nodeError,
     yLog: true,
     traces: lines.map((line) => line.trace),

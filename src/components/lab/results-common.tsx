@@ -14,8 +14,11 @@ export function Stat({ label, children }: { label: React.ReactNode; children: Re
   );
 }
 
-/** Every chart trace name, in the current language. */
-export function useChartLabels(): ChartLabels {
+/**
+ * Every chart trace name, in the current language. A boundary-value run (Lab 11) names its nodes
+ * and values tᵢ and xᵢ instead of xᵢ and yᵢ.
+ */
+export function useChartLabels(boundaryValue = false): ChartLabels {
   const { t } = useI18n();
   return useMemo(
     () => ({
@@ -43,10 +46,14 @@ export function useChartLabels(): ChartLabels {
       componentX: t("chart.trace.componentX"),
       componentY: t("chart.trace.componentY"),
       componentZ: t("chart.trace.componentZ"),
-      approximation: t("chart.trace.approximation"),
-      exactSolution: t("chart.trace.exactSolution"),
-      nodeError: t("chart.trace.nodeError"),
+      approximation: t(
+        boundaryValue ? "chart.trace.boundaryApproximation" : "chart.trace.approximation",
+      ),
+      exactSolution: t(
+        boundaryValue ? "chart.trace.boundaryExactSolution" : "chart.trace.exactSolution",
+      ),
+      nodeError: t(boundaryValue ? "chart.trace.boundaryNodeError" : "chart.trace.nodeError"),
     }),
-    [t],
+    [t, boundaryValue],
   );
 }

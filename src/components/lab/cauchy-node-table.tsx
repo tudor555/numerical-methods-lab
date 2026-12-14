@@ -14,7 +14,7 @@ import { useI18n } from "@/i18n/provider";
 import { formatSmall, formatValue } from "@/lib/format";
 import type { CauchyNodeRow } from "@/lib/methods/types";
 import { cn } from "@/lib/utils";
-import { nodeError } from "./charts";
+import { CAUCHY_NOTATION, nodeError, type NodeNotation } from "./charts";
 import { Tex } from "./formula";
 import { splitRows } from "./iteration-table";
 import { CARD_LAYOUT, CellLabel, useIsPhone } from "./table-layout";
@@ -46,18 +46,21 @@ type Column = { tex: string; value: (row: CauchyNodeRow) => ReactNode; muted?: b
 
 /**
  * The nodes of a Cauchy run: i, xᵢ and yᵢ, plus y(xᵢ) and |y(xᵢ) − yᵢ| when the exact solution is
- * known.
+ * known. A boundary-value run reads tᵢ, xᵢ, x(tᵢ) and |x(tᵢ) − xᵢ|.
  */
 export function CauchyNodeTable({
   rows,
   errorAt,
   exact,
+  notation = CAUCHY_NOTATION,
 }: {
   rows: readonly CauchyNodeRow[];
   /** i of the node the run failed at; that row is highlighted. */
   errorAt?: number;
   exact?: (x: number) => number;
+  notation?: NodeNotation;
 }) {
+  const { node, value } = notation;
   const { t } = useI18n();
   const phone = useIsPhone();
   // How many first nodes are shown belongs to the run it was set for; a new run starts short again.
@@ -67,19 +70,19 @@ export function CauchyNodeTable({
   const more = showMoreCount(hidden);
   const columns: Column[] = [
     { tex: "i", value: (row) => row.i, muted: true },
-    { tex: "x_i", value: (row) => formatValue(row.x) },
-    { tex: "y_i", value: (row) => formatValue(row.y) },
+    { tex: `${node}_i`, value: (row) => formatValue(row.x) },
+    { tex: `${value}_i`, value: (row) => formatValue(row.y) },
     ...(exact
       ? [
           {
-            tex: "y(x_i)",
+            tex: `${value}(${node}_i)`,
             value: (row: CauchyNodeRow) => {
-              const value = exactAt(exact, row.x);
-              return value === null ? "—" : formatValue(value);
+              const exactValue = exactAt(exact, row.x);
+              return exactValue === null ? "—" : formatValue(exactValue);
             },
           },
           {
-            tex: "|y(x_i) - y_i|",
+            tex: `|${value}(${node}_i) - ${value}_i|`,
             value: (row: CauchyNodeRow) => formatSmall(nodeError(row, exact)),
           },
         ]

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { render, textOf } from "@/test/render";
-import { cauchyErrorKey, picardErrorKey, runErrorKey, StatusBadge, systemErrorKey } from "./status";
+import {
+  boundaryErrorKey,
+  cauchyErrorKey,
+  picardErrorKey,
+  runErrorKey,
+  StatusBadge,
+  systemErrorKey,
+} from "./status";
 
 describe("StatusBadge", () => {
   it.each([
@@ -42,6 +49,12 @@ describe("error message keys", () => {
     expect(picardErrorKey("diverged")).toBe("run.picardError.diverged");
     expect(picardErrorKey("overflow")).toBe("run.picardError.overflow");
     expect(picardErrorKey(undefined)).toBe("run.picardError.undefined-value");
+  });
+
+  it("uses the t and x wording for a boundary-value run", () => {
+    expect(boundaryErrorKey("diverged")).toBe("run.boundaryError.diverged");
+    expect(boundaryErrorKey("overflow")).toBe("run.boundaryError.overflow");
+    expect(boundaryErrorKey(undefined)).toBe("run.boundaryError.undefined-value");
   });
 
   it("uses the shared scalar wording unless the method has its own", () => {

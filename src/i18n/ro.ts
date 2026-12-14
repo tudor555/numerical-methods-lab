@@ -44,8 +44,8 @@ export const ro: Record<MessageKey, string> = {
   "lab9.topic": "Metoda Runge–Kutta clasică și regula 3/8",
   "lab10.title": "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul întâi",
   "lab10.topic": "Iterația Picard cu formula trapezelor",
-  "lab11.title": "Aproximații succesive pentru probleme bilocale",
-  "lab11.topic": "Probleme de ordinul doi x″ = f(t, x)",
+  "lab11.title": "Metoda aproximațiilor succesive pentru problema bilocală de ordinul doi",
+  "lab11.topic": "Formula trapezelor între x(a) = α și x(b) = β",
   "lab12.title": "Metoda funcției Green",
   "lab12.topic": "Probleme Cauchy de ordinul doi și probleme bilocale de ordinul patru",
   "lab13.title": "Metoda diferențelor finite",
@@ -109,6 +109,9 @@ export const ro: Record<MessageKey, string> = {
   "field.exactY": "Soluția exactă",
   "field.picardY0": "Valoarea inițială, în a",
   "field.picardSteps": "Numărul de pași, h = (b − a)/n",
+  "field.boundaryAlpha": "Condiția la limită în a",
+  "field.boundaryBeta": "Condiția la limită în b",
+  "field.ftx": "Membrul drept al ecuației x″ = f(t, x)",
   "field.optional": "opțional",
 
   "field.error.empty": "Câmpul este obligatoriu.",
@@ -170,6 +173,10 @@ export const ro: Record<MessageKey, string> = {
     "Calculul s-a oprit la limita de iterații (m = {m}), înainte ca maxᵢ |y[m, i] − y[m − 1, i]| să scadă sub ε. Ultima iterație este afișată, dar nu atinge precizia dorită.",
   "result.picard.valueAtEnd": "Aproximația în b",
   "result.lastIteration": "Ultima iterație",
+  "result.boundary.converged":
+    "Precizia dorită a fost atinsă la iterația m = {m}: maxᵢ |x[m, i] − x[m − 1, i]| < ε, cu pasul h = {h} (n = {n}).",
+  "result.boundary.maxIterations":
+    "Calculul s-a oprit la limita de iterații (m = {m}), înainte ca maxᵢ |x[m, i] − x[m − 1, i]| să scadă sub ε. Ultima iterație este afișată, dar nu atinge precizia dorită.",
 
   "run.error.zero-derivative":
     "Derivata se anulează la n = {n}, în xₙ = {x}: tangenta este orizontală, deci xₙ₊₁ nu poate fi calculat.",
@@ -206,6 +213,12 @@ export const ro: Record<MessageKey, string> = {
     "Calculul lui y[m, i] a eșuat la iterația m = {m}, în nodul i = {i} (xᵢ = {x}): o valoare a devenit infinită (±∞). Iterația anterioară este afișată mai jos.",
   "run.picardError.diverged":
     "Aproximațiile succesive cresc nemărginit: la iterația m = {m}, |y[m, i]| a depășit 10¹⁰⁰ în nodul i = {i} (xᵢ = {x}, y[m, i] = {y}). Această iterație este afișată mai jos.",
+  "run.boundaryError.undefined-value":
+    "Iterația m = {m} nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare nu este definită (NaN). Verifică domeniul de definiție al lui f (radical dintr-un număr negativ, logaritm dintr-un număr nepozitiv). Iterația anterioară este afișată mai jos.",
+  "run.boundaryError.overflow":
+    "Iterația m = {m} nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare a devenit infinită (±∞). Iterația anterioară este afișată mai jos.",
+  "run.boundaryError.diverged":
+    "Aproximațiile succesive cresc nemărginit: la iterația m = {m}, |x[m, i]| a depășit 10¹⁰⁰ în nodul i = {i} (tᵢ = {x}, x[m, i] = {y}). Această iterație este afișată mai jos.",
 
   "table.title": "Tabelul iterațiilor",
   "table.hidden": "Iterații ascunse: {count}",
@@ -231,6 +244,8 @@ export const ro: Record<MessageKey, string> = {
   "chart.cauchySolution": "Soluția aproximativă în noduri",
   "chart.cauchyError": "Eroarea |y(xᵢ) − yᵢ| în noduri, pe scară logaritmică",
   "chart.picardConvergence": "Convergența: maxᵢ |y[m, i] − y[m − 1, i]| pe scară logaritmică",
+  "chart.boundaryConvergence": "Convergența: maxᵢ |x[m, i] − x[m − 1, i]| pe scară logaritmică",
+  "chart.boundaryError": "Eroarea |x(tᵢ) − xᵢ| în noduri, pe scară logaritmică",
   "chart.toolbar": "Instrumente pentru grafic",
   "chart.tool.zoom": "Mărește o zonă",
   "chart.tool.pan": "Deplasează graficul",
@@ -265,6 +280,9 @@ export const ro: Record<MessageKey, string> = {
   "chart.trace.approximation": "Aproximația yᵢ",
   "chart.trace.exactSolution": "Soluția exactă y(x)",
   "chart.trace.nodeError": "|y(xᵢ) − yᵢ|",
+  "chart.trace.boundaryApproximation": "Aproximația xᵢ",
+  "chart.trace.boundaryExactSolution": "Soluția exactă x(t)",
+  "chart.trace.boundaryNodeError": "|x(tᵢ) − xᵢ|",
 
   "compare.run": "Compară",
   "compare.method": "Metoda",
@@ -279,6 +297,8 @@ export const ro: Record<MessageKey, string> = {
   "compare.stopped.overflow": "valoare infinită (±∞)",
   "compare.nodesHint":
     "Fiecare rând este un nod xᵢ: valoarea exactă y(xᵢ), apoi, pentru fiecare calcul, yᵢ și, sub ea, eroarea |y(xᵢ) − yᵢ|.",
+  "compare.boundaryNodesHint":
+    "Fiecare rând este un nod tᵢ: valoarea exactă x(tᵢ), apoi, pentru fiecare calcul, xᵢ și, sub ea, eroarea |x(tᵢ) − xᵢ|.",
 
   "lab1.intro":
     "Rezolvă ecuația f(x) = 0 prin metoda tangentei a lui Newton, calculează rădăcinile de ordinul k folosind aceeași idee și compară rezultatele cu cele obținute prin metoda aproximațiilor succesive.",
@@ -733,4 +753,30 @@ export const ro: Record<MessageKey, string> = {
     "Rezolvă problema y′ = 1/(1 + x²) − 2y², y(0) = 0 pe [0; 4] prin metoda aproximațiilor succesive, cu h = 1/4 (n = 16) și ε = 10⁻¹⁴, compară valorile cu cele ale soluției exacte y = x/(1 + x²) în noduri și urmărește cum se comportă ele pe măsură ce distanța față de x₀ = 0 crește.",
   "lab10.compare.ex2.note":
     "Pe [0; 4] iterațiile nu se stabilizează. Calculul se oprește la iterația m = 10, când |y[10, i]| depășește 10¹⁰⁰ în x = 3,25, iar tabelul arată această iterație. Nodurile apropiate de x₀ se stabilizează primele: până la x = 1,5 eroarea rămâne sub 6·10⁻³, iar până la x = 1 valorile aproape nu se mai schimbă de la o iterație la alta. Mai departe, ele încă oscilează, cu erori de până la 0,07 în x = 2,5, iar de la x = 2,75 încolo cresc nemărginit. Suma din fiecare nod adună valorile lui f din toate nodurile dinaintea lui, deci nodurile depărtate preiau cele mai mari variații; odată ce o iterație depășește soluția acolo și devine negativă, termenul −2y² o face pe următoarea și mai negativă, cam ridicându-i mărimea la pătrat la fiecare iterație. Pe un interval mai scurt iterațiile se stabilizează: pe [0; 2,5], cu n = 10, ele se opresc la m = 38.",
+  "lab11.intro":
+    "Rezolvă problema bilocală x″ = f(t, x), x(a) = α, x(b) = β prin metoda aproximațiilor succesive: fiecare iterație reface soluția aproximativă în toate nodurile pornind de la iterația anterioară, cu ajutorul funcției lui Green și al formulei trapezelor, până când două iterații consecutive diferă cu mai puțin de ε. Compară apoi rezultatul, nod cu nod, cu soluția exactă.",
+  "lab11.method.boundary.tab": "11 · Aproximații succesive",
+  "lab11.method.boundary.title":
+    "Metoda aproximațiilor succesive pentru problema bilocală de ordinul doi",
+  "lab11.method.boundary.name": "Metoda aproximațiilor succesive",
+  "lab11.method.boundary.idea":
+    "Problema bilocală $x'' = f(t, x)$, $x(a) = \\alpha$, $x(b) = \\beta$ se scrie ca ecuație integrală, $x(t) = L(t) - \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, unde $L$ este dreapta care trece prin $(a, \\alpha)$ și $(b, \\beta)$, iar $G$ este funcția lui Green, $G(t, s) = \\frac{(s - a)(b - t)}{b - a}$ pentru $s \\le t$ și $\\frac{(t - a)(b - s)}{b - a}$ pentru $s \\ge t$. Metoda aproximațiilor succesive pune o aproximație în membrul drept și obține următoarea. Fiecare iterație dă valorile din toate nodurile, $x[m, i] \\approx x(t_i)$, iar integrala se calculează cu formula trapezelor:",
+  "lab11.method.boundary.steps":
+    "Intervalul $[a; b]$ se împarte în $n$ pași egali, iar iterațiile pornesc de la dreapta $x[0, i] = L(t_i)$. Capetele păstrează condițiile la limită $\\alpha$ și $\\beta$. Calculul se oprește la primul $m$ pentru care două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile interioare. Rezultatul este $m$ împreună cu $x[m, i]$:",
+  "lab11.method.boundary.failure":
+    "Dacă $f$ crește repede în $x$ sau intervalul este lung, iterațiile pot crește nemărginit în loc să se stabilizeze. Metoda se oprește când un $|x[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
+  "lab11.method.boundary.chart":
+    "Graficul convergenței arată cum scade, de la o iterație la alta, cea mai mare variație din nodurile interioare, până sub dreapta $\\varepsilon$. Graficul soluției arată valorile $x[m, i]$ ale ultimei iterații. Dacă introduci soluția exactă $x(t)$, ea apare pe același grafic, iar graficul erorii arată $|x(t_i) - x[m, i]|$ în fiecare nod.",
+  "lab11.preset.ex1": "Ex. 1: x″ = (2/3)eᵗ + (1/3)x",
+  "lab11.preset.ex2": "Ex. 2: x″ = −(1/2)cos t − (1/2)x",
+  "lab11.compare.ex1": "Ex. 1: metoda aproximațiilor succesive pentru x″ = (2/3)eᵗ + (1/3)x",
+  "lab11.compare.ex1.task":
+    "Rezolvă problema x″ = (2/3)eᵗ + (1/3)x, x(0) = 1, x(1) = e pe [0; 1] prin metoda aproximațiilor succesive, cu n = 10 și ε = 10⁻¹⁴, și compară valorile cu cele ale soluției exacte x = eᵗ în noduri.",
+  "lab11.compare.ex1.note":
+    "Iterațiile se opresc la m = 11. Fiecare xᵢ interior este puțin peste eᵗ: eroarea este maximă la mijlocul intervalului, de aproximativ 1,7·10⁻⁴ în t = 0,5, și scade spre ambele capete, unde x(0) = 1 și x(1) = e sunt respectate exact. Este eroarea formulei trapezelor, de ordinul doi în h; ε decide doar când se opresc iterațiile.",
+  "lab11.compare.ex2": "Ex. 2: metoda aproximațiilor succesive pentru x″ = −(1/2)cos t − (1/2)x",
+  "lab11.compare.ex2.task":
+    "Rezolvă problema x″ = −(1/2)cos t − (1/2)x, x(0) = 1, x(π/4) = √2/2 pe [0; π/4] prin metoda aproximațiilor succesive, cu n = 10 și ε = 10⁻¹⁴, și compară valorile cu cele ale soluției exacte x = cos t în noduri.",
+  "lab11.compare.ex2.note":
+    "Iterațiile se opresc la m = 10. Fiecare xᵢ interior este puțin peste cos t: eroarea este maximă la mijlocul intervalului, de aproximativ 3,7·10⁻⁵ în t = π/8 ≈ 0,39, și scade spre ambele capete, unde x(0) = 1 și x(π/4) = √2/2 sunt respectate exact.",
 };

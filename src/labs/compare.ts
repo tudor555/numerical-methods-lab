@@ -54,6 +54,8 @@ export function runComparison(lab: ReadyLab, comparison: Comparison): Comparison
 export type NodeComparisonCell = {
   result: CauchyRunResult;
   exact?: (x: number) => number;
+  /** A boundary-value run (Lab 11), whose card reads t and x. */
+  boundaryValue?: true;
 } | null;
 
 /** Runs every row of a node comparison from its preset, as it is. */
@@ -64,7 +66,8 @@ export function runNodeComparison(lab: ReadyLab, comparison: NodeComparison): No
     if (!method || !preset) return null;
     const prepared = method.prepare(preset.values);
     if (!prepared.ok || prepared.prepared.kind !== "cauchy") return null;
-    return { result: prepared.prepared.run(), exact: prepared.prepared.exact };
+    const { exact, boundaryValue } = prepared.prepared;
+    return { result: prepared.prepared.run(), exact, ...(boundaryValue ? { boundaryValue } : {}) };
   });
 }
 

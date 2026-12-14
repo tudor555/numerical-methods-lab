@@ -33,19 +33,22 @@ export type RunView =
       kind: "cauchy";
       result: CauchyRunResult;
       exact?: (x: number) => number;
-      /** ε of a run that iterates over the whole grid (Lab 10). */
+      /** ε of a run that iterates over the whole grid (Labs 10–11). */
       eps?: number;
+      /** A boundary-value run (Lab 11): t and x notation, no value-at-b stats. */
+      boundaryValue?: true;
     };
 
 /** Runs a prepared method and keeps what the results panel needs, with its kind. */
 export function toRunView(prepared: PreparedRun): RunView {
   if (prepared.kind === "cauchy") {
-    const { exact, eps } = prepared;
+    const { exact, eps, boundaryValue } = prepared;
     return {
       kind: "cauchy",
       result: prepared.run(),
       exact,
       ...(eps === undefined ? {} : { eps }),
+      ...(boundaryValue ? { boundaryValue } : {}),
     };
   }
   if (prepared.kind === "system") {
