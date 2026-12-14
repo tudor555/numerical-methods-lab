@@ -225,6 +225,23 @@ describe("successive approximations for the boundary-value problem, errors", () 
     expect(r.iterations).toEqual([]);
   });
 
+  it("stops with undefined-value when the two sums overflow with opposite signs", () => {
+    // Every f value is finite, but on a long interval the left sum reaches +∞ and the right one −∞.
+    const r = solve({
+      f: (t) => (t < 1.5e5 ? 1e304 : -1e304),
+      a: 0,
+      b: 1e6,
+      alpha: 0,
+      beta: 0,
+      eps: 1e-14,
+      n: 10,
+      maxIter: 5,
+    });
+    expect(r.error).toMatchObject({ code: "undefined-value", m: 1, i: 1, x: 1e5, y: 0 });
+    expect(r.rows.map((row) => row.y)).toEqual(new Array(11).fill(0));
+    expect(r.iterations).toEqual([]);
+  });
+
   it("lets an error that is not an evaluation error through", () => {
     const f = () => {
       throw new Error("boom");
