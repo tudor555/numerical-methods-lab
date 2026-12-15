@@ -373,12 +373,12 @@ describe("Lab 12 runs", () => {
     expect(result.rows[10]).toEqual({ i: 10, x: 1, y: 0.5 });
   });
 
-  it("stops 12a at the cap N_max = 5 and 12a's f = √(y − 2) at m = 1, node 0", () => {
+  it("stops 12a at the cap N_max = 5 and 12a's f = √(y − 2) at m = 1, node 1", () => {
     const capped = prepare(cauchy, { maxIter: "5" }).run();
     expect(capped.status).toBe("max-iterations");
     expect(lastM(capped)).toBe(5);
     const undefinedValue = prepare(cauchy, { f: "sqrt(y - 2)" }).run();
-    expect(undefinedValue.error).toEqual({ code: "undefined-value", m: 1, i: 0, x: 0, y: 1 });
+    expect(undefinedValue.error).toEqual({ code: "undefined-value", m: 1, i: 1, x: 0.1, y: 1.1 });
   });
 
   it("stops 12b's f = √(x − 2) at m = 1, node 0, and lets f = 1000x diverge", () => {

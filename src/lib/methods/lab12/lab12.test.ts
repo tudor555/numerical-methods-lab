@@ -203,11 +203,11 @@ describe("successive approximations for the second-order Cauchy problem (12a)", 
     r.rows.forEach((row, i) => expect(row.y).toBeCloseTo(expected[i], 14));
   });
 
-  it("stops with undefined-value at m = 1, node 0, for f = √(y − 2), keeping y[0, i]", () => {
+  it("stops with undefined-value at m = 1, node 1, for f = √(y − 2), keeping y[0, i]", () => {
     const r = secondOrderSuccessiveApproximations({ ...cauchy, f: compile("sqrt(y - 2)", xy) });
     expect(r.status).toBe("error");
     expect(r.result).toBeNull();
-    expect(r.error).toEqual({ code: "undefined-value", m: 1, i: 0, x: 0, y: 1 });
+    expect(r.error).toEqual({ code: "undefined-value", m: 1, i: 1, x: 0.1, y: 1.1 });
     expect(r.iterations).toEqual([]);
     r.rows.forEach((row) => expect(row.y).toBeCloseTo(1 + row.x, 14));
   });
@@ -224,7 +224,7 @@ describe("successive approximations for the second-order Cauchy problem (12a)", 
 
   it("stops with overflow when f overflows, and when a sum does", () => {
     const fromF = secondOrderSuccessiveApproximations({ ...cauchy, f: () => Infinity });
-    expect(fromF.error).toMatchObject({ code: "overflow", m: 1, i: 0 });
+    expect(fromF.error).toMatchObject({ code: "overflow", m: 1, i: 1 });
     const fromSum = secondOrderSuccessiveApproximations({ ...cauchy, f: () => 1e300, b: 1e6 });
     expect(fromSum.error).toMatchObject({ code: "overflow", m: 1, i: 1, y: 1e5 + 1 });
     expect(fromSum.iterations).toEqual([]);

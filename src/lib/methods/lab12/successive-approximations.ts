@@ -72,15 +72,18 @@ export function secondOrderSuccessiveApproximations(
 
   for (let m = 1; m <= maxIter; m++) {
     for (let j = 0; j <= n; j++) {
+      // y[m, 0] = y₀ is never computed: f at x₀ first serves y[m, 1], so that is the node that
+      // fails, as in Lab 10.
+      const node = Math.max(j, 1);
       let value: number;
       try {
         value = f(xs[j], previous[j]);
       } catch (error) {
         if (!(error instanceof EvaluationError)) throw error;
-        return fail(error.code, m, j);
+        return fail(error.code, m, node);
       }
-      if (Number.isNaN(value)) return fail("undefined-value", m, j);
-      if (!Number.isFinite(value)) return fail("overflow", m, j);
+      if (Number.isNaN(value)) return fail("undefined-value", m, node);
+      if (!Number.isFinite(value)) return fail("overflow", m, node);
       values[j] = value;
     }
 
