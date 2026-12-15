@@ -112,6 +112,11 @@ export const ro: Record<MessageKey, string> = {
   "field.boundaryAlpha": "Condiția la limită în a",
   "field.boundaryBeta": "Condiția la limită în b",
   "field.ftx": "Membrul drept al ecuației x″ = f(t, x)",
+  "field.initialDerivative": "Derivata inițială, în a",
+  "field.boundaryDerivativeA": "Derivata în a",
+  "field.boundaryDerivativeB": "Derivata în b",
+  "field.fxySecondOrder": "Membrul drept al ecuației y″ = f(x, y)",
+  "field.ftxFourthOrder": "Membrul drept al ecuației x⁗ = f(t, x)",
   "field.optional": "opțional",
 
   "field.error.empty": "Câmpul este obligatoriu.",
@@ -779,4 +784,45 @@ export const ro: Record<MessageKey, string> = {
     "Rezolvă problema x″ = −(1/2)cos t − (1/2)x, x(0) = 1, x(π/4) = √2/2 pe [0; π/4] prin metoda aproximațiilor succesive, cu n = 10 și ε = 10⁻¹⁴, și compară valorile cu cele ale soluției exacte x = cos t în noduri.",
   "lab11.compare.ex2.note":
     "Iterațiile se opresc la m = 10. Fiecare xᵢ interior este puțin peste cos t: eroarea este maximă la mijlocul intervalului, de aproximativ 3,7·10⁻⁵ în t = π/8 ≈ 0,39, și scade spre ambele capete, unde x(0) = 1 și x(π/4) = √2/2 sunt respectate exact.",
+  "lab12.intro":
+    "Rezolvă două probleme prin metoda aproximațiilor succesive, cu ajutorul funcției Green și al formulei trapezelor: întâi problema Cauchy y″ = f(x, y), y(a) = y₀, y′(a) = y₀′, apoi problema bilocală de ordinul patru x⁗ = f(t, x), x(a) = c, x(b) = d, x′(a) = w, x′(b) = r. Fiecare iterație reface soluția aproximativă în toate nodurile pornind de la iterația anterioară, până când două iterații consecutive diferă cu mai puțin de ε. Compară apoi fiecare rezultat, nod cu nod, cu soluția exactă.",
+  "lab12.method.cauchy.tab": "12a · Aproximații succesive",
+  "lab12.method.cauchy.title":
+    "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul doi",
+  "lab12.method.cauchy.name": "Metoda aproximațiilor succesive",
+  "lab12.method.cauchy.idea":
+    "Problema Cauchy $y'' = f(x, y)$, $y(a) = y_0$, $y'(a) = y_0'$ se scrie ca ecuație integrală, $y(x) = y_0 + (x - a)\\,y_0' + \\int_a^x (x - s)\\,f(s, y(s))\\,ds$. Factorul $x - s$ este funcția Green a lui $y''$ cu ambele condiții în $a$: el provine din integrarea de două ori a lui $f$. Metoda aproximațiilor succesive pune o aproximație în membrul drept și obține următoarea. Fiecare iterație dă valorile din toate nodurile, $y[m, i] \\approx y(x_i)$, iar integrala se calculează cu formula trapezelor:",
+  "lab12.method.cauchy.steps":
+    "Intervalul $[a; b]$ se împarte în $n$ pași egali, iar iterațiile pornesc de la tangenta în $a$, $y[0, i] = y_0 + (x_i - x_0)\\,y_0'$. Valoarea în $a$ rămâne $y_0$. Calculul se oprește la primul $m$ pentru care două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile. Rezultatul este $m$ împreună cu $y[m, i]$:",
+  "lab12.method.cauchy.failure":
+    "Dacă $f$ crește repede în $y$, cum face $y^2$, sau intervalul este lung, iterațiile pot crește nemărginit, întâi în nodurile depărtate de $a$. Metoda se oprește când un $|y[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
+  "lab12.method.cauchy.chart":
+    "Graficul convergenței arată cum scade, de la o iterație la alta, cea mai mare variație din noduri, până sub dreapta $\\varepsilon$. Graficul soluției arată valorile $y[m, i]$ ale ultimei iterații. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, iar graficul erorii arată $|y(x_i) - y[m, i]|$ în fiecare nod.",
+  "lab12.method.green.tab": "12b · Funcția Green",
+  "lab12.method.green.title": "Metoda funcției Green pentru problema bilocală de ordinul patru",
+  "lab12.method.green.name": "Metoda funcției Green",
+  "lab12.method.green.idea":
+    "Problema bilocală $x'''' = f(t, x)$, $x(a) = c$, $x(b) = d$, $x'(a) = w$, $x'(b) = r$ se scrie ca ecuație integrală, $x(t) = g(t) + \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, unde $g$ este polinomul de gradul trei care respectă cele patru condiții la capete, iar $G$ este funcția Green a lui $x''''$ cu $x$ și $x'$ fixate în ambele capete. Ea este $H$ pentru $s \\le t$ și $K$ pentru $s \\ge t$:",
+  "lab12.method.green.kernel":
+    "$H$ și $K$ decurg din problemă, așa că metoda le calculează singură. Factorul $(b - a)^3/6$ le face corecte pe orice interval; pe $[0; 1]$ el este chiar $1/6$ din enunț. Metoda aproximațiilor succesive pune o aproximație în membrul drept și obține următoarea. Fiecare iterație dă valorile din toate nodurile, $x[m, i] \\approx x(t_i)$, iar integrala se calculează cu formula trapezelor:",
+  "lab12.method.green.steps":
+    "Intervalul $[a; b]$ se împarte în $n$ pași egali, iar iterațiile pornesc de la polinomul de gradul trei, $x[0, i] = g_i$. Capetele păstrează condițiile la limită $c$ și $d$. Calculul se oprește la primul $m$ pentru care două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile interioare. Rezultatul este $m$ împreună cu $x[m, i]$:",
+  "lab12.method.green.failure":
+    "Dacă $f$ crește repede în $x$ sau intervalul este lung, iterațiile pot crește nemărginit în loc să se stabilizeze. Metoda se oprește când un $|x[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
+  "lab12.method.green.chart":
+    "Graficul convergenței arată cum scade, de la o iterație la alta, cea mai mare variație din nodurile interioare, până sub dreapta $\\varepsilon$. Graficul soluției arată valorile $x[m, i]$ ale ultimei iterații. Dacă introduci soluția exactă $x(t)$, ea apare pe același grafic, iar graficul erorii arată $|x(t_i) - x[m, i]|$ în fiecare nod.",
+  "lab12.preset.example-cauchy": "Exemplu numeric: y″ = (2/3)eˣ + (1/3)y",
+  "lab12.preset.example-green": "Exemplu numeric: x⁗ = 23/(t + 1)⁵ + x⁵",
+  "lab12.compare.example-cauchy":
+    "Exemplu numeric: metoda aproximațiilor succesive pentru y″ = (2/3)eˣ + (1/3)y",
+  "lab12.compare.example-cauchy.task":
+    "Rezolvă problema y″ = (2/3)eˣ + (1/3)y, y(0) = 1, y′(0) = 1 pe [0; 1] prin metoda aproximațiilor succesive, cu n = 10 și ε = 10⁻¹⁴, și compară valorile cu cele ale soluției exacte y = eˣ în noduri.",
+  "lab12.compare.example-cauchy.note":
+    "Iterațiile se opresc la m = 7. Fiecare yᵢ este puțin sub eˣ, iar eroarea crește de-a lungul intervalului, de la aproximativ 1,7·10⁻⁴ în x = 0,1 până la aproximativ 2,4·10⁻³ în x = 1: suma din fiecare nod adună erorile formulei trapezelor din toate nodurile dinaintea lui. Este eroarea formulei trapezelor, de ordinul doi în h; ε decide doar când se opresc iterațiile.",
+  "lab12.compare.example-green":
+    "Exemplu numeric: metoda funcției Green pentru x⁗ = 23/(t + 1)⁵ + x⁵",
+  "lab12.compare.example-green.task":
+    "Rezolvă problema x⁗ = 23/(t + 1)⁵ + x⁵, x(0) = 1, x(1) = 1/2, x′(0) = −1, x′(1) = −1/4 pe [0; 1] prin metoda funcției Green, cu n = 10 și ε = 10⁻¹⁴, și compară valorile cu cele ale soluției exacte x = 1/(t + 1) în noduri.",
+  "lab12.compare.example-green.note":
+    "Iterațiile se opresc la m = 6. Fiecare xᵢ interior este puțin sub 1/(t + 1): eroarea este maximă în t = 0,3, de aproximativ 8,7·10⁻⁶, și scade spre ambele capete, unde x(0) = 1 și x(1) = 1/2 sunt respectate exact.",
 };

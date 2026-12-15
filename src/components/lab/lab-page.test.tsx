@@ -102,7 +102,9 @@ describe("LabPage", () => {
   });
 
   it("throws for a slug that is not a ready lab", () => {
-    expect(() => render(<LabPage slug="green-function" />)).toThrow("Unknown lab: green-function");
+    expect(() => render(<LabPage slug="finite-differences" />)).toThrow(
+      "Unknown lab: finite-differences",
+    );
   });
 });
 

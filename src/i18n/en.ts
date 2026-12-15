@@ -108,6 +108,11 @@ export const en = {
   "field.boundaryAlpha": "Boundary value at a",
   "field.boundaryBeta": "Boundary value at b",
   "field.ftx": "Right-hand side of x″ = f(t, x)",
+  "field.initialDerivative": "Initial derivative, at a",
+  "field.boundaryDerivativeA": "Derivative at a",
+  "field.boundaryDerivativeB": "Derivative at b",
+  "field.fxySecondOrder": "Right-hand side of y″ = f(x, y)",
+  "field.ftxFourthOrder": "Right-hand side of x⁗ = f(t, x)",
   "field.optional": "optional",
 
   "field.error.empty": "Required.",
@@ -770,6 +775,46 @@ export const en = {
     "Solve x″ = −(1/2)cos t − (1/2)x, x(0) = 1, x(π/4) = √2/2 on [0, π/4] by successive approximations with n = 10 and ε = 10⁻¹⁴, and compare the values with the exact solution x = cos t at the nodes.",
   "lab11.compare.ex2.note":
     "The iterations stop at m = 10. Every interior xᵢ lies slightly above cos t: the error is largest in the middle of the interval, about 3.7·10⁻⁵ at t = π/8 ≈ 0.39, and falls off toward both ends, where x(0) = 1 and x(π/4) = √2/2 hold exactly.",
+  "lab12.intro":
+    "Solve two problems by successive approximations, through the Green's function and the trapezoidal rule: first the Cauchy problem y″ = f(x, y), y(a) = y₀, y′(a) = y₀′, then the fourth-order boundary-value problem x⁗ = f(t, x), x(a) = c, x(b) = d, x′(a) = w, x′(b) = r. Each iteration rebuilds the approximate solution at all the nodes from the previous one, until two iterations differ by less than ε. Then compare each result, node by node, with the exact solution.",
+  "lab12.method.cauchy.tab": "12a · Successive approximations",
+  "lab12.method.cauchy.title": "Successive approximations for the second-order Cauchy problem",
+  "lab12.method.cauchy.name": "Successive approximations",
+  "lab12.method.cauchy.idea":
+    "The Cauchy problem $y'' = f(x, y)$, $y(a) = y_0$, $y'(a) = y_0'$ can be written as the integral equation $y(x) = y_0 + (x - a)\\,y_0' + \\int_a^x (x - s)\\,f(s, y(s))\\,ds$. The factor $x - s$ is the Green's function of $y''$ with both conditions at $a$: it comes from integrating $f$ twice. Successive approximations put one approximation into the right-hand side to get the next. Each iteration gives the values at all the nodes, $y[m, i] \\approx y(x_i)$, and the integral is computed with the trapezoidal rule:",
+  "lab12.method.cauchy.steps":
+    "The interval $[a, b]$ is split into $n$ equal steps, and the iterations start from the tangent line at $a$, $y[0, i] = y_0 + (x_i - x_0)\\,y_0'$. The value at $a$ stays $y_0$. The method stops at the first $m$ where two consecutive iterations differ by less than $\\varepsilon$ at every node. The output is $m$ and $y[m, i]$:",
+  "lab12.method.cauchy.failure":
+    "If $f$ grows fast in $y$, as $y^2$ does, or the interval is long, the iterations can blow up, first at the nodes far from $a$. The method stops when some $|y[m, i]|$ passes $10^{100}$ or when $f$ is undefined or infinite, and the message names the iteration $m$ and the node. If the cap $N_{\\max}$ comes first, the last iteration does not meet the precision.",
+  "lab12.method.cauchy.chart":
+    "The convergence chart shows how the largest change over the nodes shrinks from one iteration to the next, down to the line $\\varepsilon$. The solution chart shows the values $y[m, i]$ of the last iteration. If you enter the exact solution $y(x)$, it is drawn on the same chart, and the error chart shows $|y(x_i) - y[m, i]|$ at each node.",
+  "lab12.method.green.tab": "12b · Green's function",
+  "lab12.method.green.title": "Green's function method for the fourth-order boundary-value problem",
+  "lab12.method.green.name": "Green's function method",
+  "lab12.method.green.idea":
+    "The boundary-value problem $x'''' = f(t, x)$, $x(a) = c$, $x(b) = d$, $x'(a) = w$, $x'(b) = r$ can be written as the integral equation $x(t) = g(t) + \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, where $g$ is the cubic polynomial that meets the four end conditions and $G$ is the Green's function of $x''''$ with $x$ and $x'$ fixed at both ends. It is $H$ for $s \\le t$ and $K$ for $s \\ge t$:",
+  "lab12.method.green.kernel":
+    "$H$ and $K$ follow from the problem itself, so the method computes them. The factor $(b - a)^3/6$ makes them right on any interval; on $[0, 1]$ it is the lab's $1/6$. Successive approximations put one approximation into the right-hand side to get the next. Each iteration gives the values at all the nodes, $x[m, i] \\approx x(t_i)$, and the integral is computed with the trapezoidal rule:",
+  "lab12.method.green.steps":
+    "The interval $[a, b]$ is split into $n$ equal steps, and the iterations start from the cubic, $x[0, i] = g_i$. The ends keep the boundary values $c$ and $d$. The method stops at the first $m$ where two consecutive iterations differ by less than $\\varepsilon$ at every interior node. The output is $m$ and $x[m, i]$:",
+  "lab12.method.green.failure":
+    "If $f$ grows fast in $x$ or the interval is long, the iterations can blow up instead of settling. The method stops when some $|x[m, i]|$ passes $10^{100}$ or when $f$ is undefined or infinite, and the message names the iteration $m$ and the node. If the cap $N_{\\max}$ comes first, the last iteration does not meet the precision.",
+  "lab12.method.green.chart":
+    "The convergence chart shows how the largest change over the interior nodes shrinks from one iteration to the next, down to the line $\\varepsilon$. The solution chart shows the values $x[m, i]$ of the last iteration. If you enter the exact solution $x(t)$, it is drawn on the same chart, and the error chart shows $|x(t_i) - x[m, i]|$ at each node.",
+  "lab12.preset.example-cauchy": "Numerical example: y″ = (2/3)eˣ + (1/3)y",
+  "lab12.preset.example-green": "Numerical example: x⁗ = 23/(t + 1)⁵ + x⁵",
+  "lab12.compare.example-cauchy":
+    "Numerical example: successive approximations on y″ = (2/3)eˣ + (1/3)y",
+  "lab12.compare.example-cauchy.task":
+    "Solve y″ = (2/3)eˣ + (1/3)y, y(0) = 1, y′(0) = 1 on [0, 1] by successive approximations with n = 10 and ε = 10⁻¹⁴, and compare the values with the exact solution y = eˣ at the nodes.",
+  "lab12.compare.example-cauchy.note":
+    "The iterations stop at m = 7. Every yᵢ lies slightly below eˣ, and the error grows along the interval, from about 1.7·10⁻⁴ at x = 0.1 to about 2.4·10⁻³ at x = 1: the sum at each node collects the trapezoid errors of all the nodes before it. It is the error of the trapezoidal rule, of order two in h; ε only decides when the iterations stop.",
+  "lab12.compare.example-green":
+    "Numerical example: the Green's function method on x⁗ = 23/(t + 1)⁵ + x⁵",
+  "lab12.compare.example-green.task":
+    "Solve x⁗ = 23/(t + 1)⁵ + x⁵, x(0) = 1, x(1) = 1/2, x′(0) = −1, x′(1) = −1/4 on [0, 1] by the Green's function method with n = 10 and ε = 10⁻¹⁴, and compare the values with the exact solution x = 1/(t + 1) at the nodes.",
+  "lab12.compare.example-green.note":
+    "The iterations stop at m = 6. Every interior xᵢ lies slightly below 1/(t + 1): the error is largest at t = 0.3, about 8.7·10⁻⁶, and falls off toward both ends, where x(0) = 1 and x(1) = 1/2 hold exactly.",
 } as const;
 
 export type MessageKey = keyof typeof en;

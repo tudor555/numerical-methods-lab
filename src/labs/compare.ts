@@ -54,7 +54,7 @@ export function runComparison(lab: ReadyLab, comparison: Comparison): Comparison
 export type NodeComparisonCell = {
   result: CauchyRunResult;
   exact?: (x: number) => number;
-  /** A boundary-value run (Lab 11), whose card reads t and x. */
+  /** A boundary-value run (Lab 11, Lab 12b), whose card reads t and x. */
   boundaryValue?: true;
 } | null;
 

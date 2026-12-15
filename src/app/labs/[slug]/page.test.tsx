@@ -97,9 +97,18 @@ describe("/labs/[slug]", () => {
     expect(html).toContain('id="field-exact"');
   });
 
+  it("renders the lab page for the ready Green's function lab /labs/green-function", async () => {
+    const html = render(await LabRoute(props("green-function")));
+    expect(textOf(html)).toContain("Successive approximations for the second-order Cauchy problem");
+    expect(textOf(html)).toContain("12b · Green's function");
+    expect(html).toContain('id="field-dy0"');
+    expect(html).toContain('id="field-maxIter"');
+    expect(html).toContain('id="field-exact"');
+  });
+
   it.each([
     ["an unknown slug", "nope"],
-    ["a lab that is not built yet", "green-function"],
+    ["a lab that is not built yet", "finite-differences"],
   ])("calls notFound() for %s", async (_, slug) => {
     const { notFound } = await import("next/navigation");
     vi.mocked(notFound).mockClear();
@@ -204,6 +213,6 @@ describe("/labs/[slug] metadata", () => {
   });
 
   it("is empty for a slug that is not a ready lab", async () => {
-    await expect(generateMetadata(props("green-function"))).resolves.toEqual({});
+    await expect(generateMetadata(props("finite-differences"))).resolves.toEqual({});
   });
 });
