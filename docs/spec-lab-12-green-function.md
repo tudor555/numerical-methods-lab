@@ -3,14 +3,14 @@ title: "Lab 12 (Green's function method for boundary-value and higher-order Cauc
 type: "feature"
 ticket: ""
 created: "2026-12-15"
-status: "in-progress"
+status: "built"
 baseline_revision: "c614852404621e1e8fbe10e0e0fddfcf1d242a27"
 route: "full"
 route_source: "auto"
 risk: "medium"
-review: ""
-review_source: ""
-lenses_ran: []
+review: "quick"
+review_source: "pinned"
+lenses_ran: ["quick"]
 review_loop_iteration: 0
 context:
   - "{project-root}/docs/SPEC.md"
@@ -51,7 +51,7 @@ context:
 | A1  | 12a example      | preset `example-cauchy`                         | converged, m = 7, y₁₀ ≈ 2.7159100, error ≈ 2.37·10⁻³ at x = 1 | N/A                      |
 | A2  | 12a n = 1        | example, n = 1                                  | converged, m = 2, y₁ = 2.5                                    | N/A                      |
 | A3  | 12a cap          | example, N_max = 5                              | `max-iterations`, m = 5, rows of y[5, i]                      | warning status           |
-| A4  | 12a undefined    | f = sqrt(y − 2), example data                   | `undefined-value` at m = 1, node 0; rows of y[0, i]           | message names m and node |
+| A4  | 12a undefined    | f = sqrt(y − 2), example data                   | `undefined-value` at m = 1, node 1; rows of y[0, i]           | message names m and node |
 | A5  | 12a blow-up      | f = y² on a long interval                       | `diverged` (\|y[m, i]\| > 10¹⁰⁰), keeps iteration m           | message names m and node |
 | B1  | 12b example      | preset `example-green`                          | converged, m = 6, x₅ ≈ 0.6666595, largest error ≈ 8.68·10⁻⁶   | N/A                      |
 | B2  | 12b ends         | any run                                         | x[m, 0] = c, x[m, n] = d exactly                              | N/A                      |
@@ -99,6 +99,16 @@ context:
 - The (b − a)³ factor, measured with the example's f and exact 1/(t + 1), n = 10: on [0, 0.5] the largest error is 2.8·10⁻⁷ (9.7·10⁻³ with the literal 1/6); on [0, 1.5] it is 6.1·10⁻⁵ (2.1·10⁻² with 1/6). The catalog's old "≤ 4·10⁻⁶ on [0, 1.5]" is corrected.
 - Field labels: c and d reuse Lab 11's `field.boundaryAlpha` / `field.boundaryBeta` ("Boundary value at a/b"); new keys `field.initialDerivative`, `field.boundaryDerivativeA`, `field.boundaryDerivativeB`, `field.fxySecondOrder`, `field.ftxFourthOrder`. 12b's explanation has one extra paragraph, `lab12.method.green.kernel`, after the H/K formula: H and K follow from the problem, and the one-sentence reason for (b − a)³/6. No UI component changed.
 
+## Review Triage Log
+
+Review pass 1 (2026-12-15; quick lens). Verdicts: 0 high, 0 medium, 2 low, 1 false.
+
+| #   | Finding                                                                                                                                                                    | Verdict | Evidence                                                                                                                                                                                                                                                                              | Route    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | 12a names node 0 when f fails at x₀, and Lab 10's message then reads "Computing y[m, i] failed … node i = 0", a value never computed                                       | low     | Real: the panel uses `picardErrorKey` for 12a, whose wording fits Lab 10, which names node 1 there. The user chose (2026-12-15) to name node 1, as Lab 10 does: one line in `successive-approximations.ts`, matrix row A4 updated with the user's approval, tests and catalog updated | patch    |
+| 2   | The comparison notes claim every yᵢ below eˣ, error ≈ 1.7·10⁻⁴ at x = 0.1, every interior xᵢ below 1/(t + 1) and an error falling toward both ends, with no run-level test | low     | Real gap, as Lab 11 locked its note against a run. The claims hold: two tests added in `lab12.test.ts` lock the sign at every node, the growth of 12a's error, its value at x = 0.1, and 12b's rise to t = 0.3 then fall                                                              | patch    |
+| 3   | The browser checks are not done                                                                                                                                            | false   | No code defect named: the browser checks are this spec's manual step, done by the user before closing, as for Lab 11                                                                                                                                                                  | rejected |
+
 ## Design Notes
 
 12a has the same shape as Lab 10 (rows, n, h, m, diff history, value at b), so it reuses the `cauchy` kind unchanged. 12b has Lab 11's shape, so it reuses the `boundaryValue` flag. No UI component changes should be needed. If one is, keep it behind those two paths.
@@ -127,3 +137,8 @@ House rules: Bun only (`bun run …`, Vitest via `bun run test`); full-word file
 - `bun run typecheck` clean; `bun run test` 55 files, 1347 tests pass; `bun run format:check` clean; `bun run build` succeeds.
 - `next start` smoke on a spare port (stopped by PID): `/`, `/labs/green-function`, `/labs/boundary-value`, `/labs/picard` 200, `/labs/finite-differences` 404; the hub links `/labs/green-function`; with `lang=ro` the page shows the RO 12a title and the "12b · Funcția Green" tab; no `katex-error`. Every 12a/12b explanation formula renders with KaTeX `throwOnError` (test).
 - Not done yet: the browser checks (both presets and both cards in EN and RO by eye; no horizontal scroll at 360, 768 and 1024 px). 12b's g(t) and iteration formulas are wide and rely on the formula box's shrink-then-scroll, as Lab 11's do.
+
+**Results after review pass 1 (2026-12-15):**
+
+- Patches for rows 1 and 2, plus the labels "Numerical example" / "Exemplu numeric", as Labs 7–9 label their unnumbered examples. `bun run typecheck` clean; `bun run test` 55 files, 1349 tests pass; `bun run format:check` clean; `bun run build` succeeds. Nothing deferred.
+- Matrix audit: every row A1–A5, B1–B6 and F1 is locked by a test that ran and passed.
