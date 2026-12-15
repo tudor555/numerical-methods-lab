@@ -189,11 +189,15 @@ y[m, i] = y[0, i] + (h/2) Σⱼ₌₁ⁱ [ (xᵢ − xⱼ₋₁) f(xⱼ₋₁, y
 until |y[m, i] − y[m−1, i]| < ε for every i = 1..n.
 Example: f = (2/3)eˣ + (1/3)y, [0, 1], y₀ = y₀′ = 1, n = 10, ε = 10⁻¹⁴. Exact y = eˣ.
 
+The inputs also take the iteration cap N_max (default 1000) and the optional exact y(x); n runs from 1 to 1000, N_max from 1 to 10 000. The page reads x and y, as Lab 10 does, and shows the value at b with its error. Each iteration evaluates f once per node, F[j] = f(xⱼ, y[m − 1, j]) for j = 0..n, and forms the sum for every i in O(n): Σ = (xᵢ − a)·P[i] − Q[i], with P a prefix sum of F[j−1] + F[j] and Q one of (xⱼ₋₁ − a)F[j−1] + (xⱼ − a)F[j]. Failures as in Labs 10–11: a NaN or ±∞ from f, or in a sum, ends `undefined-value` / `overflow` and keeps y[m − 1, i]; an |y[m, i]| above 10¹⁰⁰ ends `diverged` and keeps iteration m; the messages name m and the node. Preset `example-cauchy` (n = 10, ε = 10⁻¹⁴, the tab's default) stops at m = 7 with y₁₀ = 2.7159100; the error grows along the interval, from 1.71·10⁻⁴ at x = 0.1 to 2.3718·10⁻³ at x = 1, and every yᵢ lies below eˣ. It is the trapezoid's error, of order two: n = 20 gives 5.93·10⁻⁴ at x = 1.
+
+Other checks: n = 1 converges at m = 2 with y₁ = 2.5; N_max = 5 gives `max-iterations`, m = 5; f = √(y − 2) stops with `undefined-value` at m = 1, node 0 (f(x₀, y₀) is NaN); f = y² on [0, 10], n = 10 diverges at m = 11, node 9.
+
 **12b. Green's function, fourth-order boundary-value problem** x⁗ = f(t, x), x(a) = c, x(b) = d, x′(a) = w, x′(b) = r. Inputs: a, b, c, d, w, r, ε, n, f. tᵢ = a + i(b − a)/n.
 Let τ = (t − a)/(b − a) and σ = (s − a)/(b − a).
 H(t, s) = ((b − a)³/6)·σ²·(1 − τ)²·((τ − σ) + 2(1 − σ)τ). Used for s ≤ t.
 K(t, s) = ((b − a)³/6)·τ²·(1 − σ)²·((σ − τ) + 2(1 − τ)σ). Used for s ≥ t.
-The lab writes the factor as 1/6, which is the same thing on [0, 1]. The (b − a)³ factor makes it correct on any interval: on [0, 0.5] and [0, 1.5] the error drops from ~10⁻² to ≤ 4·10⁻⁶.
+The lab writes the factor as 1/6, which is the same thing on [0, 1]. The (b − a)³ factor makes it correct on any interval: with the example's f and exact x = 1/(t + 1), n = 10, the largest error on [0, 0.5] drops from 9.7·10⁻³ (with 1/6) to 2.8·10⁻⁷, and on [0, 1.5] from 2.1·10⁻² to 6.1·10⁻⁵.
 gᵢ = (b−tᵢ)²[2(tᵢ−a) + (b−a)]/(b−a)³ · c + (tᵢ−a)²[2(b−tᵢ) + (b−a)]/(b−a)³ · d + (b−tᵢ)²(tᵢ−a)/(b−a)² · w − (tᵢ−a)²(b−tᵢ)/(b−a)² · r.
 x[0, i] = gᵢ. For m ≥ 1: x[m, 0] = c, x[m, n] = d, and for i = 1..n−1:
 
@@ -206,6 +210,12 @@ x[m, i] = gᵢ
 Stop when |x[m, i] − x[m−1, i]| < ε for every i = 1..n−1.
 
 Example: x⁗ = 23/(t+1)⁵ + x⁵, [0, 1], c = 1, d = 1/2, w = −1, r = −1/4, n = 10, ε = 10⁻¹⁴. Exact x = 1/(t + 1).
+
+H and K are not form fields: they follow from the problem (the Green's function of x⁗ with x and x′ fixed at both ends), so the explanation shows them and the method computes them. The inputs also take N_max (default 1000) and the optional exact x(t); n runs from 2 to 1000 (n = 1 leaves no interior node to measure), N_max from 1 to 10 000. The page reads t and x, as Lab 11 does, and leaves out the value at b, which is d by construction. tₙ is b exactly. Each iteration evaluates f once per node and forms both sums in O(n): split into factors, H(tᵢ, s) = k(1 − τ)²[3τσ² − (1 + 2τ)σ³] and K(tᵢ, s) = kτ²[3(1 − τ)u² − (3 − 2τ)u³] with u = 1 − σ and k = (b − a)³/6, so the method keeps prefix sums of σ²F and σ³F and suffix sums of u²F and u³F. A test checks them against the lab's literal O(n²) sums to 10⁻¹³. Failures and messages as in 12a. Preset `example-green` (the tab's default) stops at m = 6 with x₅ = 0.6666595; every interior xᵢ lies below 1/(t + 1), and the largest error is 8.68·10⁻⁶, at t = 0.3.
+
+Comparisons `example-cauchy` and `example-green` (in that order) are one-row node cards: the preset's run at the nodes against the exact solution, with its "Cerința" line (n and ε) and a note on the error that matches the table.
+
+Other checks: n = 2 converges at m = 6 with x₁ = 0.6644749; f = √(x − 2) stops with `undefined-value` at m = 1, node 0; f = 1000x on [0, 1], c = w = r = 0, d = 1, n = 10 diverges at m = 333, node 3.
 
 ## Lab 13: Finite differences for linear second-order boundary-value problems
 
