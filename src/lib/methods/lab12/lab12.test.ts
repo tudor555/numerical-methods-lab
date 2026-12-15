@@ -126,6 +126,14 @@ describe("successive approximations for the second-order Cauchy problem (12a)", 
     expect(largestError(r, Math.exp).i).toBe(10);
   });
 
+  it("lies below eˣ at every node after x₀, with an error that grows along the interval", () => {
+    const r = secondOrderSuccessiveApproximations(cauchy);
+    const errors = r.rows.map((row) => Math.exp(row.x) - row.y);
+    expect(errors.slice(1).every((error) => error > 0)).toBe(true);
+    for (let i = 2; i <= 10; i++) expect(errors[i], `i = ${i}`).toBeGreaterThan(errors[i - 1]);
+    expect(errors[1]).toBeCloseTo(1.71e-4, 6);
+  });
+
   it("starts from y₀ + (xᵢ − x₀)y₀′ and follows the lab's formula at every iteration", () => {
     let expected = Array.from({ length: 11 }, (_, i) => 1 + i / 10);
     for (let m = 1; m <= 4; m++) {
@@ -275,6 +283,14 @@ describe("the Green's function method for the fourth-order boundary-value proble
     const error = largestError(r, inverse);
     expect(error.value).toBeCloseTo(8.68e-6, 8);
     expect(error.i).toBe(3);
+  });
+
+  it("lies below 1/(t + 1) at every interior node, with the error largest at t = 0.3", () => {
+    const errors = greenFunction(green).rows.map((row) => inverse(row.x) - row.y);
+    expect(errors.slice(1, -1).every((error) => error > 0)).toBe(true);
+    // It rises up to t = 0.3, then falls off toward t = 1.
+    for (let i = 1; i <= 3; i++) expect(errors[i], `i = ${i}`).toBeGreaterThan(errors[i - 1]);
+    for (let i = 4; i <= 10; i++) expect(errors[i], `i = ${i}`).toBeLessThan(errors[i - 1]);
   });
 
   it("keeps the ends exactly: x[m, 0] = c and x[m, n] = d", () => {
