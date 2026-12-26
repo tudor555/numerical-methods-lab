@@ -41,7 +41,7 @@ const buttons = (html: string) => elements(html, "button");
 const submit = (html: string) => buttons(html).find((b) => b.includes('type="submit"')) ?? "";
 /** The block of one text field: from its label to the next field. */
 const field = (html: string, id: string) => {
-  const start = html.indexOf(`<label for="field-${id}"`);
+  const start = html.indexOf(`<label id="field-${id}-label"`);
   if (start < 0) return "";
   const next = html.indexOf("<label ", start + 1);
   return html.slice(start, next < 0 ? undefined : next);
@@ -115,6 +115,20 @@ describe("MethodForm fields", () => {
     expect(count(html, 'aria-label="Derive from F"')).toBe(2);
     expect(count(html, 'aria-label="Derive from G"')).toBe(2);
     expect(count(form(partial, { lang: "ro" }), 'aria-label="Calculează din G"')).toBe(2);
+  });
+
+  it("names the field a derive button fills, so two buttons of one form differ", () => {
+    const html = form(lab5.methods[0]);
+    const derive = buttons(html).filter((b) => b.includes('aria-label="Derive from'));
+    const names = derive.map((b) => /aria-labelledby="([^"]*)"/.exec(b)?.[1] ?? "");
+    expect(names).toHaveLength(4);
+    expect(new Set(names).size).toBe(4);
+    names.forEach((name, k) => {
+      const [own, label] = name.split(" ");
+      expect(derive[k]).toContain(`id="${own}"`);
+      expect(label).toBe(own.replace("-derive", "-label"));
+      expect(count(html, `<label id="${label}"`)).toBe(1);
+    });
   });
 
   it("offers Derive from f only on fields that can be derived", () => {

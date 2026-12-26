@@ -30,11 +30,23 @@ function FieldMessage({ id, issue }: { id: string; issue: FieldIssue }) {
   );
 }
 
-function FieldLabel({ field, htmlFor }: { field: FieldDefinition; htmlFor?: string }) {
+function FieldLabel({
+  field,
+  id,
+  htmlFor,
+}: {
+  field: FieldDefinition;
+  id?: string;
+  htmlFor?: string;
+}) {
   const { t } = useI18n();
   const Tag = htmlFor ? "label" : "span";
   return (
-    <Tag htmlFor={htmlFor} className="flex flex-wrap items-baseline gap-x-2 text-base font-medium">
+    <Tag
+      id={id}
+      htmlFor={htmlFor}
+      className="flex flex-wrap items-baseline gap-x-2 text-base font-medium"
+    >
       <Tex tex={field.symbol} />
       <span className="text-muted-foreground text-sm font-normal">
         {t(field.labelKey)}
@@ -103,6 +115,8 @@ function TextInput({
   // A failed "Derive from f" message, with the source and own values it was computed from.
   const [deriveFailure, setDeriveFailure] = useState<DeriveFailure | null>(null);
   const inputId = `field-${field.id}`;
+  const labelId = `${inputId}-label`;
+  const deriveId = `${inputId}-derive`;
   const messageId = `${inputId}-message`;
   const hintId = `${inputId}-hint`;
   const sourceValue = field.derive ? (values[field.derive.from] ?? "") : "";
@@ -128,7 +142,7 @@ function TextInput({
         (field.kind === "expression" || field.derive) && "sm:col-span-2",
       )}
     >
-      <FieldLabel field={field} htmlFor={inputId} />
+      <FieldLabel field={field} id={labelId} htmlFor={inputId} />
       <div className="flex gap-2">
         <Input
           id={inputId}
@@ -147,7 +161,10 @@ function TextInput({
             variant="outline"
             className="h-10 shrink-0"
             onClick={runDerive}
+            id={deriveId}
             aria-label={t("form.derive", { source: field.derive.from })}
+            // Its own name, then the field's: two buttons may derive from the same function.
+            aria-labelledby={`${deriveId} ${labelId}`}
             title={t("form.derive", { source: field.derive.from })}
           >
             <WandSparkles aria-hidden />
