@@ -177,6 +177,8 @@ export const en = {
     "maxᵢ |x[m, i] − x[m − 1, i]| < ε at iteration m = {m}, with the step h = {h} (n = {n}).",
   "result.boundary.maxIterations":
     "Stopped at the cap of {m} iterations while maxᵢ |x[m, i] − x[m − 1, i]| was still ≥ ε. The last iteration is shown, but it does not meet the tolerance.",
+  "result.boundary.completed":
+    "Computed x₁, …, xₙ₋₁ at the interior nodes with the step h = {h} (n = {n}); at the ends, x₀ = xₙ = 0.",
 
   "run.error.zero-derivative":
     "The derivative is zero at n = {n}, xₙ = {x}. The step divides by zero, so xₙ₊₁ is undefined.",

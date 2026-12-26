@@ -182,6 +182,8 @@ export const ro: Record<MessageKey, string> = {
     "Precizia dorită a fost atinsă la iterația m = {m}: maxᵢ |x[m, i] − x[m − 1, i]| < ε, cu pasul h = {h} (n = {n}).",
   "result.boundary.maxIterations":
     "Calculul s-a oprit la limita de iterații (m = {m}), înainte ca maxᵢ |x[m, i] − x[m − 1, i]| să scadă sub ε. Ultima iterație este afișată, dar nu atinge precizia dorită.",
+  "result.boundary.completed":
+    "Au fost calculate x₁, …, xₙ₋₁ în nodurile interioare, cu pasul h = {h} (n = {n}); la capete, x₀ = xₙ = 0.",
 
   "run.error.zero-derivative":
     "Derivata se anulează la n = {n}, în xₙ = {x}: tangenta este orizontală, deci xₙ₊₁ nu poate fi calculat.",

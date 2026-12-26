@@ -364,7 +364,7 @@ export function NodeComparisonResults({
   const { t } = useI18n();
   const phone = useIsPhone();
   const belowLarge = useIsBelowLarge();
-  // A card of boundary-value runs (Lab 11) reads tᵢ and xᵢ.
+  // A card of boundary-value runs (Labs 11, 12b and 13) reads tᵢ and xᵢ.
   const boundary = cells.some((cell) => cell?.boundaryValue);
   const notation = nodeNotation(boundary);
   const { node: nodeSymbol, value: valueSymbol } = notation;
