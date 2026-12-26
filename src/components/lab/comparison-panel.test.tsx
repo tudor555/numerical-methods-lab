@@ -10,11 +10,12 @@ import { lab8 } from "@/labs/lab-8";
 import { lab9 } from "@/labs/lab-9";
 import { lab10 } from "@/labs/lab-10";
 import { lab11 } from "@/labs/lab-11";
+import { lab13 } from "@/labs/lab-13";
 import { runComparison, runNodeComparison, type NodeComparisonCell } from "@/labs/compare";
 import type { NodeComparison } from "@/labs/types";
 import { en } from "@/i18n/en";
 import { ro } from "@/i18n/ro";
-import type { CauchyErrorCode, CauchyRunResult, ScalarRunResult } from "@/lib/methods/types";
+import type { CauchyMethodError, CauchyRunResult, ScalarRunResult } from "@/lib/methods/types";
 import { count, elements, render, texOf, textOf } from "@/test/render";
 
 // Server rendering has no viewport, so the screen width is set here; both default to a desktop.
@@ -872,7 +873,7 @@ describe("ComparisonPanel for Lab 10", () => {
   it("names why a run stopped early: each error, or the cap", () => {
     const stopped = (
       status: CauchyRunResult["status"],
-      code?: CauchyErrorCode,
+      code?: CauchyMethodError["code"],
     ): CauchyRunResult => ({
       status,
       result: null,
@@ -885,6 +886,7 @@ describe("ComparisonPanel for Lab 10", () => {
     expect(stoppedKey(stopped("error", "diverged"))).toBe("compare.stopped.diverged");
     expect(stoppedKey(stopped("error", "undefined-value"))).toBe("compare.stopped.undefined-value");
     expect(stoppedKey(stopped("error", "overflow"))).toBe("compare.stopped.overflow");
+    expect(stoppedKey(stopped("error", "zero-pivot"))).toBe("compare.stopped.zero-pivot");
     expect(stoppedKey(stopped("max-iterations"))).toBe("result.status.max-iterations");
     expect(en["compare.stopped.diverged"]).toBe("the iterations diverge");
     expect(ro["compare.stopped.undefined-value"]).toBe("valoare nedefinită (NaN)");
@@ -962,6 +964,43 @@ describe("ComparisonPanel for Lab 11", () => {
     expect(text).toContain("Fiecare rând este un nod tᵢ");
     expect(text).toContain("3,7·10⁻⁵ în t = π/8 ≈ 0,39");
     expect(text).toContain("Eroarea |x(tᵢ) − xᵢ| în noduri, pe scară logaritmică");
+  });
+});
+
+describe("ComparisonPanel for Lab 13", () => {
+  const [comparison] = lab13.comparisons;
+  if (comparison.kind !== "nodes") throw new Error("expected a node comparison");
+
+  it("shows the numerical example with its task line and one row", () => {
+    const html = render(<ComparisonPanel lab={lab13} />, "ro");
+    expect(elements(html, "h3").map(textOf)).toEqual([
+      "Exemplu numeric: metoda diferențelor finite pentru −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+    ]);
+    expect(textOf(html)).toContain("Cerința:");
+    expect(textOf(html)).toContain("cu n = 10");
+    expect(elements(html, "dt").map(textOf)).toEqual(["Metoda diferențelor finite"]);
+  });
+
+  it("reads tᵢ and x(tᵢ), with no m, and the largest error where the note says", () => {
+    const html = render(
+      <NodeComparisonResults
+        lab={lab13}
+        comparison={comparison}
+        cells={runNodeComparison(lab13, comparison)}
+      />,
+    );
+    const head = html.slice(html.indexOf("<thead"), html.indexOf("</thead>"));
+    expect(texOf(head)).toEqual(["t_i", "x(t_i)", expect.stringContaining("n = 10")]);
+    const rows = elements(html.slice(html.indexOf("<tbody")), "tr").map((row) =>
+      elements(row, "td").map(textOf),
+    );
+    expect(rows).toHaveLength(10);
+    expect(rows[3][0]).toMatch(/^1\.2566/);
+    expect(rows[3][2]).toMatch(/4\.214e-3$/);
+    expect(textOf(html)).toContain("about 4.2·10⁻³ at t = 2π/5 ≈ 1.26");
+    expect(elements(html, "figure").map(textOf)).toEqual([
+      "Error |x(tᵢ) − xᵢ| at the nodes, on a log scale",
+    ]);
   });
 });
 

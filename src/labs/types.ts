@@ -123,14 +123,18 @@ export interface SystemPreparedRun {
 
 /**
  * A run that computes y at the nodes of a Cauchy problem (y′ = f(x, y), or y″ = f(x, y) in Lab 12a),
- * or x at the nodes of a boundary-value problem (x″ = f(t, x) in Lab 11, x⁗ = f(t, x) in Lab 12b).
+ * or x at the nodes of a boundary-value problem (x″ = f(t, x) in Lab 11, x⁗ = f(t, x) in Lab 12b,
+ * −x″ + r(t)x = f(t) in Lab 13).
  */
 export interface CauchyPreparedRun {
   kind: "cauchy";
   run: () => CauchyRunResult;
   /** The exact solution y(x), when the user gives one; it may throw where it is undefined. */
   exact?: (x: number) => number;
-  /** The precision ε of a run that iterates over the whole grid (Labs 10–12); absent for Labs 7–9. */
+  /**
+   * The precision ε of a run that iterates over the whole grid (Labs 10–12); absent for Labs 7–9
+   * and 13.
+   */
   eps?: number;
   /**
    * Set for a boundary-value problem: the results read t and x instead of x and y, and leave out the
@@ -210,15 +214,12 @@ export interface NodeComparison extends ComparisonBase {
 /** A comparison the lab asks for, in the lab's order. */
 export type Comparison = PrecisionComparison | NodeComparison;
 
-interface LabBase {
+export interface ReadyLab {
   number: number;
   slug: string;
+  status: "ready";
   titleKey: MessageKey;
   topicKey: MessageKey;
-}
-
-export interface ReadyLab extends LabBase {
-  status: "ready";
   introKey: MessageKey;
   methods: readonly MethodDefinition[];
   presets: readonly Preset[];
@@ -232,9 +233,3 @@ export interface ReadyLab extends LabBase {
     presets: readonly ComparisonPreset[];
   };
 }
-
-export interface PlannedLab extends LabBase {
-  status: "coming-soon";
-}
-
-export type LabDefinition = ReadyLab | PlannedLab;

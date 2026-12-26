@@ -18,7 +18,6 @@ export const en = {
     "Pick a method, type your own function or load a worked example, and see every step unfold: each iterate, how fast the error shrinks, and how the methods stack up against each other.",
   "hub.lab": "Lab {n}",
   "hub.open": "Open lab",
-  "hub.comingSoon": "Coming soon",
 
   "lab1.title": "Newton's method and k-th roots",
   "lab1.topic": "Tangent method, k-th root of c, successive approximations",
@@ -113,6 +112,8 @@ export const en = {
   "field.boundaryDerivativeB": "Derivative at b",
   "field.fxySecondOrder": "Right-hand side of y″ = f(x, y)",
   "field.ftxFourthOrder": "Right-hand side of x⁗ = f(t, x)",
+  "field.linearCoefficient": "Coefficient of x in −x″ + r(t)x = f(t)",
+  "field.linearRightSide": "Right-hand side of −x″ + r(t)x = f(t)",
   "field.optional": "optional",
 
   "field.error.empty": "Required.",
@@ -824,6 +825,29 @@ export const en = {
     "Solve x⁗ = 23/(t + 1)⁵ + x⁵, x(0) = 1, x(1) = 1/2, x′(0) = −1, x′(1) = −1/4 on [0, 1] by the Green's function method with n = 10 and ε = 10⁻¹⁴, and compare the values with the exact solution x = 1/(t + 1) at the nodes.",
   "lab12.compare.example-green.note":
     "The iterations stop at m = 6. Every interior xᵢ lies slightly below 1/(t + 1): the error is largest at t = 0.3, about 8.7·10⁻⁶, and falls off toward both ends, where x(0) = 1 and x(1) = 1/2 hold exactly.",
+  "lab13.intro":
+    "Solve the linear boundary-value problem −x″ + r(t)x = f(t), x(a) = x(b) = 0 by finite differences: the equation, written at every interior node, becomes a tridiagonal linear system that Gaussian elimination solves in a single pass forward and back. Then compare the result, node by node, with the exact solution.",
+  "lab13.method.differences.tab": "13 · Finite differences",
+  "lab13.method.differences.title":
+    "Finite differences for the linear second-order boundary-value problem",
+  "lab13.method.differences.name": "Finite differences",
+  "lab13.method.differences.idea":
+    "At each interior node $t_i$ of $-x'' + r(t)\\,x = f(t)$, $x(a) = x(b) = 0$, the derivative $x''(t_i)$ is replaced by $\\frac{v_{i-1} - 2v_i + v_{i+1}}{h^2}$, with $v_i \\approx x(t_i)$. Multiplied by $h^2$, the equations form a tridiagonal linear system:",
+  "lab13.method.differences.elimination":
+    "Gaussian elimination needs only a few operations per row here, because each equation has at most three unknowns. Going down the rows, it removes $v_{i-1}$ from equation $i$:",
+  "lab13.method.differences.substitution":
+    "The last equation then gives $v_{n-1}$, and going back up gives the other values. The results show $v_i$ as $x_i$, the approximation of $x(t_i)$:",
+  "lab13.method.differences.failure":
+    "If $r(t) \\ge 0$ on $[a, b]$, the problem has a unique solution and every $w_i$ is greater than 1. For a negative $r$ some $w_i$ can be 0; the method then stops and names the node, as it does when $r$ or $f$ is undefined or infinite.",
+  "lab13.method.differences.chart":
+    "The solution chart shows the values at the nodes. If you enter the exact solution $x(t)$, it is drawn on the same chart, and the error chart shows $|x(t_i) - x_i|$ at each node.",
+  "lab13.preset.example": "Numerical example: −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+  "lab13.compare.example":
+    "Numerical example: finite differences on −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+  "lab13.compare.example.task":
+    "Solve −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t, x(0) = x(π) = 0 on [0, π] by finite differences with n = 10, and compare the values with the exact solution x = e⁻ᵗsin t at the nodes.",
+  "lab13.compare.example.note":
+    "Every interior xᵢ lies slightly below e⁻ᵗsin t: the error rises to about 4.2·10⁻³ at t = 2π/5 ≈ 1.26, then falls toward t = π, where x(π) = 0 holds exactly. It comes from replacing x″ with a finite difference and is of order two in h.",
 } as const;
 
 export type MessageKey = keyof typeof en;

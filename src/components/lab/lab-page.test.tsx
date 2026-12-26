@@ -11,6 +11,7 @@ import { lab9 } from "@/labs/lab-9";
 import { lab10 } from "@/labs/lab-10";
 import { lab11 } from "@/labs/lab-11";
 import { lab12 } from "@/labs/lab-12";
+import { lab13 } from "@/labs/lab-13";
 import { elements, render, texOf, textOf } from "@/test/render";
 import { LabPage } from "./lab-page";
 
@@ -103,9 +104,7 @@ describe("LabPage", () => {
   });
 
   it("throws for a slug that is not a ready lab", () => {
-    expect(() => render(<LabPage slug="finite-differences" />)).toThrow(
-      "Unknown lab: finite-differences",
-    );
+    expect(() => render(<LabPage slug="no-such-lab" />)).toThrow("Unknown lab: no-such-lab");
   });
 });
 
@@ -764,5 +763,50 @@ describe("LabPage, Lab 12", () => {
     expect(tex.some((t) => t.includes("g(t) &="))).toBe(true);
     expect(tex.some((t) => t.includes("\\max_{1 \\le i \\le n - 1}"))).toBe(true);
     expect(tex.some((t) => t.includes("f(t, x)"))).toBe(true);
+  });
+});
+
+describe("LabPage, Lab 13", () => {
+  it.each([
+    [
+      "en",
+      "Lab 13",
+      "Finite differences",
+      "Solve the linear boundary-value problem −x″ + r(t)x = f(t)",
+      "13 · Finite differences",
+      "How it works: Finite differences for the linear second-order boundary-value problem",
+      "Numerical example: −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+    ],
+    [
+      "ro",
+      "Laboratorul 13",
+      "Metoda diferențelor finite",
+      "Rezolvă problema bilocală liniară −x″ + r(t)x = f(t)",
+      "13 · Diferențe finite",
+      "Cum funcționează: Metoda diferențelor finite pentru problema bilocală liniară de ordinul doi",
+      "Exemplu numeric: −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+    ],
+  ] as const)("first render in %s", (lang, chip, title, intro, tab, heading, preset) => {
+    const html = render(<LabPage slug="finite-differences" />, lang);
+    const header = html.slice(0, html.indexOf("</header>"));
+    expect(
+      textOf(elements(header, "span").find((s) => s.includes('data-slot="badge"')) ?? ""),
+    ).toBe(chip);
+    expect(textOf(elements(header, "h1")[0])).toBe(title);
+    expect(textOf(elements(header, "p")[0])).toContain(intro);
+    expect(textOf(elements(header, "p")[0])).not.toContain(chip);
+    expect(tabs(html).map(textOf)).toEqual([tab]);
+    expect(textOf(elements(html, "h2")[0])).toBe(heading);
+    const fieldIds = [...html.matchAll(/id="field-([\w]+)"/g)].map((m) => m[1]);
+    expect(fieldIds).toEqual(["a", "b", "n", "r", "f", "exact"]);
+    const pressed = elements(html, "button").filter(
+      (b) => b.includes("min-h-8") && b.includes('aria-pressed="true"'),
+    );
+    expect(pressed.map(textOf)).toEqual([preset]);
+    expect(elements(html, "h3").filter((h) => h.includes("text-balance"))).toHaveLength(
+      lab13.comparisons.length,
+    );
+    expect(html).not.toContain("katex-error");
+    expect(texOf(html).some((t) => t.includes("p_1 = \\frac{\\mathit{ff}_1}{y_1}"))).toBe(true);
   });
 });

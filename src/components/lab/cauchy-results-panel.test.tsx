@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { lab10 } from "@/labs/lab-10";
 import { lab11 } from "@/labs/lab-11";
 import { lab12 } from "@/labs/lab-12";
+import { lab13 } from "@/labs/lab-13";
 import { lab9 } from "@/labs/lab-9";
 import { toRunView } from "@/labs/lab-state";
 import type { FieldValues, MethodDefinition } from "@/labs/types";
@@ -199,6 +200,77 @@ describe("CauchyResultsPanel for Lab 12", () => {
     const tex = texOf(html);
     expect(tex).toEqual(expect.arrayContaining(["t_i", "x_i", "x(t_i)"]));
     expect(tex).not.toContain("y_i");
+  });
+});
+
+const [differences] = lab13.methods;
+
+describe("CauchyResultsPanel for a finite-difference run", () => {
+  it("shows the status, h, n and the largest error in t and x, with no m and no value at b", () => {
+    const run = view(differences);
+    expect(lastIteration(run.result)).toBeNull();
+    const html = render(<CauchyResultsPanel view={run} />);
+    const text = textOf(html);
+    expect(html).toContain('role="status"');
+    expect(text).toContain("Completed");
+    expect(text).toContain("Computed x₁, …, xₙ₋₁ at the interior nodes with the step h = 0.314");
+    expect(text).toContain("(n = 10); at the ends, x₀ = xₙ = 0.");
+    expect(html).toMatch(
+      /Largest error at the nodes[\s\S]*?<div class="mt-2[^"]*">4\.214e-3<\/div>/,
+    );
+    expect(text).not.toContain("Last iteration");
+    expect(text).not.toContain("Approximation at");
+    expect(text).not.toContain("Exact value");
+    expect(html).toContain("sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]");
+    const tex = texOf(html);
+    expect(tex).toEqual(expect.arrayContaining(["t_i", "x_i", "x(t_i)", "|x(t_i) - x_i|"]));
+    expect(tex).not.toContain("m");
+    expect(tex).not.toContain("y_n");
+    expect(elements(html, "figure").map(textOf)).toEqual([
+      "The approximate solution at the nodes",
+      "Error |x(tᵢ) − xᵢ| at the nodes, on a log scale",
+    ]);
+    expect(elements(html.slice(html.indexOf("<tbody")), "tr")).toHaveLength(11);
+  });
+
+  it("shows h and n in two columns when there is no exact solution", () => {
+    const html = render(<CauchyResultsPanel view={view(differences, { exact: "" })} />);
+    expect(html).toContain('class="grid grid-cols-1 gap-4 sm:grid-cols-2"');
+    expect(textOf(html)).not.toContain("Largest error");
+    expect(elements(html, "figure")).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      "undefined value",
+      { f: "sqrt(t - 2)" },
+      "at node i = 1 (tᵢ = 0.314159265358979) a value is undefined (NaN). Check the domains of r and f",
+      "în nodul i = 1 (tᵢ = 0,314159265358979) o valoare nu este definită (NaN).",
+    ],
+    [
+      "overflow",
+      { f: "e^(1000 t)" },
+      "at node i = 3 (tᵢ = 0.942477796076938) a value overflowed to ±∞.",
+      "în nodul i = 3 (tᵢ = 0,942477796076938) o valoare a devenit infinită (±∞).",
+    ],
+    [
+      "zero pivot",
+      { r: "-2", f: "1", b: "2", n: "2" },
+      "at node i = 1 (tᵢ = 1) wᵢ = 0, so the next step of the elimination would divide by zero.",
+      "în nodul i = 1 (tᵢ = 1) wᵢ = 0, deci următorul pas al eliminării ar împărți la zero.",
+    ],
+  ])("names the node of an %s, with no table or chart", (_, patch, en, ro) => {
+    const run = view(differences, patch as FieldValues);
+    const html = render(<CauchyResultsPanel view={run} />);
+    const text = textOf(html);
+    expect(html).toContain('role="alert"');
+    expect(text).toContain("The solution could not be computed: ");
+    expect(text).toContain(en);
+    expect(text).not.toContain("kept below");
+    expect(html).not.toContain("<table");
+    expect(html).not.toContain("<figure");
+    const roText = textOf(render(<CauchyResultsPanel view={run} />, "ro"));
+    expect(roText.replace(/(\d)\.(\d)/g, "$1,$2")).toContain(ro);
   });
 });
 

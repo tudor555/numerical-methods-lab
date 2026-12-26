@@ -22,7 +22,6 @@ export const ro: Record<MessageKey, string> = {
     "Alege o metodă, scrie propria funcție sau încarcă un exemplu numeric și urmărește fiecare pas: fiecare iterație, cât de repede scade eroarea și cum se compară metodele între ele.",
   "hub.lab": "Laboratorul {n}",
   "hub.open": "Deschide laboratorul",
-  "hub.comingSoon": "În curând",
 
   "lab1.title": "Metoda tangentei și rădăcinile de ordinul k",
   "lab1.topic": "Metoda lui Newton, rădăcini de ordinul k, aproximații succesive",
@@ -117,6 +116,8 @@ export const ro: Record<MessageKey, string> = {
   "field.boundaryDerivativeB": "Derivata în b",
   "field.fxySecondOrder": "Membrul drept al ecuației y″ = f(x, y)",
   "field.ftxFourthOrder": "Membrul drept al ecuației x⁗ = f(t, x)",
+  "field.linearCoefficient": "Coeficientul lui x din −x″ + r(t)x = f(t)",
+  "field.linearRightSide": "Membrul drept al ecuației −x″ + r(t)x = f(t)",
   "field.optional": "opțional",
 
   "field.error.empty": "Câmpul este obligatoriu.",
@@ -834,4 +835,27 @@ export const ro: Record<MessageKey, string> = {
     "Rezolvă problema x⁗ = 23/(t + 1)⁵ + x⁵, x(0) = 1, x(1) = 1/2, x′(0) = −1, x′(1) = −1/4 pe [0; 1] prin metoda funcției Green, cu n = 10 și ε = 10⁻¹⁴, și compară valorile cu cele ale soluției exacte x = 1/(t + 1) în noduri.",
   "lab12.compare.example-green.note":
     "Iterațiile se opresc la m = 6. Fiecare xᵢ interior este puțin sub 1/(t + 1): eroarea este maximă în t = 0,3, de aproximativ 8,7·10⁻⁶, și scade spre ambele capete, unde x(0) = 1 și x(1) = 1/2 sunt respectate exact.",
+  "lab13.intro":
+    "Rezolvă problema bilocală liniară −x″ + r(t)x = f(t), x(a) = x(b) = 0 prin metoda diferențelor finite: ecuația, scrisă în fiecare nod interior, devine un sistem tridiagonal, rezolvat prin metoda eliminării a lui Gauss cu o singură parcurgere înainte și una înapoi. Compară apoi rezultatul, nod cu nod, cu soluția exactă.",
+  "lab13.method.differences.tab": "13 · Diferențe finite",
+  "lab13.method.differences.title":
+    "Metoda diferențelor finite pentru problema bilocală liniară de ordinul doi",
+  "lab13.method.differences.name": "Metoda diferențelor finite",
+  "lab13.method.differences.idea":
+    "În fiecare nod interior $t_i$ al problemei $-x'' + r(t)\\,x = f(t)$, $x(a) = x(b) = 0$, derivata $x''(t_i)$ se înlocuiește cu $\\frac{v_{i-1} - 2v_i + v_{i+1}}{h^2}$, unde $v_i \\approx x(t_i)$. După înmulțirea cu $h^2$, ecuațiile formează un sistem tridiagonal:",
+  "lab13.method.differences.elimination":
+    "Fiecare ecuație are cel mult trei necunoscute, așa că metoda eliminării a lui Gauss face doar câteva operații pe linie. Parcurgând liniile de sus în jos, ea elimină $v_{i-1}$ din ecuația $i$:",
+  "lab13.method.differences.substitution":
+    "Ultima ecuație dă apoi $v_{n-1}$, iar celelalte valori se obțin mergând înapoi, de jos în sus. În rezultate, $v_i$ apare ca $x_i$, aproximația lui $x(t_i)$:",
+  "lab13.method.differences.failure":
+    "Dacă $r(t) \\ge 0$ pe $[a; b]$, problema are soluție unică și toți $w_i$ sunt mai mari decât 1. Pentru $r$ negativ, un $w_i$ poate fi 0; metoda se oprește atunci și indică nodul, la fel ca atunci când $r$ sau $f$ nu este definită ori devine infinită.",
+  "lab13.method.differences.chart":
+    "Graficul soluției arată valorile din noduri. Dacă introduci soluția exactă $x(t)$, ea apare pe același grafic, iar graficul erorii arată $|x(t_i) - x_i|$ în fiecare nod.",
+  "lab13.preset.example": "Exemplu numeric: −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+  "lab13.compare.example":
+    "Exemplu numeric: metoda diferențelor finite pentru −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t",
+  "lab13.compare.example.task":
+    "Rezolvă problema −x″ + x = 2e⁻ᵗcos t + e⁻ᵗsin t, x(0) = x(π) = 0 pe [0; π] prin metoda diferențelor finite, cu n = 10, și compară valorile cu cele ale soluției exacte x = e⁻ᵗsin t în noduri.",
+  "lab13.compare.example.note":
+    "Fiecare xᵢ interior este puțin sub e⁻ᵗsin t: eroarea crește până la aproximativ 4,2·10⁻³ în t = 2π/5 ≈ 1,26, apoi scade spre t = π, unde x(π) = 0 este respectată exact. Ea provine din înlocuirea lui x″ cu o diferență finită și este de ordinul doi în h.",
 };
