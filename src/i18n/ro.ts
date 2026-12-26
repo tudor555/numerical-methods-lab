@@ -224,6 +224,12 @@ export const ro: Record<MessageKey, string> = {
     "Iterația m = {m} nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare a devenit infinită (±∞). Iterația anterioară este afișată mai jos.",
   "run.boundaryError.diverged":
     "Aproximațiile succesive cresc nemărginit: la iterația m = {m}, |x[m, i]| a depășit 10¹⁰⁰ în nodul i = {i} (tᵢ = {x}, x[m, i] = {y}). Această iterație este afișată mai jos.",
+  "run.finiteDifferenceError.undefined-value":
+    "Soluția nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare nu este definită (NaN). Verifică domeniul de definiție al funcțiilor r și f (radical dintr-un număr negativ, logaritm dintr-un număr nepozitiv).",
+  "run.finiteDifferenceError.overflow":
+    "Soluția nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) o valoare a devenit infinită (±∞).",
+  "run.finiteDifferenceError.zero-pivot":
+    "Soluția nu a putut fi calculată: în nodul i = {i} (tᵢ = {x}) wᵢ = 0, deci următorul pas al eliminării ar împărți la zero.",
 
   "table.title": "Tabelul iterațiilor",
   "table.hidden": "Iterații ascunse: {count}",
@@ -300,6 +306,7 @@ export const ro: Record<MessageKey, string> = {
   "compare.stopped.diverged": "iterațiile diverg",
   "compare.stopped.undefined-value": "valoare nedefinită (NaN)",
   "compare.stopped.overflow": "valoare infinită (±∞)",
+  "compare.stopped.zero-pivot": "pivot nul (wᵢ = 0)",
   "compare.nodesHint":
     "Fiecare rând este un nod xᵢ: valoarea exactă y(xᵢ), apoi, pentru fiecare calcul, yᵢ și, sub ea, eroarea |y(xᵢ) − yᵢ|.",
   "compare.boundaryNodesHint":

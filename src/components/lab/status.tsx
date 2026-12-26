@@ -5,7 +5,7 @@ import type { MessageKey } from "@/i18n/en";
 import { useI18n } from "@/i18n/provider";
 import type { MethodDefinition } from "@/labs/types";
 import type {
-  CauchyErrorCode,
+  CauchyMethodError,
   RunStatus,
   ScalarErrorCode,
   SystemErrorCode,
@@ -47,25 +47,41 @@ export function systemErrorKey(
   return `run.systemError.${shared}` satisfies MessageKey;
 }
 
+type NodeErrorCode = CauchyMethodError["code"];
+
+/** The codes the labs that step or iterate can end with: only Lab 13's sweep has a pivot. */
+function withoutPivot(code: NodeErrorCode | undefined): Exclude<NodeErrorCode, "zero-pivot"> {
+  return code === undefined || code === "zero-pivot" ? "undefined-value" : code;
+}
+
 /** The message key for a Cauchy run error; its params are `i`, `x` and `y`, the node it names. */
-export function cauchyErrorKey(code: CauchyErrorCode | undefined): MessageKey {
-  return `run.cauchyError.${code ?? "undefined-value"}` satisfies MessageKey;
+export function cauchyErrorKey(code: NodeErrorCode | undefined): MessageKey {
+  return `run.cauchyError.${withoutPivot(code)}` satisfies MessageKey;
 }
 
 /**
  * The message key for an error of a run over the whole grid (Lab 10); its params are `m`, `i`, `x`
  * and `y`, the iteration and node it names.
  */
-export function picardErrorKey(code: CauchyErrorCode | undefined): MessageKey {
-  return `run.picardError.${code ?? "undefined-value"}` satisfies MessageKey;
+export function picardErrorKey(code: NodeErrorCode | undefined): MessageKey {
+  return `run.picardError.${withoutPivot(code)}` satisfies MessageKey;
 }
 
 /**
  * The message key for an error of a boundary-value run (Lab 11); its params are `m`, `i`, `x` and `y`,
  * the iteration, the node, tᵢ and x[m, i].
  */
-export function boundaryErrorKey(code: CauchyErrorCode | undefined): MessageKey {
-  return `run.boundaryError.${code ?? "undefined-value"}` satisfies MessageKey;
+export function boundaryErrorKey(code: NodeErrorCode | undefined): MessageKey {
+  return `run.boundaryError.${withoutPivot(code)}` satisfies MessageKey;
+}
+
+/**
+ * The message key for an error of a finite-difference run (Lab 13); its params are `i` and `x`, the
+ * node and tᵢ. The run has no iterations, so it cannot diverge.
+ */
+export function finiteDifferenceErrorKey(code: NodeErrorCode | undefined): MessageKey {
+  const own = code === undefined || code === "diverged" ? "undefined-value" : code;
+  return `run.finiteDifferenceError.${own}` satisfies MessageKey;
 }
 
 /** Status pill: color, icon and text, so it never relies on color alone. */

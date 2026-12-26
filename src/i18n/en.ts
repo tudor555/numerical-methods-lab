@@ -218,6 +218,12 @@ export const en = {
     "Iteration m = {m} could not be computed: at node i = {i} (tᵢ = {x}) a value overflowed to ±∞. The previous iteration is kept below.",
   "run.boundaryError.diverged":
     "The iterations blow up: at iteration m = {m}, |x[m, i]| passed 10¹⁰⁰ at node i = {i} (tᵢ = {x}, x[m, i] = {y}). That iteration is kept below.",
+  "run.finiteDifferenceError.undefined-value":
+    "The solution could not be computed: at node i = {i} (tᵢ = {x}) a value is undefined (NaN). Check the domains of r and f (√ of a negative number, ln of a non-positive one).",
+  "run.finiteDifferenceError.overflow":
+    "The solution could not be computed: at node i = {i} (tᵢ = {x}) a value overflowed to ±∞.",
+  "run.finiteDifferenceError.zero-pivot":
+    "The solution could not be computed: at node i = {i} (tᵢ = {x}) wᵢ = 0, so the next step of the elimination would divide by zero.",
 
   "table.title": "Iterations",
   "table.hidden": "Hidden iterations: {count}",
@@ -294,6 +300,7 @@ export const en = {
   "compare.stopped.diverged": "the iterations diverge",
   "compare.stopped.undefined-value": "undefined value (NaN)",
   "compare.stopped.overflow": "value overflowed (±∞)",
+  "compare.stopped.zero-pivot": "zero pivot (wᵢ = 0)",
   "compare.nodesHint":
     "Each row is a node xᵢ: the exact value y(xᵢ), then each run's yᵢ with its error |y(xᵢ) − yᵢ| below it.",
   "compare.boundaryNodesHint":
