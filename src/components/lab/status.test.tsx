@@ -3,6 +3,7 @@ import { render, textOf } from "@/test/render";
 import {
   boundaryErrorKey,
   cauchyErrorKey,
+  finiteDifferenceErrorKey,
   picardErrorKey,
   runErrorKey,
   StatusBadge,
@@ -55,6 +56,21 @@ describe("error message keys", () => {
     expect(boundaryErrorKey("diverged")).toBe("run.boundaryError.diverged");
     expect(boundaryErrorKey("overflow")).toBe("run.boundaryError.overflow");
     expect(boundaryErrorKey(undefined)).toBe("run.boundaryError.undefined-value");
+  });
+
+  it.each(["undefined-value", "overflow", "zero-pivot"] as const)(
+    "gives a finite-difference run's %s its own wording",
+    (code) => {
+      expect(finiteDifferenceErrorKey(code)).toBe(`run.finiteDifferenceError.${code}`);
+    },
+  );
+
+  it("falls back to undefined-value for a code the run's family cannot end with", () => {
+    expect(finiteDifferenceErrorKey(undefined)).toBe("run.finiteDifferenceError.undefined-value");
+    expect(finiteDifferenceErrorKey("diverged")).toBe("run.finiteDifferenceError.undefined-value");
+    expect(cauchyErrorKey("zero-pivot")).toBe("run.cauchyError.undefined-value");
+    expect(picardErrorKey("zero-pivot")).toBe("run.picardError.undefined-value");
+    expect(boundaryErrorKey("zero-pivot")).toBe("run.boundaryError.undefined-value");
   });
 
   it("uses the shared scalar wording unless the method has its own", () => {

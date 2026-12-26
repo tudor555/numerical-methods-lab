@@ -11,7 +11,7 @@ export const XY = ["x", "y"] as const;
 /** The variables of a system with three unknowns. */
 export const XYZ = ["x", "y", "z"] as const;
 
-/** The variable of a boundary-value problem's exact solution x(t). */
+/** The variable of a boundary-value problem's exact solution x(t) and of Lab 13's r(t), f(t). */
 export const T = ["t"] as const;
 
 /** The variables of f(t, x) in a boundary-value problem. */
@@ -327,6 +327,46 @@ export const greenFunctionFields: readonly FieldDefinition[] = [
   },
   epsField,
   gridMaxIterField,
+  {
+    id: "exact",
+    kind: "expression",
+    symbol: "x(t)",
+    labelKey: "field.exactY",
+    variables: T,
+    optional: true,
+  },
+];
+
+// Form fields of the linear boundary-value problem solved by finite differences (Lab 13):
+// −x″ + r(t)x = f(t), x(a) = x(b) = 0.
+
+/**
+ * The lab's inputs a, b, n, r, f, then the optional exact solution. The run is a single O(n) sweep,
+ * so n has the cap of Labs 7–9; it starts at 2, since n = 1 leaves no interior node to solve for.
+ */
+export const finiteDifferenceFields: readonly FieldDefinition[] = [
+  ...intervalFields,
+  {
+    id: "n",
+    kind: "number",
+    symbol: "n",
+    labelKey: "field.picardSteps",
+    rule: { integer: true, min: 2, max: NODE_LIMIT },
+  },
+  {
+    id: "r",
+    kind: "expression",
+    symbol: "r(t)",
+    labelKey: "field.linearCoefficient",
+    variables: T,
+  },
+  {
+    id: "f",
+    kind: "expression",
+    symbol: "f(t)",
+    labelKey: "field.linearRightSide",
+    variables: T,
+  },
   {
     id: "exact",
     kind: "expression",

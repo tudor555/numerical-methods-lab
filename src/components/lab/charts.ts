@@ -664,7 +664,7 @@ const EXACT_SAMPLES = 200;
 
 /**
  * The symbols of a node run, the same in every language: the node and the value at it. A Cauchy
- * problem (Labs 7–10) reads xᵢ and yᵢ, a boundary-value problem (Lab 11) tᵢ and xᵢ.
+ * problem (Labs 7–10, 12a) reads xᵢ and yᵢ, a boundary-value problem (Labs 11, 12b, 13) tᵢ and xᵢ.
  */
 export interface NodeNotation {
   node: string;
@@ -786,17 +786,26 @@ export function seriesStyle(k: number): SeriesStyle {
 
 /**
  * |y(xᵢ) − yᵢ| against xᵢ on a log scale, one line per run, so runs with different steps share the
- * x axis. Node 0 (y₀ is given, so its error is 0) and any zero or undefined error are left out.
+ * x axis. Node 0 (y₀ is given, so its error is 0) and any zero or undefined error are left out. A
+ * boundary-value run is given the value at b too, so its last node is left out when the error there
+ * is only rounding dust, which would stretch the log axis; a real mismatch with x(b) is drawn.
  */
 export function buildCauchyErrorChart(
   series: readonly CauchyErrorSeries[],
   labels: ChartLabels,
-  { node, value }: NodeNotation = CAUCHY_NOTATION,
+  notation: NodeNotation = CAUCHY_NOTATION,
 ): ChartSpec | null {
+  const { node, value } = notation;
+  const boundary = notation === BOUNDARY_NOTATION;
   const lines = series.map(({ name, rows, exact }, k) => {
-    const points = rows.flatMap((row) => {
-      const error = row.i >= 1 ? nodeError(row, exact) : null;
-      return error !== null && error > 0 ? [{ i: row.i, x: row.x, error }] : [];
+    // A boundary-value run always keeps the whole grid, so its last row is node n.
+    const last = boundary ? rows.length - 1 : -1;
+    const dust = 1e-12 * rows.reduce((max, row) => Math.max(max, Math.abs(row.y)), 0);
+    const points = rows.slice(1).flatMap((row) => {
+      const error = nodeError(row, exact);
+      return error !== null && error > (row.i === last ? dust : 0)
+        ? [{ i: row.i, x: row.x, error }]
+        : [];
     });
     const { color, dash, marker } = seriesStyle(k);
     // Past 20 points (Lab 7's h = 1/8 and 1/16 runs) full-size rings overlap into a chain on a phone.

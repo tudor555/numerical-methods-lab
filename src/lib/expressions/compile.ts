@@ -166,6 +166,20 @@ function rewriteAliases(node: MathNode): MathNode {
   });
 }
 
+/** A name directly before "(": `x(` in `2x(y + 5)`. */
+const NAME_BEFORE_PARENTHESIS = /([\p{L}_$][\p{L}\p{N}_$]*)(?=\s*\()/gu;
+
+/**
+ * Lets a variable or constant multiply a parenthesis, as in `x(y + 5)`, which math.js would read as
+ * a call of x. Done on the text, `(x)(y + 5)`, so that math.js applies its own precedence of implicit
+ * products: in `x(y + 5)^2` only the parenthesis is squared.
+ */
+function multiplyParentheses(source: string, variables: readonly string[]): string {
+  return source.replace(NAME_BEFORE_PARENTHESIS, (name) =>
+    variables.includes(name) || constantSet.has(name) ? `(${name})` : name,
+  );
+}
+
 /**
  * Parses and checks an expression. Returns the (alias-rewritten) syntax tree.
  * @throws {ExpressionError}
@@ -174,7 +188,7 @@ export function parseRestricted(source: string, variables: readonly string[]): M
   if (source.trim() === "") throw new ExpressionError("empty");
   let node: MathNode;
   try {
-    node = math.parse(source);
+    node = math.parse(multiplyParentheses(source, variables));
   } catch (error) {
     throw new ExpressionError(
       "syntax",

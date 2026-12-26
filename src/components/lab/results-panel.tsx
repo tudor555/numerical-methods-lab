@@ -12,7 +12,7 @@ import { Tex } from "./formula";
 import { IterationTable } from "./iteration-table";
 import { PlotlyChart } from "./plotly-chart";
 import { Stat, useChartLabels } from "./results-common";
-import { runErrorKey, STATUS_STYLE, StatusBadge } from "./status";
+import { runErrorMessage, STATUS_STYLE, StatusBadge } from "./status";
 import { CauchyResultsPanel } from "./cauchy-results-panel";
 import { SystemResultsPanel } from "./system-results-panel";
 
@@ -64,11 +64,7 @@ function ScalarResultsPanel({
   } else if (result.status === "max-iterations") {
     message = t("result.maxIterations", { n: result.n });
   } else {
-    const error = result.error;
-    const detail = t(runErrorKey(error?.code, errorKeys), {
-      n: error?.n ?? 0,
-      x: formatValue(error?.x ?? Number.NaN),
-    });
+    const detail = runErrorMessage(t, result.error, errorKeys);
     message = result.iterations.length > 0 ? `${detail} ${t("result.partial")}` : detail;
   }
 

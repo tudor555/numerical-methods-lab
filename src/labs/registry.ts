@@ -2,6 +2,7 @@ import { lab1 } from "./lab-1";
 import { lab10 } from "./lab-10";
 import { lab11 } from "./lab-11";
 import { lab12 } from "./lab-12";
+import { lab13 } from "./lab-13";
 import { lab2 } from "./lab-2";
 import { lab3 } from "./lab-3";
 import { lab4 } from "./lab-4";
@@ -10,20 +11,10 @@ import { lab6 } from "./lab-6";
 import { lab7 } from "./lab-7";
 import { lab8 } from "./lab-8";
 import { lab9 } from "./lab-9";
-import type { LabDefinition, ReadyLab } from "./types";
+import type { ReadyLab } from "./types";
 
-type PlannedNumber = 13;
-
-const planned = <N extends PlannedNumber>(number: N, slug: string): LabDefinition => ({
-  number,
-  slug,
-  status: "coming-soon",
-  titleKey: `lab${number}.title`,
-  topicKey: `lab${number}.topic`,
-});
-
-/** All 13 labs in course order. Labs that are not built yet are listed as "coming soon". */
-export const labs: readonly LabDefinition[] = [
+/** All 13 labs in course order. */
+export const labs: readonly ReadyLab[] = [
   lab1,
   lab2,
   lab3,
@@ -36,10 +27,9 @@ export const labs: readonly LabDefinition[] = [
   lab10,
   lab11,
   lab12,
-  planned(13, "finite-differences"),
+  lab13,
 ];
 
 export function findReadyLab(slug: string): ReadyLab | undefined {
-  const lab = labs.find((l) => l.slug === slug);
-  return lab?.status === "ready" ? lab : undefined;
+  return labs.find((lab) => lab.slug === slug);
 }

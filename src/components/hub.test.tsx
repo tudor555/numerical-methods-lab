@@ -13,14 +13,12 @@ describe("Hub", () => {
     const [first] = cards("en");
     expect(first).toContain('href="/labs/newton"');
     expect(first).toContain('aria-label="Lab 1: Newton&#x27;s method and k-th roots. Open lab"');
-    expect(first).not.toContain("Coming soon");
   });
 
   it("links Lab 2 to /labs/secant-steffensen", () => {
     const second = cards("en")[1];
     expect(second).toContain('href="/labs/secant-steffensen"');
     expect(second).toContain('aria-label="Lab 2: Secant and Steffensen methods. Open lab"');
-    expect(second).not.toContain("Coming soon");
   });
 
   it("links Lab 3 to /labs/halley-chebyshev", () => {
@@ -30,7 +28,6 @@ describe("Hub", () => {
       'aria-label="Lab 3: Halley&#x27;s method and Chebyshev-type methods. Open lab"',
     );
     expect(textOf(third)).toContain("Generalizations of the tangent method");
-    expect(third).not.toContain("Coming soon");
   });
 
   it("links Lab 4 to /labs/third-order", () => {
@@ -38,7 +35,6 @@ describe("Hub", () => {
     expect(fourth).toContain('href="/labs/third-order"');
     expect(fourth).toContain('aria-label="Lab 4: Third-order iterative methods. Open lab"');
     expect(textOf(fourth)).toContain("Combined tangent method and third-order square roots");
-    expect(fourth).not.toContain("Coming soon");
   });
 
   it("links Lab 5 to /labs/newton-systems", () => {
@@ -46,7 +42,6 @@ describe("Hub", () => {
     expect(fifth).toContain('href="/labs/newton-systems"');
     expect(fifth).toContain('aria-label="Lab 5: Newton&#x27;s method for 2×2 systems. Open lab"');
     expect(textOf(fifth)).toContain("Newton and modified Newton for nonlinear systems");
-    expect(fifth).not.toContain("Coming soon");
   });
 
   it("links Lab 6 to /labs/nonlinear-systems", () => {
@@ -56,7 +51,6 @@ describe("Hub", () => {
       'aria-label="Lab 6: Successive approximations and Gauss–Seidel. Open lab"',
     );
     expect(textOf(sixth)).toContain("Fixed-point iteration for 2-D and 3-D nonlinear systems");
-    expect(sixth).not.toContain("Coming soon");
   });
 
   it("links Lab 7 to /labs/euler", () => {
@@ -64,7 +58,6 @@ describe("Hub", () => {
     expect(seventh).toContain('href="/labs/euler"');
     expect(seventh).toContain('aria-label="Lab 7: Euler-type methods. Open lab"');
     expect(textOf(seventh)).toContain("Euler, modified Euler and Euler–Heun for y′ = f(x, y)");
-    expect(seventh).not.toContain("Coming soon");
   });
 
   it("links Lab 8 to /labs/runge-kutta-2-3", () => {
@@ -72,7 +65,6 @@ describe("Hub", () => {
     expect(eighth).toContain('href="/labs/runge-kutta-2-3"');
     expect(eighth).toContain('aria-label="Lab 8: Runge–Kutta methods of order 2 and 3. Open lab"');
     expect(textOf(eighth)).toContain("Heun, RK2, Runge–Simpson and Runge (1895)");
-    expect(eighth).not.toContain("Coming soon");
   });
 
   it("links Lab 9 to /labs/runge-kutta-4", () => {
@@ -80,7 +72,6 @@ describe("Hub", () => {
     expect(ninth).toContain('href="/labs/runge-kutta-4"');
     expect(ninth).toContain('aria-label="Lab 9: Runge–Kutta methods of order 4. Open lab"');
     expect(textOf(ninth)).toContain("Classic RK4 and the 3/8 rule");
-    expect(ninth).not.toContain("Coming soon");
   });
 
   it("links Lab 10 to /labs/picard", () => {
@@ -90,7 +81,6 @@ describe("Hub", () => {
       'aria-label="Lab 10: Successive approximations for the first-order Cauchy problem. Open lab"',
     );
     expect(textOf(tenth)).toContain("Picard iteration with the trapezoidal rule");
-    expect(tenth).not.toContain("Coming soon");
   });
 
   it("links Lab 11 to /labs/boundary-value", () => {
@@ -100,7 +90,6 @@ describe("Hub", () => {
       'aria-label="Lab 11: Successive approximations for the second-order boundary-value problem. Open lab"',
     );
     expect(textOf(eleventh)).toContain("The trapezoidal rule between x(a) = α and x(b) = β");
-    expect(eleventh).not.toContain("Coming soon");
   });
 
   it("links Lab 12 to /labs/green-function", () => {
@@ -110,19 +99,20 @@ describe("Hub", () => {
     expect(textOf(twelfth)).toContain(
       "Second-order Cauchy and fourth-order boundary-value problems",
     );
-    expect(twelfth).not.toContain("Coming soon");
   });
 
-  it("shows Lab 13 as coming soon, without a link", () => {
-    const rest = cards("en").slice(12);
-    expect(rest).toHaveLength(1);
-    rest.forEach((card) => {
-      expect(textOf(card)).toContain("Lab 13");
-      expect(card).toContain("Coming soon");
-      expect(card).toContain('aria-disabled="true"');
-      expect(card).not.toContain("<a ");
-    });
-    expect(count(render(<Hub />), "href=")).toBe(12);
+  it("links Lab 13 to /labs/finite-differences", () => {
+    const thirteenth = cards("en")[12];
+    expect(thirteenth).toContain('href="/labs/finite-differences"');
+    expect(thirteenth).toContain('aria-label="Lab 13: Finite differences. Open lab"');
+    expect(textOf(thirteenth)).toContain(
+      "Linear second-order boundary-value problems, Thomas algorithm",
+    );
+  });
+
+  it("links every card to its lab", () => {
+    expect(count(render(<Hub />), "href=")).toBe(13);
+    cards("en").forEach((card) => expect(card).toContain('href="/labs/'));
   });
 
   it("renders in Romanian", () => {
@@ -148,7 +138,6 @@ describe("Hub", () => {
       "Metoda aproximațiilor succesive pentru problema bilocală de ordinul doi",
     );
     expect(textOf(html)).toContain("Metoda funcției Green");
-    expect(count(html, "În curând")).toBe(1);
-    expect(html).not.toContain("Coming soon");
+    expect(textOf(html)).toContain("Metoda diferențelor finite");
   });
 });

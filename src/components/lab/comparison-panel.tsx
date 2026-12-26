@@ -32,7 +32,7 @@ import { buildCauchyErrorChart, nodeError, nodeNotation, type CauchyErrorSeries 
 import { Tex } from "./formula";
 import { PlotlyChart } from "./plotly-chart";
 import { useChartLabels } from "./results-common";
-import { runErrorKey, STATUS_STYLE, systemErrorKey } from "./status";
+import { runErrorMessage, STATUS_STYLE, systemErrorKey } from "./status";
 import {
   CARD_LAYOUT,
   CellLabel,
@@ -82,10 +82,7 @@ function ResultCell({
             n: cell.result.error?.n ?? 0,
             point: formatPoint(pointValues(cell.result.error), separator),
           })
-        : t(runErrorKey(cell.result.error?.code, errorKeys), {
-            n: cell.result.error?.n ?? 0,
-            x: formatValue(cell.result.error?.x ?? Number.NaN),
-          });
+        : runErrorMessage(t, cell.result.error, errorKeys);
     return (
       <div className="bg-error/10 flex min-w-0 flex-col gap-1 rounded-lg px-4 py-2" title={detail}>
         {label}
@@ -364,7 +361,7 @@ export function NodeComparisonResults({
   const { t } = useI18n();
   const phone = useIsPhone();
   const belowLarge = useIsBelowLarge();
-  // A card of boundary-value runs (Lab 11) reads tᵢ and xᵢ.
+  // A card of boundary-value runs (Labs 11, 12b and 13) reads tᵢ and xᵢ.
   const boundary = cells.some((cell) => cell?.boundaryValue);
   const notation = nodeNotation(boundary);
   const { node: nodeSymbol, value: valueSymbol } = notation;

@@ -129,6 +129,17 @@ describe("Lab 6 presets", () => {
     });
   });
 
+  it("runs ex. 1 the same with F typed as the lab writes it, x(y + 5)", () => {
+    const [preset] = lab6.presets;
+    const run = (F: string) => {
+      const [method] = lab6.methods;
+      const prepared = method.prepare({ ...preset.values, F });
+      if (!prepared.ok) throw new Error(JSON.stringify(prepared.errors));
+      return prepared.prepared.run();
+    };
+    expect(run("sqrt((x(y+5) - 1)/2)")).toEqual(run(preset.values.F));
+  });
+
   it("gives ex. 2 the lab's four forms, each from a start in its solution's quadrant", () => {
     expect(
       ["ex2-near-2-1", "ex2-near-1-2", "ex2-near-minus-1-minus-2", "ex2-near-minus-2-minus-1"].map(

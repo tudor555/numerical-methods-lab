@@ -1,56 +1,31 @@
 "use client";
 
-import { ArrowRight, Clock } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/i18n/provider";
 import { labs } from "@/labs/registry";
-import type { LabDefinition } from "@/labs/types";
+import type { ReadyLab } from "@/labs/types";
 
-function LabCard({ lab }: { lab: LabDefinition }) {
+function LabCard({ lab }: { lab: ReadyLab }) {
   const { t } = useI18n();
-  const ready = lab.status === "ready";
-
-  const body = (
-    <>
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-muted-foreground font-mono text-sm tracking-wide uppercase">
-          {t("hub.lab", { n: lab.number })}
-        </span>
-        {ready ? (
-          <ArrowRight
-            className="text-primary size-4 transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        ) : (
-          <Badge variant="outline" className="text-muted-foreground">
-            <Clock aria-hidden />
-            {t("hub.comingSoon")}
-          </Badge>
-        )}
-      </div>
-      <h2 className="mt-4 text-xl font-semibold text-balance">{t(lab.titleKey)}</h2>
-      <p className="text-muted-foreground mt-2 text-base">{t(lab.topicKey)}</p>
-    </>
-  );
-
-  const base = "group flex h-full flex-col rounded-xl border p-4 transition-colors";
-
-  if (!ready) {
-    return (
-      <div aria-disabled="true" className={`${base} border-border/60 bg-card/50 opacity-60`}>
-        {body}
-      </div>
-    );
-  }
 
   return (
     <Link
       href={`/labs/${lab.slug}`}
       aria-label={`${t("hub.lab", { n: lab.number })}: ${t(lab.titleKey)}. ${t("hub.open")}`}
-      className={`${base} border-border bg-card hover:border-primary/60 hover:bg-raised focus-visible:ring-ring outline-none focus-visible:ring-2`}
+      className="group border-border bg-card hover:border-primary/60 hover:bg-raised focus-visible:ring-ring flex h-full flex-col rounded-xl border p-4 transition-colors outline-none focus-visible:ring-2"
     >
-      {body}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-muted-foreground font-mono text-sm tracking-wide uppercase">
+          {t("hub.lab", { n: lab.number })}
+        </span>
+        <ArrowRight
+          className="text-primary size-4 transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </div>
+      <h2 className="mt-4 text-xl font-semibold text-balance">{t(lab.titleKey)}</h2>
+      <p className="text-muted-foreground mt-2 text-base">{t(lab.topicKey)}</p>
     </Link>
   );
 }

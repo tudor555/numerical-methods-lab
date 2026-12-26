@@ -22,6 +22,7 @@ import { Stat, useChartLabels } from "./results-common";
 import {
   boundaryErrorKey,
   cauchyErrorKey,
+  finiteDifferenceErrorKey,
   picardErrorKey,
   STATUS_STYLE,
   StatusBadge,
@@ -37,9 +38,21 @@ type CauchyRunView = Extract<RunView, { kind: "cauchy" }>;
 const BOUNDARY_STATS_GRID =
   "sm:grid-cols-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)] sm:[&>:nth-child(4)]:col-span-3 lg:[&>:nth-child(4)]:col-span-1";
 
+/** A boundary-value run that does not iterate has no m: h, n and the largest error in one row. */
+const FINITE_DIFFERENCE_STATS_GRID = "sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,2fr)]";
+
+/** The stats grid of a run: its tiles depend on the kind of run, on m and on the exact solution. */
+function statsGrid(boundary: boolean, iterates: boolean, hasExact: boolean): string {
+  if (boundary && iterates) return hasExact ? BOUNDARY_STATS_GRID : "sm:grid-cols-3";
+  if (boundary) return hasExact ? FINITE_DIFFERENCE_STATS_GRID : "sm:grid-cols-2";
+  return iterates
+    ? "sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]"
+    : "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]";
+}
+
 /**
- * The iteration m whose rows a run over the whole grid (Labs 10–11) shows: its last iteration, or 0
- * when it failed before the first one finished. Null for Labs 7–9, which do not iterate.
+ * The iteration m whose rows a run over the whole grid (Labs 10–12) shows: its last iteration, or 0
+ * when it failed before the first one finished. Null for Labs 7–9 and 13, which do not iterate.
  */
 export function lastIteration(result: CauchyRunResult): number | null {
   if (!result.iterations) return null;
@@ -62,8 +75,9 @@ export function maxNodeError(
 /**
  * Results of a Cauchy run: status, yₙ, h and n; with an exact solution also y(xₙ), the error there
  * and the largest error at the nodes. Then the solution and error charts, and the node table. A run
- * over the whole grid (Labs 10–11) also shows its last iteration m and a convergence chart against ε.
- * A boundary-value run (Lab 11) reads t and x, and leaves out the value at b and its error: it is β.
+ * over the whole grid (Labs 10–12) also shows its last iteration m and a convergence chart against ε.
+ * A boundary-value run (Labs 11, 12b and 13) reads t and x, and leaves out the value at b and its
+ * error: the boundary condition gives it.
  */
 export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
   const { t } = useI18n();
@@ -79,7 +93,7 @@ export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
 
   let message: string;
   if (result.status === "completed") {
-    message = t("result.cauchy.completed", params);
+    message = t(boundary ? "result.boundary.completed" : "result.cauchy.completed", params);
   } else if (result.status === "converged") {
     message = t(boundary ? "result.boundary.converged" : "result.picard.converged", params);
   } else if (result.status === "max-iterations") {
@@ -91,6 +105,12 @@ export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
       i: error?.i ?? 0,
       x: formatValue(error?.x ?? Number.NaN),
       y: formatValue(error?.y ?? Number.NaN),
+    });
+  } else if (boundary) {
+    const error = result.error;
+    message = t(finiteDifferenceErrorKey(error?.code), {
+      i: error?.i ?? 0,
+      x: formatValue(error?.x ?? Number.NaN),
     });
   } else {
     const error = result.error;
@@ -160,13 +180,7 @@ export function CauchyResultsPanel({ view }: { view: CauchyRunView }) {
       <div
         className={cn(
           "grid grid-cols-1 gap-4",
-          boundary
-            ? exact
-              ? BOUNDARY_STATS_GRID
-              : "sm:grid-cols-3"
-            : m === null
-              ? "sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]"
-              : "sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]",
+          statsGrid(boundary, m !== null, exact !== undefined),
         )}
       >
         {!boundary && (

@@ -106,13 +106,20 @@ describe("/labs/[slug]", () => {
     expect(html).toContain('id="field-exact"');
   });
 
-  it.each([
-    ["an unknown slug", "nope"],
-    ["a lab that is not built yet", "finite-differences"],
-  ])("calls notFound() for %s", async (_, slug) => {
+  it("renders the lab page for the ready finite-differences lab /labs/finite-differences", async () => {
+    const html = render(await LabRoute(props("finite-differences")));
+    expect(textOf(html)).toContain(
+      "Finite differences for the linear second-order boundary-value problem",
+    );
+    expect(html).toContain('id="field-r"');
+    expect(html).toContain('id="field-exact"');
+    expect(html).not.toContain('id="field-eps"');
+  });
+
+  it("calls notFound() for an unknown slug", async () => {
     const { notFound } = await import("next/navigation");
     vi.mocked(notFound).mockClear();
-    await expect(LabRoute(props(slug))).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(LabRoute(props("nope"))).rejects.toThrow("NEXT_NOT_FOUND");
     expect(notFound).toHaveBeenCalledTimes(1);
   });
 });
@@ -204,6 +211,18 @@ describe("/labs/[slug] metadata", () => {
     });
   });
 
+  it("names Lab 13 in its metadata, in both languages", async () => {
+    await expect(generateMetadata(props("finite-differences"))).resolves.toEqual({
+      title: "Lab 13: Finite differences",
+      description: "Linear second-order boundary-value problems, Thomas algorithm",
+    });
+    cookieJar.set(LANG_COOKIE, "ro");
+    await expect(generateMetadata(props("finite-differences"))).resolves.toEqual({
+      title: "Laboratorul 13: Metoda diferențelor finite",
+      description: "Probleme bilocale liniare de ordinul doi și algoritmul lui Thomas",
+    });
+  });
+
   it("is in Romanian when the language cookie is ro", async () => {
     cookieJar.set(LANG_COOKIE, "ro");
     await expect(generateMetadata(props("newton"))).resolves.toEqual({
@@ -213,6 +232,6 @@ describe("/labs/[slug] metadata", () => {
   });
 
   it("is empty for a slug that is not a ready lab", async () => {
-    await expect(generateMetadata(props("finite-differences"))).resolves.toEqual({});
+    await expect(generateMetadata(props("nope"))).resolves.toEqual({});
   });
 });

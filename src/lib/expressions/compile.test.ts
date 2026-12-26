@@ -33,6 +33,29 @@ describe("compile", () => {
     expect(compile("lg(x)", ["x"])(1000)).toBeCloseTo(3, 15);
   });
 
+  // At x = 2, y = 3.
+  it.each([
+    ["x(y + 5)", 16],
+    ["x (y + 5)", 16],
+    ["2x(y + 1)", 16],
+    ["x(y)(3)", 18],
+    ["x(x(y + 1))", 16],
+    ["pi(x)", 2 * Math.PI],
+    ["x(y + 5)^2", 128],
+    ["x^y(2)", 16],
+    ["12/x(y)", 2],
+    ["sqrt(x(y + 5))", 4],
+  ])("reads a variable or constant before a parenthesis as a product: %s", (source, value) => {
+    expect(compile(source, ["x", "y"])(2, 3)).toBeCloseTo(value, 12);
+  });
+
+  it("still rejects a call of anything else, and a product with no single factor", () => {
+    expect(exprErrorCode(() => compile("y(2)", ["x"]))).toBe("unknown-function");
+    expect(exprErrorCode(() => compile("x2(3)", ["x"]))).toBe("unknown-function");
+    expect(exprErrorCode(() => compile("x()", ["x"]))).toBe("syntax");
+    expect(exprErrorCode(() => compile("x(2, 3)", ["x"]))).toBe("syntax");
+  });
+
   it.each([
     ["x^ +", "syntax"],
     ["", "empty"],
@@ -122,6 +145,12 @@ describe("derive", () => {
     expect(compile(d, ["x"])(0)).toBeCloseTo(1, 15);
   });
 
+  it("returns a form it can read again when a product with a parenthesis stays inside", () => {
+    // d/dx √(x(y + 5)) = (y + 5) / (2√(x(y + 5))), which is 1 at (2, 3).
+    const d = derive("sqrt(x(y + 5))", "x", ["x", "y"]);
+    expect(compile(d, ["x", "y"])(2, 3)).toBeCloseTo(1, 12);
+  });
+
   it("rejects invalid sources", () => {
     expect(exprErrorCode(() => derive("y + x", "x"))).toBe("unknown-symbol");
   });
@@ -139,6 +168,10 @@ describe("toTex", () => {
     ["sin(x) + 0.25", "\\sin\\left( x\\right)+0.25"],
   ])("%s → %s", (source, tex) => {
     expect(toTex(source, ["x"])).toBe(tex);
+  });
+
+  it("writes a product with a parenthesis without extra brackets", () => {
+    expect(toTex("x(y + 5)", ["x", "y"])).toBe(" x\\left( y+5\\right)");
   });
 
   it("rejects what the parser rejects", () => {

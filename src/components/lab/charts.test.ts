@@ -915,6 +915,15 @@ describe("buildCauchyErrorChart", () => {
     expect(trace(spec, "a").hovertemplate).toContain("tᵢ = %{x:.6g}<br>|x(tᵢ) − xᵢ| =");
   });
 
+  it("leaves out node n of a boundary-value run when its error is rounding dust, not a real one", () => {
+    const xs = (exact: (x: number) => number, notation?: typeof BOUNDARY_NOTATION) =>
+      trace(buildCauchyErrorChart([{ name: "a", rows: nodes, exact }], labels, notation), "a").x;
+    const dust = (x: number) => (x === 1 ? 2.5 + 1e-15 : 1 + 2 * x);
+    expect(xs(dust, BOUNDARY_NOTATION)).toEqual([0.5]);
+    expect(xs(dust)).toEqual([0.5, 1]);
+    expect(xs((x) => 1 + 2 * x, BOUNDARY_NOTATION)).toEqual([0.5, 1]);
+  });
+
   it("drops undefined errors, and returns null when no run has a positive error", () => {
     const throwing = (x: number) => {
       if (x === 1) throw new Error("undefined");

@@ -15,8 +15,8 @@ export function Stat({ label, children }: { label: React.ReactNode; children: Re
 }
 
 /**
- * Every chart trace name, in the current language. A boundary-value run (Lab 11) names its nodes
- * and values tᵢ and xᵢ instead of xᵢ and yᵢ.
+ * Every chart trace name, in the current language. A boundary-value run (Labs 11, 12b and 13) names
+ * its nodes and values tᵢ and xᵢ instead of xᵢ and yᵢ.
  */
 export function useChartLabels(boundaryValue = false): ChartLabels {
   const { t } = useI18n();
