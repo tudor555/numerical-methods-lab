@@ -42,7 +42,7 @@ const cauchyText = (part: Part): ExplanationBlock => ({
   key: `lab12.method.cauchy.${part}`,
 });
 
-const greenText = (part: Part | "kernel"): ExplanationBlock => ({
+const greenText = (part: Part | "start"): ExplanationBlock => ({
   kind: "text",
   key: `lab12.method.green.${part}`,
 });
@@ -123,9 +123,9 @@ const greenMethod: MethodDefinition = {
   explanation: [
     greenText("idea"),
     { kind: "formula", tex: KERNEL_TEX },
-    greenText("kernel"),
-    { kind: "formula", tex: GREEN_ITERATION_TEX },
     greenText("steps"),
+    { kind: "formula", tex: GREEN_ITERATION_TEX },
+    greenText("start"),
     { kind: "formula", tex: GREEN_NODES_TEX },
     greenText("failure"),
     greenText("chart"),

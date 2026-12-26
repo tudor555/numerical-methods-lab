@@ -130,11 +130,17 @@ describe("Lab 12 messages", () => {
     }
   });
 
-  it("says once, plainly, why the kernels carry (b − a)³/6", () => {
-    expect(en["lab12.method.green.kernel"]).toContain(
-      "The factor $(b - a)^3/6$ makes them right on any interval; on $[0, 1]$ it is the lab's $1/6$.",
+  it("shows H and K with (b − a)³/6 in the formula and keeps the explanation short", () => {
+    for (const messages of [en, ro]) {
+      for (const [key, text] of lab12Texts(messages, "lab12.method.green.")) {
+        expect(text, key).not.toMatch(/1\/6|\(b - a\)\^3/);
+        if (!/\.(tab|title|name)$/.test(key)) expect(text.length, key).toBeLessThan(260);
+      }
+    }
+    expect(green.explanation[1]).toMatchObject({ kind: "formula" });
+    expect(green.explanation[1].kind === "formula" && green.explanation[1].tex).toContain(
+      "\\frac{(b - a)^3}{6}",
     );
-    expect(ro["lab12.method.green.kernel"]).toContain("Factorul $(b - a)^3/6$");
     expect(green.explanation.map((block) => block.kind)).toEqual([
       "text",
       "formula",

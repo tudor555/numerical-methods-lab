@@ -785,22 +785,22 @@ export const en = {
   "lab12.method.cauchy.steps":
     "The interval $[a, b]$ is split into $n$ equal steps, and the iterations start from the tangent line at $a$, $y[0, i] = y_0 + (x_i - x_0)\\,y_0'$. The value at $a$ stays $y_0$. The method stops at the first $m$ where two consecutive iterations differ by less than $\\varepsilon$ at every node. The output is $m$ and $y[m, i]$:",
   "lab12.method.cauchy.failure":
-    "If $f$ grows fast in $y$, as $y^2$ does, or the interval is long, the iterations can blow up, first at the nodes far from $a$. The method stops when some $|y[m, i]|$ passes $10^{100}$ or when $f$ is undefined or infinite, and the message names the iteration $m$ and the node. If the cap $N_{\\max}$ comes first, the last iteration does not meet the precision.",
+    "If $f$ grows fast in $y$ or the interval is long, the iterations can blow up, first at the nodes far from $a$. The method stops when some $|y[m, i]|$ passes $10^{100}$ or when $f$ is undefined or infinite, and the message names the iteration $m$ and the node. If the cap $N_{\\max}$ comes first, the last iteration does not meet the precision.",
   "lab12.method.cauchy.chart":
     "The convergence chart shows how the largest change over the nodes shrinks from one iteration to the next, down to the line $\\varepsilon$. The solution chart shows the values $y[m, i]$ of the last iteration. If you enter the exact solution $y(x)$, it is drawn on the same chart, and the error chart shows $|y(x_i) - y[m, i]|$ at each node.",
   "lab12.method.green.tab": "12b · Green's function",
   "lab12.method.green.title": "Green's function method for the fourth-order boundary-value problem",
   "lab12.method.green.name": "Green's function method",
   "lab12.method.green.idea":
-    "The boundary-value problem $x'''' = f(t, x)$, $x(a) = c$, $x(b) = d$, $x'(a) = w$, $x'(b) = r$ can be written as the integral equation $x(t) = g(t) + \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, where $g$ is the cubic polynomial that meets the four end conditions and $G$ is the Green's function of $x''''$ with $x$ and $x'$ fixed at both ends. It is $H$ for $s \\le t$ and $K$ for $s \\ge t$:",
-  "lab12.method.green.kernel":
-    "$H$ and $K$ follow from the problem itself, so the method computes them. The factor $(b - a)^3/6$ makes them right on any interval; on $[0, 1]$ it is the lab's $1/6$. Successive approximations put one approximation into the right-hand side to get the next. Each iteration gives the values at all the nodes, $x[m, i] \\approx x(t_i)$, and the integral is computed with the trapezoidal rule:",
+    "The problem becomes the integral equation $x(t) = g(t) + \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, where the Green's function $G$ is $H$ for $s \\le t$ and $K$ for $s \\ge t$:",
   "lab12.method.green.steps":
-    "The interval $[a, b]$ is split into $n$ equal steps, and the iterations start from the cubic, $x[0, i] = g_i$. The ends keep the boundary values $c$ and $d$. The method stops at the first $m$ where two consecutive iterations differ by less than $\\varepsilon$ at every interior node. The output is $m$ and $x[m, i]$:",
+    "Each iteration puts the previous one into the right-hand side and computes the integral with the trapezoidal rule. The ends keep the values $c$ and $d$:",
+  "lab12.method.green.start":
+    "The iterations start from the cubic $g$, which meets the four end conditions, and stop when two consecutive iterations differ by less than $\\varepsilon$ at every interior node:",
   "lab12.method.green.failure":
-    "If $f$ grows fast in $x$ or the interval is long, the iterations can blow up instead of settling. The method stops when some $|x[m, i]|$ passes $10^{100}$ or when $f$ is undefined or infinite, and the message names the iteration $m$ and the node. If the cap $N_{\\max}$ comes first, the last iteration does not meet the precision.",
+    "If the iterations blow up, past $|x[m, i]| = 10^{100}$, or $f$ is undefined, the method stops and names the iteration $m$ and the node.",
   "lab12.method.green.chart":
-    "The convergence chart shows how the largest change over the interior nodes shrinks from one iteration to the next, down to the line $\\varepsilon$. The solution chart shows the values $x[m, i]$ of the last iteration. If you enter the exact solution $x(t)$, it is drawn on the same chart, and the error chart shows $|x(t_i) - x[m, i]|$ at each node.",
+    "The charts show the convergence down to $\\varepsilon$, the last iteration and, if you enter the exact solution $x(t)$, the error at each node.",
   "lab12.preset.example-cauchy": "Numerical example: y″ = (2/3)eˣ + (1/3)y",
   "lab12.preset.example-green": "Numerical example: x⁗ = 23/(t + 1)⁵ + x⁵",
   "lab12.compare.example-cauchy":

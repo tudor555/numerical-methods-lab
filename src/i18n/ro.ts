@@ -795,22 +795,22 @@ export const ro: Record<MessageKey, string> = {
   "lab12.method.cauchy.steps":
     "Intervalul $[a; b]$ se împarte în $n$ pași egali, iar iterațiile pornesc de la tangenta în $a$, $y[0, i] = y_0 + (x_i - x_0)\\,y_0'$. Valoarea în $a$ rămâne $y_0$. Calculul se oprește la primul $m$ pentru care două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile. Rezultatul este $m$ împreună cu $y[m, i]$:",
   "lab12.method.cauchy.failure":
-    "Dacă $f$ crește repede în $y$, cum face $y^2$, sau intervalul este lung, iterațiile pot crește nemărginit, întâi în nodurile depărtate de $a$. Metoda se oprește când un $|y[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
+    "Dacă $f$ crește repede în $y$ sau intervalul este lung, iterațiile pot crește nemărginit, întâi în nodurile depărtate de $a$. Metoda se oprește când un $|y[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
   "lab12.method.cauchy.chart":
     "Graficul convergenței arată cum scade, de la o iterație la alta, cea mai mare variație din noduri, până sub dreapta $\\varepsilon$. Graficul soluției arată valorile $y[m, i]$ ale ultimei iterații. Dacă introduci soluția exactă $y(x)$, ea apare pe același grafic, iar graficul erorii arată $|y(x_i) - y[m, i]|$ în fiecare nod.",
   "lab12.method.green.tab": "12b · Funcția Green",
   "lab12.method.green.title": "Metoda funcției Green pentru problema bilocală de ordinul patru",
   "lab12.method.green.name": "Metoda funcției Green",
   "lab12.method.green.idea":
-    "Problema bilocală $x'''' = f(t, x)$, $x(a) = c$, $x(b) = d$, $x'(a) = w$, $x'(b) = r$ se scrie ca ecuație integrală, $x(t) = g(t) + \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, unde $g$ este polinomul de gradul trei care respectă cele patru condiții la capete, iar $G$ este funcția Green a lui $x''''$ cu $x$ și $x'$ fixate în ambele capete. Ea este $H$ pentru $s \\le t$ și $K$ pentru $s \\ge t$:",
-  "lab12.method.green.kernel":
-    "$H$ și $K$ decurg din problemă, așa că metoda le calculează singură. Factorul $(b - a)^3/6$ le face corecte pe orice interval; pe $[0; 1]$ el este chiar $1/6$ din enunț. Metoda aproximațiilor succesive pune o aproximație în membrul drept și obține următoarea. Fiecare iterație dă valorile din toate nodurile, $x[m, i] \\approx x(t_i)$, iar integrala se calculează cu formula trapezelor:",
+    "Problema se scrie ca ecuație integrală, $x(t) = g(t) + \\int_a^b G(t, s)\\,f(s, x(s))\\,ds$, unde funcția Green $G$ este $H$ pentru $s \\le t$ și $K$ pentru $s \\ge t$:",
   "lab12.method.green.steps":
-    "Intervalul $[a; b]$ se împarte în $n$ pași egali, iar iterațiile pornesc de la polinomul de gradul trei, $x[0, i] = g_i$. Capetele păstrează condițiile la limită $c$ și $d$. Calculul se oprește la primul $m$ pentru care două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile interioare. Rezultatul este $m$ împreună cu $x[m, i]$:",
+    "Fiecare iterație pune iterația anterioară în membrul drept și calculează integrala cu formula trapezelor. Capetele păstrează valorile $c$ și $d$:",
+  "lab12.method.green.start":
+    "Iterațiile pornesc de la polinomul de gradul trei $g$, care respectă cele patru condiții la capete, și se opresc când două iterații consecutive diferă cu mai puțin de $\\varepsilon$ în toate nodurile interioare:",
   "lab12.method.green.failure":
-    "Dacă $f$ crește repede în $x$ sau intervalul este lung, iterațiile pot crește nemărginit în loc să se stabilizeze. Metoda se oprește când un $|x[m, i]|$ depășește $10^{100}$ sau când $f$ nu este definită ori devine infinită, iar mesajul indică iterația $m$ și nodul. Dacă se atinge întâi limita $N_{\\max}$, ultima iterație nu atinge precizia dorită.",
+    "Dacă iterațiile cresc nemărginit, peste $|x[m, i]| = 10^{100}$, sau $f$ nu este definită, metoda se oprește și indică iterația $m$ și nodul.",
   "lab12.method.green.chart":
-    "Graficul convergenței arată cum scade, de la o iterație la alta, cea mai mare variație din nodurile interioare, până sub dreapta $\\varepsilon$. Graficul soluției arată valorile $x[m, i]$ ale ultimei iterații. Dacă introduci soluția exactă $x(t)$, ea apare pe același grafic, iar graficul erorii arată $|x(t_i) - x[m, i]|$ în fiecare nod.",
+    "Graficele arată convergența până sub $\\varepsilon$, ultima iterație și, dacă introduci soluția exactă $x(t)$, eroarea din fiecare nod.",
   "lab12.preset.example-cauchy": "Exemplu numeric: y″ = (2/3)eˣ + (1/3)y",
   "lab12.preset.example-green": "Exemplu numeric: x⁗ = 23/(t + 1)⁵ + x⁵",
   "lab12.compare.example-cauchy":
