@@ -31,7 +31,7 @@ context:
 **Always:**
 
 - Follow the lab text (`labs-catalog.md`, Lab 12 block). 12a: h = (b − a)/n, xᵢ = a + ih, y[0, i] = y₀ + (xᵢ − x₀)y₀′; for m ≥ 1, y[m, 0] = y₀ and y[m, i] = y[0, i] + (h/2) Σⱼ₌₁ⁱ [(xᵢ − xⱼ₋₁) f(xⱼ₋₁, y[m−1, j−1]) + (xᵢ − xⱼ) f(xⱼ, y[m−1, j])], i = 1…n. Stop at the first m with maxᵢ₌₁..ₙ |y[m, i] − y[m−1, i]| < ε. 12b: tᵢ, gᵢ, H, K and the iteration as in the catalog, x[m, 0] = c, x[m, n] = d, stop on i = 1…n−1. Output m and the last iteration, i = 0…n.
-- H and K carry the factor (b − a)³/6. That equals the lab's 1/6 on [0, 1] and makes the method correct on any interval. The explanation says so in one plain sentence.
+- H and K carry the factor (b − a)³/6. That equals the lab's 1/6 on [0, 1] and makes the method correct on any interval. The formula shows it; the explanation does not argue for it or mention the lab's 1/6 (user's choice 2026-12-26).
 - Limits as Labs 10–11: values in [−10⁶, 10⁶], a < b, n an integer from 1 (12a) or 2 (12b) to 1000, N_max from 1 to 10 000 (default 1000). Each iteration evaluates f once per node and costs O(n).
 - Names. Tabs "12a · Successive approximations" / "12a · Aproximații succesive" and "12b · Green's function" / "12b · Funcția Green". Titles "Successive approximations for the second-order Cauchy problem" / "Metoda aproximațiilor succesive pentru problema Cauchy de ordinul doi" and "Green's function method for the fourth-order boundary-value problem" / "Metoda funcției Green pentru problema bilocală de ordinul patru". The intro has no lab number.
 - Presets (n = 10, ε = 10⁻¹⁴, the lab's unnumbered "Numerical example" of each section): `example-cauchy` (12a: f = (2/3)eˣ + (1/3)y, [0, 1], y₀ = y₀′ = 1, exact eˣ) and `example-green` (12b: f = 23/(t + 1)⁵ + x⁵, [0, 1], c = 1, d = 1/2, w = −1, r = −1/4, exact 1/(t + 1)). Each is its tab's default.
@@ -98,6 +98,7 @@ context:
 - Measured: A5 (f = y² on [0, 10], n = 10) diverges at m = 11, node 9; B6 diverges at m = 333, node 3; A3's cap keeps y[5, ·]. The O(n) sums of both methods are checked against the lab's literal sums (12b to 10⁻¹³ on a random F on [−1, 2], n = 37; 12a on [2, 5], n = 40).
 - The (b − a)³ factor, measured with the example's f and exact 1/(t + 1), n = 10: on [0, 0.5] the largest error is 2.8·10⁻⁷ (9.7·10⁻³ with the literal 1/6); on [0, 1.5] it is 6.1·10⁻⁵ (2.1·10⁻² with 1/6). The catalog's old "≤ 4·10⁻⁶ on [0, 1.5]" is corrected.
 - Field labels: c and d reuse Lab 11's `field.boundaryAlpha` / `field.boundaryBeta` ("Boundary value at a/b"); new keys `field.initialDerivative`, `field.boundaryDerivativeA`, `field.boundaryDerivativeB`, `field.fxySecondOrder`, `field.ftxFourthOrder`. 12b's explanation has one extra paragraph, `lab12.method.green.kernel`, after the H/K formula: H and K follow from the problem, and the one-sentence reason for (b − a)³/6. No UI component changed.
+- Shorter 12b explanation (user feedback 2026-12-26, browser check): each 12b paragraph is one or two sentences, the paragraph on the (b − a)³/6 factor is gone, the text after the H and K box now introduces the iteration (`lab12.method.green.steps`) and the one after it the start and stop rule (`lab12.method.green.start`). 12a's failure paragraph no longer names y² as an example. A test keeps every 12b explanation paragraph under 260 characters and free of 1/6 and (b − a)³.
 
 ## Review Triage Log
 
