@@ -14,7 +14,7 @@ export const ro: Record<MessageKey, string> = {
   "lang.ro": "Română",
 
   "notFound.title": "Pagina nu a fost găsită",
-  "notFound.body": "Această pagină nu există sau laboratorul nu este încă disponibil.",
+  "notFound.body": "Această pagină nu există.",
   "notFound.back": "Înapoi la laboratoare",
 
   "hub.title": "Laboratoare",

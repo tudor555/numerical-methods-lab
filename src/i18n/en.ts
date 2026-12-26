@@ -10,7 +10,7 @@ export const en = {
   "lang.ro": "Romanian",
 
   "notFound.title": "Page not found",
-  "notFound.body": "This page does not exist, or its lab is not available yet.",
+  "notFound.body": "This page does not exist.",
   "notFound.back": "Back to all labs",
 
   "hub.title": "Labs",
