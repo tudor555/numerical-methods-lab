@@ -95,6 +95,7 @@ context:
 - `finiteDifferences` evaluates every rrᵢ and ffᵢ first, then sweeps. `FiniteDifferenceErrorCode` adds `zero-pivot`, and `CauchyMethodError.y` is optional, since a failed run knows no vᵢ.
 - `PlannedLab`, `LabDefinition` and the "coming soon" card are gone: all 13 labs are live.
 - A negative r can make the whole system singular while the last pivot stays above rounding level on a fine grid. The values are then huge, and the run still ends `completed`.
+- Lab text audit (2026-12-26): every item of the lab was checked against the build. Inputs a, b, n, r(t) and f(t); output vᵢ at the nodes, with both ends as step 7 prints them; steps 2–6 (h, z, tᵢ; rrᵢ, ffᵢ, yᵢ; uᵢ, wᵢ; pᵢ; back-substitution). A separate transcription of those steps gives the same values as the page on the example and on three other problems (difference 0). The lab's one numerical example is the preset and the comparison card: r, f, [0, π], n = 10 and the comparison with e⁻ᵗsin t. Nothing is missing. The only departure is p₁ = ff₁/y₁ in place of ff₁/2 (Errata). With ff₁/2 the example gives v₁ = 0.229508820 and v₅ = 0.205580677, largest error 3.8020·10⁻³ at i = 1, but the values do not satisfy the system: a residual of 7.9·10⁻³, against 7·10⁻¹⁷ with ff₁/y₁.
 
 ## Plan Change Log
 
@@ -113,7 +114,7 @@ Review pass 1 (2026-12-26; quick lens, rows 1–4, and the build session's own r
 
 ## Design Notes
 
-For r ≥ 0 every wᵢ > 1, so the sweep cannot fail; the course assumes r ≥ 0. The form still accepts a negative r, since the lab's inputs don't restrict it, and a wᵢ that is 0 to rounding, |wᵢ| ≤ 16·ε·max(2, |rrᵢ|, |uᵢ₋₁|) with ε the machine epsilon, stops the run (review row 1). The explanation says r ≥ 0 guarantees a unique solution.
+For r ≥ 0 every wᵢ > 1, so the sweep cannot fail; the course assumes r ≥ 0. The form still accepts a negative r, since the lab's inputs don't restrict it, and a wᵢ that is 0 to rounding, |wᵢ| ≤ 16·ε·max(2, |rrᵢ|) with ε the machine epsilon, stops the run (review row 1). The explanation says r ≥ 0 guarantees a unique solution.
 
 Measured for the note: every interior vᵢ lies below e⁻ᵗsin t; the error rises to 4.2·10⁻³ at t = 2π/5 ≈ 1.26, then falls toward b. It is of order two in h.
 
@@ -139,4 +140,12 @@ House rules: full-word names (the lab's notation is exempt); sparse why-comments
 - `bun run typecheck` clean; `bun run test` 57 files, 1414 tests pass; `bun run format:check` clean; `bun run build` succeeds. Nothing deferred.
 - Matrix audit: rows A1–A5, E1–E4 and F1 are each locked by a test that ran and passed.
 - Headless Chrome, before the review fixes: the preset and the card in EN and RO at 360, 768 and 1024 px, with no horizontal page scroll.
-- Not done yet: the user's own browser check.
+- Browser check: the user reported on 2026-12-26 that the Lab 13 page looks good.
+
+**Validation run (2026-12-26):**
+
+- `bun run typecheck` clean; `bun run test` 57 files, 1417 tests pass, none skipped; `bun run format:check` clean; `bun run build` succeeds. There is no e2e suite (Vitest only).
+- Coverage, measured in a throwaway copy with `@vitest/coverage-v8` (not a project dependency): 100% of statements, branches, functions and lines for `finite-differences.ts`, `lab-13.ts`, `shared-fields.ts`, `registry.ts`, `hub.tsx` and `status.tsx`. The branches still uncovered in the shared components are not on lines this lab changed in `charts.ts`, `compare.ts` and `comparison-panel.tsx`; in `cauchy-results-panel.tsx` they were not traced one by one.
+- Planted bugs: 16 deliberate changes to the method, the panel, the charts and the lab definition. The tests missed four in spite of the 100%. The A2 interval meant to have a + n·h ≠ b did not (now [0.1, 1], n = 3, with a guard); nothing tested a small valid pivot, nor a pivot whose cancelling terms are large (both added). The fourth showed that |uᵢ₋₁| in the pivot tolerance was redundant: near wᵢ = 0 it differs from |rrᵢ| by at most about 2, so it was removed. The 15 changes that still apply are now caught.
+- Matrix audit: rows A1–A5, E1–E4 and F1 are each locked by a test that ran and passed.
+- Accepted limits: a singular system on a fine grid can still end `completed` with huge values (negative r only); clicks and the language switch are not tested in a DOM, as in every lab.
