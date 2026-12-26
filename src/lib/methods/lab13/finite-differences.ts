@@ -61,7 +61,7 @@ export function finiteDifferences(input: FiniteDifferencesInput): CauchyRunResul
   for (let i = 1; i < n; i++) {
     const w = i === 1 ? y[1] : y[i] - u[i - 1] * z;
     // A wᵢ that is 0 in exact arithmetic often rounds to about 10⁻¹⁶ instead, giving wrong vᵢ.
-    const scale = Math.max(2, Math.abs(y[i] - 2), i === 1 ? 0 : Math.abs(u[i - 1]));
+    const scale = Math.max(2, Math.abs(y[i] - 2));
     if (Math.abs(w) <= 16 * Number.EPSILON * scale) return fail("zero-pivot", i);
     u[i] = z / w;
     p[i] = i === 1 ? ff[1] / w : (ff[i] - z * p[i - 1]) / w;

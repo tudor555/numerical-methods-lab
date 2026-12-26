@@ -86,7 +86,7 @@ describe("finite differences for −x″ + r(t)x = f(t)", () => {
 
   it.each([
     ["the example", example],
-    ["an interval where a + n·h misses b", { ...example, a: 0.1, b: 0.7, n: 3 }],
+    ["an interval where a + n·h misses b", { ...example, a: 0.1, b: 1, n: 3 }],
     ["n = 2", { ...example, n: 2 }],
     ["n = 10 000", { ...example, n: 10000 }],
   ])("A2: keeps v₀ = vₙ = 0 and tₙ = b exactly for %s", (_, input) => {
@@ -95,6 +95,10 @@ describe("finite differences for −x″ + r(t)x = f(t)", () => {
     expect(rows[0]).toEqual({ i: 0, x: input.a, y: 0 });
     expect(rows[n]).toEqual({ i: n, x: input.b, y: 0 });
     expect(result).toBe(0);
+  });
+
+  it("has an A2 interval where a + n·h really misses b", () => {
+    expect(0.1 + 3 * ((1 - 0.1) / 3)).not.toBe(1);
   });
 
   it("A3: solves the single equation of n = 2", () => {
@@ -163,6 +167,39 @@ describe("finite differences, failed runs", () => {
     ["r = −1", { ...example, r: t("-1") }],
   ])("does not take a pivot for zero with %s", (_, input) => {
     expect(finiteDifferences(input).status).toBe("completed");
+  });
+
+  it("measures a pivot against the terms that cancel in it, here over 100", () => {
+    const hSquared = (0.6 / 3) ** 2;
+    const r1 = (-2 + 9e-3) / hSquared;
+    const y1 = 2 + r1 * hSquared;
+    // y₂ = 1/y₁, so w₂ = y₂ − 1/y₁ is only the rounding of y₂.
+    const r2 = (1 / y1 - 2) / hSquared;
+    const w2 = 2 + r2 * hSquared - 1 / y1;
+    expect(Math.abs(w2)).toBeGreaterThan(32 * Number.EPSILON);
+    const result = finiteDifferences({
+      r: (x) => (x < 0.3 ? r1 : r2),
+      f: () => 1,
+      a: 0,
+      b: 0.6,
+      n: 3,
+    });
+    expect(result.error).toMatchObject({ code: "zero-pivot", i: 2 });
+  });
+
+  it("still solves with a small pivot that is not rounding", () => {
+    // y₁ = 10⁻⁵ and y₂ = 2 with h = 1: y₁v₁ − v₂ = 1, −v₁ + 2v₂ = 1.
+    const result = finiteDifferences({
+      r: (x) => (x < 1.5 ? -2 + 1e-5 : 0),
+      f: () => 1,
+      a: 0,
+      b: 3,
+      n: 3,
+    });
+    expect(result.status).toBe("completed");
+    const v1 = 3 / (2e-5 - 1);
+    expect(result.rows[1].y).toBeCloseTo(v1, 9);
+    expect(result.rows[2].y).toBeCloseTo((1 + v1) / 2, 9);
   });
 
   it("checks the values of a plain function too: NaN, ±∞, and a product with h² that overflows", () => {
