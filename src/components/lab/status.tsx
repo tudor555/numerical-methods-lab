@@ -6,10 +6,12 @@ import { useI18n } from "@/i18n/provider";
 import type { MethodDefinition } from "@/labs/types";
 import type {
   CauchyMethodError,
+  MethodError,
   RunStatus,
   ScalarErrorCode,
   SystemErrorCode,
 } from "@/lib/methods/types";
+import { formatValue } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const STATUS_STYLE: Record<RunStatus, { icon: LucideIcon; text: string; tint: string }> = {
@@ -30,6 +32,18 @@ export function runErrorKey(
 ): MessageKey {
   const shared = code ?? "undefined-value";
   return errorKeys?.[shared] ?? (`run.error.${shared}` satisfies MessageKey);
+}
+
+/** The message of a scalar run error, in the current language: the reason, n and xₙ. */
+export function runErrorMessage(
+  t: ReturnType<typeof useI18n>["t"],
+  error: MethodError | undefined,
+  errorKeys?: MethodDefinition["errorKeys"],
+): string {
+  return t(runErrorKey(error?.code, errorKeys), {
+    n: error?.n ?? 0,
+    x: formatValue(error?.x ?? Number.NaN),
+  });
 }
 
 /**
