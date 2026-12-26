@@ -103,16 +103,26 @@ describe("Hub", () => {
     expect(eleventh).not.toContain("Coming soon");
   });
 
-  it("shows labs 12–13 as coming soon, without a link", () => {
-    const rest = cards("en").slice(11);
-    expect(rest).toHaveLength(2);
-    rest.forEach((card, i) => {
-      expect(textOf(card)).toContain(`Lab ${i + 12}`);
+  it("links Lab 12 to /labs/green-function", () => {
+    const twelfth = cards("en")[11];
+    expect(twelfth).toContain('href="/labs/green-function"');
+    expect(twelfth).toContain('aria-label="Lab 12: Green&#x27;s function method. Open lab"');
+    expect(textOf(twelfth)).toContain(
+      "Second-order Cauchy and fourth-order boundary-value problems",
+    );
+    expect(twelfth).not.toContain("Coming soon");
+  });
+
+  it("shows Lab 13 as coming soon, without a link", () => {
+    const rest = cards("en").slice(12);
+    expect(rest).toHaveLength(1);
+    rest.forEach((card) => {
+      expect(textOf(card)).toContain("Lab 13");
       expect(card).toContain("Coming soon");
       expect(card).toContain('aria-disabled="true"');
       expect(card).not.toContain("<a ");
     });
-    expect(count(render(<Hub />), "href=")).toBe(11);
+    expect(count(render(<Hub />), "href=")).toBe(12);
   });
 
   it("renders in Romanian", () => {
@@ -137,7 +147,8 @@ describe("Hub", () => {
     expect(textOf(html)).toContain(
       "Metoda aproximațiilor succesive pentru problema bilocală de ordinul doi",
     );
-    expect(count(html, "În curând")).toBe(2);
+    expect(textOf(html)).toContain("Metoda funcției Green");
+    expect(count(html, "În curând")).toBe(1);
     expect(html).not.toContain("Coming soon");
   });
 });

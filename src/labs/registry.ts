@@ -1,6 +1,7 @@
 import { lab1 } from "./lab-1";
 import { lab10 } from "./lab-10";
 import { lab11 } from "./lab-11";
+import { lab12 } from "./lab-12";
 import { lab2 } from "./lab-2";
 import { lab3 } from "./lab-3";
 import { lab4 } from "./lab-4";
@@ -11,7 +12,7 @@ import { lab8 } from "./lab-8";
 import { lab9 } from "./lab-9";
 import type { LabDefinition, ReadyLab } from "./types";
 
-type PlannedNumber = 12 | 13;
+type PlannedNumber = 13;
 
 const planned = <N extends PlannedNumber>(number: N, slug: string): LabDefinition => ({
   number,
@@ -34,7 +35,7 @@ export const labs: readonly LabDefinition[] = [
   lab9,
   lab10,
   lab11,
-  planned(12, "green-function"),
+  lab12,
   planned(13, "finite-differences"),
 ];
 

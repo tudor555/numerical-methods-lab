@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { lab10 } from "@/labs/lab-10";
 import { lab11 } from "@/labs/lab-11";
+import { lab12 } from "@/labs/lab-12";
 import { lab9 } from "@/labs/lab-9";
 import { toRunView } from "@/labs/lab-state";
 import type { FieldValues, MethodDefinition } from "@/labs/types";
@@ -168,6 +169,36 @@ describe("CauchyResultsPanel for a boundary-value run", () => {
       "The iterations blow up: at iteration m = 324, |x[m, i]| passed 10¹⁰⁰ at node i = 3 (tᵢ = 0.3",
     );
     expect(text).not.toContain("Largest error");
+  });
+});
+
+const [secondOrderCauchy, greenFunction] = lab12.methods;
+
+describe("CauchyResultsPanel for Lab 12", () => {
+  it("shows 12a in x and y, with the value at b", () => {
+    const html = render(<CauchyResultsPanel view={view(secondOrderCauchy)} />);
+    const text = textOf(html);
+    expect(text).toContain("maxᵢ |y[m, i] − y[m − 1, i]| < ε at iteration m = 7");
+    expect(text).toContain("Approximation at b");
+    expect(texOf(html)).toEqual(expect.arrayContaining(["x_i", "y_i"]));
+  });
+
+  it("names node 1 when 12a's f is undefined at x₀, since y[m, 0] = y₀ is never computed", () => {
+    const run = view(secondOrderCauchy, { f: "sqrt(y - 2)" });
+    const text = textOf(render(<CauchyResultsPanel view={run} />));
+    expect(text).toContain("Computing y[m, i] failed at iteration m = 1, node i = 1 (xᵢ = 0.1)");
+    expect(text).not.toContain("node i = 0");
+  });
+
+  it("shows 12b in t and x, with the largest error and no value at b", () => {
+    const html = render(<CauchyResultsPanel view={view(greenFunction)} />);
+    const text = textOf(html);
+    expect(text).toContain("maxᵢ |x[m, i] − x[m − 1, i]| < ε at iteration m = 6");
+    expect(text).toContain("Largest error at the nodes");
+    expect(text).not.toContain("Approximation at b");
+    const tex = texOf(html);
+    expect(tex).toEqual(expect.arrayContaining(["t_i", "x_i", "x(t_i)"]));
+    expect(tex).not.toContain("y_i");
   });
 });
 

@@ -9,7 +9,7 @@ The methods, inputs, algorithm steps and worked examples for each of the 13 labs
 - **Rule R0 (choosing x₀):** x₀ = a if f(a)·f″(a) > 0, otherwise x₀ = b. Here f″(a) is either the input value `dda` or the expression `ddf` evaluated at a.
 - **Cauchy problem nodes (Labs 7–9):** inputs x₀, y₀, T, n; h = T/n; xᵢ = x₀ + i·h; output yᵢ for i = 1..n.
 - **ε presets:** "ε ∈ {10⁻⁴, 10⁻⁸, 10⁻¹²}" means run once per value and compare the iteration counts (CAP-7).
-- **Input limits:** interval ends and starting values (including Lab 5's x₀ and y₀) lie in [−10⁶, 10⁶]; ε in [10⁻¹⁵, 1]; the iteration cap is an integer from 1 to 100 000. Values outside are rejected next to the field. A value used only for its sign (`dda`) has no limit. In Lab 1, c is in (0, 10⁶] and k is an integer from 2 to 100. In Lab 4, 4b's a is in (0, 10⁶]. In Labs 7–9, x₀ and y₀ lie in [−10⁶, 10⁶], T is in (0, 10⁶] and n is an integer from 1 to 10 000; there is no ε and no iteration cap. In Lab 10, a, b and y₀ lie in [−10⁶, 10⁶] with a < b, n is an integer from 1 to 1000 and the iteration cap N_max an integer from 1 to 10 000 (default 1000), so a run evaluates f at most (n + 1)·N_max times, about 10⁷. Lab 11 has the same limits, with α and β in place of y₀ and n from 2 (with n = 1 there is no interior node for the stop rule). The limits live in `src/labs/shared-fields.ts`.
+- **Input limits:** interval ends and starting values (including Lab 5's x₀ and y₀) lie in [−10⁶, 10⁶]; ε in [10⁻¹⁵, 1]; the iteration cap is an integer from 1 to 100 000. Values outside are rejected next to the field. A value used only for its sign (`dda`) has no limit. In Lab 1, c is in (0, 10⁶] and k is an integer from 2 to 100. In Lab 4, 4b's a is in (0, 10⁶]. In Labs 7–9, x₀ and y₀ lie in [−10⁶, 10⁶], T is in (0, 10⁶] and n is an integer from 1 to 10 000; there is no ε and no iteration cap. In Lab 10, a, b and y₀ lie in [−10⁶, 10⁶] with a < b, n is an integer from 1 to 1000 and the iteration cap N_max an integer from 1 to 10 000 (default 1000), so a run evaluates f at most (n + 1)·N_max times, about 10⁷. Lab 11 has the same limits, with α and β in place of y₀ and n from 2 (with n = 1 there is no interior node for the stop rule). Lab 12 keeps them too: 12a takes y₀ and y₀′ in [−10⁶, 10⁶] with n from 1, 12b takes c, d, w and r in [−10⁶, 10⁶] with n from 2. At the caps (n = 1000, N_max = 10 000) a run that never settles takes about 5 s, as in Lab 10. The limits live in `src/labs/shared-fields.ts`.
 
 ---
 
@@ -189,11 +189,15 @@ y[m, i] = y[0, i] + (h/2) Σⱼ₌₁ⁱ [ (xᵢ − xⱼ₋₁) f(xⱼ₋₁, y
 until |y[m, i] − y[m−1, i]| < ε for every i = 1..n.
 Example: f = (2/3)eˣ + (1/3)y, [0, 1], y₀ = y₀′ = 1, n = 10, ε = 10⁻¹⁴. Exact y = eˣ.
 
+The inputs also take the iteration cap N_max (default 1000) and the optional exact y(x); n runs from 1 to 1000, N_max from 1 to 10 000. The page reads x and y, as Lab 10 does, and shows the value at b with its error. Each iteration evaluates f once per node, F[j] = f(xⱼ, y[m − 1, j]) for j = 0..n, and forms the sum for every i in O(n): Σ = (xᵢ − a)·P[i] − Q[i], with P a prefix sum of F[j−1] + F[j] and Q one of (xⱼ₋₁ − a)F[j−1] + (xⱼ − a)F[j]. Failures as in Labs 10–11: a NaN or ±∞ from f, or in a sum, ends `undefined-value` / `overflow` and keeps y[m − 1, i]; an |y[m, i]| above 10¹⁰⁰ ends `diverged` and keeps iteration m; the messages name m and the node. Preset `example-cauchy` (n = 10, ε = 10⁻¹⁴, the tab's default) stops at m = 7 with y₁₀ = 2.7159100; the error grows along the interval, from 1.71·10⁻⁴ at x = 0.1 to 2.3718·10⁻³ at x = 1, and every yᵢ lies below eˣ. It is the trapezoid's error, of order two: n = 20 gives 5.93·10⁻⁴ at x = 1.
+
+Other checks: n = 1 converges at m = 2 with y₁ = 2.5; N_max = 5 gives `max-iterations`, m = 5; f = √(y − 2) stops with `undefined-value` at m = 1, node 1 (f(x₀, y₀) is NaN; as in Lab 10, a failure at x₀ is named at the node it first serves, since y[m, 0] = y₀ is never computed); f = y² on [0, 10], n = 10 diverges at m = 11, node 9.
+
 **12b. Green's function, fourth-order boundary-value problem** x⁗ = f(t, x), x(a) = c, x(b) = d, x′(a) = w, x′(b) = r. Inputs: a, b, c, d, w, r, ε, n, f. tᵢ = a + i(b − a)/n.
 Let τ = (t − a)/(b − a) and σ = (s − a)/(b − a).
 H(t, s) = ((b − a)³/6)·σ²·(1 − τ)²·((τ − σ) + 2(1 − σ)τ). Used for s ≤ t.
 K(t, s) = ((b − a)³/6)·τ²·(1 − σ)²·((σ − τ) + 2(1 − τ)σ). Used for s ≥ t.
-The lab writes the factor as 1/6, which is the same thing on [0, 1]. The (b − a)³ factor makes it correct on any interval: on [0, 0.5] and [0, 1.5] the error drops from ~10⁻² to ≤ 4·10⁻⁶.
+The lab writes the factor as 1/6, which is the same thing on [0, 1]. The (b − a)³ factor makes it correct on any interval: with the example's f and exact x = 1/(t + 1), n = 10, the largest error on [0, 0.5] drops from 9.7·10⁻³ (with 1/6) to 2.8·10⁻⁷, and on [0, 1.5] from 2.1·10⁻² to 6.1·10⁻⁵.
 gᵢ = (b−tᵢ)²[2(tᵢ−a) + (b−a)]/(b−a)³ · c + (tᵢ−a)²[2(b−tᵢ) + (b−a)]/(b−a)³ · d + (b−tᵢ)²(tᵢ−a)/(b−a)² · w − (tᵢ−a)²(b−tᵢ)/(b−a)² · r.
 x[0, i] = gᵢ. For m ≥ 1: x[m, 0] = c, x[m, n] = d, and for i = 1..n−1:
 
@@ -206,6 +210,12 @@ x[m, i] = gᵢ
 Stop when |x[m, i] − x[m−1, i]| < ε for every i = 1..n−1.
 
 Example: x⁗ = 23/(t+1)⁵ + x⁵, [0, 1], c = 1, d = 1/2, w = −1, r = −1/4, n = 10, ε = 10⁻¹⁴. Exact x = 1/(t + 1).
+
+H and K are not form fields: they follow from the problem (the Green's function of x⁗ with x and x′ fixed at both ends), so the explanation shows them and the method computes them. The inputs also take N_max (default 1000) and the optional exact x(t); n runs from 2 to 1000 (n = 1 leaves no interior node to measure), N_max from 1 to 10 000. The page reads t and x, as Lab 11 does, and leaves out the value at b, which is d by construction. tₙ is b exactly. Each iteration evaluates f once per node and forms both sums in O(n): split into factors, H(tᵢ, s) = k(1 − τ)²[3τσ² − (1 + 2τ)σ³] and K(tᵢ, s) = kτ²[3(1 − τ)u² − (3 − 2τ)u³] with u = 1 − σ and k = (b − a)³/6, so the method keeps prefix sums of σ²F and σ³F and suffix sums of u²F and u³F. A test checks them against the lab's literal O(n²) sums to 10⁻¹³. Failures and messages as in 12a. Preset `example-green` (the tab's default) stops at m = 6 with x₅ = 0.6666595; every interior xᵢ lies below 1/(t + 1), and the largest error is 8.68·10⁻⁶, at t = 0.3.
+
+Comparisons `example-cauchy` and `example-green` (in that order) are one-row node cards: the preset's run at the nodes against the exact solution, with its "Cerința" line (n and ε) and a note on the error that matches the table.
+
+Other checks: n = 2 converges at m = 6 with x₁ = 0.6644749; f = √(x − 2) stops with `undefined-value` at m = 1, node 0; f = 1000x on [0, 1], c = w = r = 0, d = 1, n = 10 diverges at m = 333, node 3.
 
 ## Lab 13: Finite differences for linear second-order boundary-value problems
 
@@ -225,6 +235,7 @@ Example: r = 1, f = 2e⁻ᵗ cos t + e⁻ᵗ sin t, [0, π], n = 10. Exact x = e
 | --- | ----------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 4   | Ex. 2: "approximate √5 taking a = 3"      | √3 (a = 3) and √5 (a = 5), as presets and one comparison card                             | 4b converges to √a, so the source is inconsistent                                                                                                                                     |
 | 13  | Step 5: p[1] = ff[1]/2                    | p[1] = ff[1]/y[1] (with w₁ = y₁)                                                          | Standard Thomas forward sweep. The source value is only right when r(t₁) = 0. Test against a direct tridiagonal solve: the exact-solution error is ≈ 4·10⁻³ either way                |
+| 12  | H and K carry the factor 1/6              | (b − a)³/6, shown in the H and K formula, with no further comment on the page             | The two agree on [0, 1], where both examples run; only (b − a)³/6 is the Green's function on another interval (with 1/6 the error on [0, 0.5] is 9.7·10⁻³ instead of 2.8·10⁻⁷)        |
 | 1   | Ex. 1: no interval given                  | [1, 2]                                                                                    | Same equation and interval as Labs 2–4                                                                                                                                                |
 | 1   | Ex. 2: root in (−1, 1) with rule R0       | Keep [−1, 1] (R0 stops at f′(1) = 0) and add a preset with x₀ = 0                         | f″ changes sign inside the interval, so R0 picks b = 1, where the tangent is horizontal                                                                                               |
 | 6   | Ex. 1 gives no ε, ex. 2 no starting point | ε = 10⁻⁴ for both; ex. 2 starts at (1.5, 1.5), or (−1.5, −1.5) for the negative solutions | ε = 10⁻⁴ is the precision ex. 2 and ex. 4 use; (1.5, 1.5) is the start ex. 4 gives for ex. 2's system, and its mirror keeps each negative form near its own solution, as the lab asks |

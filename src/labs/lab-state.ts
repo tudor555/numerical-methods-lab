@@ -33,9 +33,9 @@ export type RunView =
       kind: "cauchy";
       result: CauchyRunResult;
       exact?: (x: number) => number;
-      /** ε of a run that iterates over the whole grid (Labs 10–11). */
+      /** ε of a run that iterates over the whole grid (Labs 10–12). */
       eps?: number;
-      /** A boundary-value run (Lab 11): t and x notation, no value-at-b stats. */
+      /** A boundary-value run (Lab 11, Lab 12b): t and x notation, no value-at-b stats. */
       boundaryValue?: true;
     };
 

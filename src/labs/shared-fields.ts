@@ -248,6 +248,95 @@ export const boundaryValueFields: readonly FieldDefinition[] = [
   },
 ];
 
+// Form fields of Lab 12, iterated over the whole grid with Lab 10's caps: 12a solves the Cauchy
+// problem y″ = f(x, y), y(a) = y₀, y′(a) = y₀′, and 12b the boundary-value problem x⁗ = f(t, x),
+// x(a) = c, x(b) = d, x′(a) = w, x′(b) = r.
+
+/** 12a's inputs a, b, y₀, y₀′, n, f, ε, then the iteration cap and the optional exact solution. */
+export const secondOrderCauchyFields: readonly FieldDefinition[] = [
+  ...intervalFields,
+  { id: "y0", kind: "number", symbol: "y_0 = y(a)", labelKey: "field.picardY0", rule: valueRule },
+  {
+    id: "dy0",
+    kind: "number",
+    symbol: "y_0' = y'(a)",
+    labelKey: "field.initialDerivative",
+    rule: valueRule,
+  },
+  {
+    id: "n",
+    kind: "number",
+    symbol: "n",
+    labelKey: "field.picardSteps",
+    rule: { integer: true, min: 1, max: PICARD_NODE_LIMIT },
+  },
+  {
+    id: "f",
+    kind: "expression",
+    symbol: "f(x, y)",
+    labelKey: "field.fxySecondOrder",
+    variables: XY,
+  },
+  epsField,
+  gridMaxIterField,
+  {
+    id: "exact",
+    kind: "expression",
+    symbol: "y(x)",
+    labelKey: "field.exactY",
+    variables: X,
+    optional: true,
+  },
+];
+
+/**
+ * 12b's inputs a, b, c, d, w, r, n, f, ε, then the iteration cap and the optional exact solution.
+ * n starts at 2: with n = 1 there is no interior node for the stop rule to measure.
+ */
+export const greenFunctionFields: readonly FieldDefinition[] = [
+  ...intervalFields,
+  { id: "c", kind: "number", symbol: "c = x(a)", labelKey: "field.boundaryAlpha", rule: valueRule },
+  { id: "d", kind: "number", symbol: "d = x(b)", labelKey: "field.boundaryBeta", rule: valueRule },
+  {
+    id: "w",
+    kind: "number",
+    symbol: "w = x'(a)",
+    labelKey: "field.boundaryDerivativeA",
+    rule: valueRule,
+  },
+  {
+    id: "r",
+    kind: "number",
+    symbol: "r = x'(b)",
+    labelKey: "field.boundaryDerivativeB",
+    rule: valueRule,
+  },
+  {
+    id: "n",
+    kind: "number",
+    symbol: "n",
+    labelKey: "field.picardSteps",
+    rule: { integer: true, min: 2, max: PICARD_NODE_LIMIT },
+  },
+  {
+    id: "f",
+    kind: "expression",
+    symbol: "f(t, x)",
+    labelKey: "field.ftxFourthOrder",
+    variables: TX,
+  },
+  epsField,
+  gridMaxIterField,
+  {
+    id: "exact",
+    kind: "expression",
+    symbol: "x(t)",
+    labelKey: "field.exactY",
+    variables: T,
+    optional: true,
+  },
+];
+
 /** Adds the "b must be greater than a" error when both ends parsed. */
 export function checkInterval({ numbers, errors }: ParsedFields): void {
   if (numbers.a !== undefined && numbers.b !== undefined && !(numbers.a < numbers.b)) {

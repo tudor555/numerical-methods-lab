@@ -119,7 +119,7 @@ export interface SystemRunResult extends RunResult<
 
 /**
  * One node of a Cauchy problem: i, xᵢ = x₀ + i·h and the approximation yᵢ ≈ y(xᵢ). A
- * boundary-value run (Lab 11) keeps its node tᵢ in `x` and its x[m, i] in `y`.
+ * boundary-value run (Lab 11, Lab 12b) keeps its node tᵢ in `x` and its x[m, i] in `y`.
  */
 export interface CauchyNodeRow {
   i: number;
@@ -135,10 +135,10 @@ export type CauchyErrorCode = "undefined-value" | "overflow" | "diverged";
  * the one the failing step started from; for `diverged` it is the first node whose |yᵢ| passed
  * {@link DIVERGENCE_LIMIT}, which is kept as a row.
  *
- * A run that iterates over the whole grid (Labs 10–11) also names the iteration m. There `i` is the
+ * A run that iterates over the whole grid (Labs 10–12) also names the iteration m. There `i` is the
  * node of iteration m that failed: for `undefined-value` and `overflow`, y[m, i] could not be
- * computed (Lab 10), or f was undefined or infinite at node i or the sums were (Lab 11), and `y` is
- * y[m − 1, i]; for `diverged`, |y[m, i]| passed the limit and `y` is y[m, i].
+ * computed (Lab 10), or f was undefined or infinite at node i or the sums were (Labs 11–12), and `y`
+ * is y[m − 1, i]; for `diverged`, |y[m, i]| passed the limit and `y` is y[m, i].
  */
 export interface CauchyMethodError {
   code: CauchyErrorCode;
@@ -149,8 +149,8 @@ export interface CauchyMethodError {
 }
 
 /**
- * One iteration of a run over the whole grid: m and maxᵢ |y[m, i] − y[m − 1, i]| (Lab 10), or
- * maxᵢ |x[m, i] − x[m − 1, i]| over the interior nodes (Lab 11).
+ * One iteration of a run over the whole grid: m and maxᵢ |y[m, i] − y[m − 1, i]| (Lab 10, Lab 12a),
+ * or maxᵢ |x[m, i] − x[m − 1, i]| over the interior nodes (Lab 11, Lab 12b).
  */
 export interface GridIterationRow {
   m: number;
@@ -161,17 +161,17 @@ export interface GridIterationRow {
  * Result of a Cauchy-problem method. `rows` holds every node computed so far, from i = 0, also
  * when the run ends in an error.
  *
- * Labs 7–9 step from node to node and end `completed` or `error`. Labs 10 and 11 iterate over the
+ * Labs 7–9 step from node to node and end `completed` or `error`. Labs 10–12 iterate over the
  * whole grid until a precision ε is met, so they end `converged`, `max-iterations` or `error`, their
  * rows are those of the last iteration kept, and `iterations` lists each iteration's difference.
  */
 export interface CauchyRunResult {
   status: "completed" | "converged" | "max-iterations" | "error";
-  /** yₙ, the approximation at the last node (β in Lab 11). Null when status is `error`. */
+  /** yₙ, the approximation at the last node (β in Lab 11, d in 12b). Null when status is `error`. */
   result: number | null;
   /** The number of steps n asked for, so the last node is i = n. */
   n: number;
-  /** The step h = T/n (Labs 7–9) or (b − a)/n (Labs 10–11). */
+  /** The step h = T/n (Labs 7–9) or (b − a)/n (Labs 10–12). */
   h: number;
   rows: CauchyNodeRow[];
   /** Iterations m = 1, 2, … of a run over the whole grid; absent for Labs 7–9. */
