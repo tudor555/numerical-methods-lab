@@ -10,6 +10,7 @@ import { lab8 } from "@/labs/lab-8";
 import { lab9 } from "@/labs/lab-9";
 import { lab10 } from "@/labs/lab-10";
 import { lab11 } from "@/labs/lab-11";
+import { lab12 } from "@/labs/lab-12";
 import { elements, render, texOf, textOf } from "@/test/render";
 import { LabPage } from "./lab-page";
 
@@ -697,6 +698,71 @@ describe("LabPage, Lab 11", () => {
     expect(tex.some((t) => t.includes("\\frac{b - a}{2n} \\sum_{j=i+1}^{n}"))).toBe(true);
     expect(tex.some((t) => t.includes("\\max_{1 \\le i \\le n - 1}"))).toBe(true);
     expect(tex.some((t) => t.includes("\\alpha = x(a)"))).toBe(true);
+    expect(tex.some((t) => t.includes("f(t, x)"))).toBe(true);
+  });
+});
+
+describe("LabPage, Lab 12", () => {
+  const pressedPresets = (html: string) =>
+    elements(html, "button")
+      .filter((b) => b.includes("min-h-8") && b.includes('aria-pressed="true"'))
+      .map(textOf);
+
+  it.each([
+    [
+      "en",
+      "Lab 12",
+      "Green's function method",
+      "Solve two problems by successive approximations, through the Green's function",
+      ["12a · Successive approximations", "12b · Green's function"],
+      "How it works: Successive approximations for the second-order Cauchy problem",
+      "Numerical example: y″ = (2/3)eˣ + (1/3)y",
+    ],
+    [
+      "ro",
+      "Laboratorul 12",
+      "Metoda funcției Green",
+      "Rezolvă două probleme prin metoda aproximațiilor succesive, cu ajutorul funcției Green",
+      ["12a · Aproximații succesive", "12b · Funcția Green"],
+      "Cum funcționează: Metoda aproximațiilor succesive pentru problema Cauchy de ordinul doi",
+      "Exemplu numeric: y″ = (2/3)eˣ + (1/3)y",
+    ],
+  ] as const)("first render in %s", (lang, chip, title, intro, methodTabs, heading, preset) => {
+    const html = render(<LabPage slug="green-function" />, lang);
+    const header = html.slice(0, html.indexOf("</header>"));
+    expect(
+      textOf(elements(header, "span").find((s) => s.includes('data-slot="badge"')) ?? ""),
+    ).toBe(chip);
+    expect(textOf(elements(header, "h1")[0])).toBe(title);
+    expect(textOf(elements(header, "p")[0])).toContain(intro);
+    expect(textOf(elements(header, "p")[0])).not.toContain(chip);
+    expect(tabs(html).map(textOf)).toEqual(methodTabs);
+    expect(textOf(elements(html, "h2")[0])).toBe(heading);
+    const fieldIds = [...html.matchAll(/id="field-([\w]+)"/g)].map((m) => m[1]);
+    expect(fieldIds).toEqual(["a", "b", "y0", "dy0", "n", "f", "eps", "maxIter", "exact"]);
+    expect(html).toContain('value="1e-14"');
+    expect(pressedPresets(html)).toEqual([preset]);
+    expect(elements(html, "h3").filter((h) => h.includes("text-balance"))).toHaveLength(
+      lab12.comparisons.length,
+    );
+    expect(html).not.toContain("katex-error");
+  });
+
+  it("opens 12b on its example, in t and x, with H, K, g and the stop rule", () => {
+    openTab.id = "12b";
+    const html = render(<LabPage slug="green-function" />);
+    expect(pressedPresets(html)).toEqual(["Numerical example: x⁗ = 23/(t + 1)⁵ + x⁵"]);
+    expect(textOf(elements(html, "h2")[0])).toBe(
+      "How it works: Green's function method for the fourth-order boundary-value problem",
+    );
+    const fieldIds = [...html.matchAll(/id="field-([\w]+)"/g)].map((m) => m[1]);
+    expect(fieldIds).toEqual(["a", "b", "c", "d", "w", "r", "n", "f", "eps", "maxIter", "exact"]);
+    expect(html).not.toContain("katex-error");
+    const tex = texOf(html);
+    expect(tex.some((t) => t.includes("H(t, s) = \\frac{(b - a)^3}{6}"))).toBe(true);
+    expect(tex.some((t) => t.includes("K(t, s) = \\frac{(b - a)^3}{6}"))).toBe(true);
+    expect(tex.some((t) => t.includes("g(t) &="))).toBe(true);
+    expect(tex.some((t) => t.includes("\\max_{1 \\le i \\le n - 1}"))).toBe(true);
     expect(tex.some((t) => t.includes("f(t, x)"))).toBe(true);
   });
 });
