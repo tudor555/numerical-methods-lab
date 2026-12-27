@@ -3,7 +3,7 @@ title: "Lab 11 (successive approximations for second-order boundary-value proble
 type: "feature"
 ticket: ""
 created: "2026-12-13"
-status: "built"
+status: "done"
 baseline_revision: "14a01c2b0110f2f81c53f4355d09deb56980ae5e"
 route: "full"
 route_source: "auto"

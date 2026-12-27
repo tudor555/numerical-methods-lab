@@ -3,7 +3,7 @@ title: "Lab 13 (finite differences for the linear second-order boundary-value pr
 type: "feature"
 ticket: ""
 created: "2026-12-26"
-status: "built"
+status: "done"
 baseline_revision: "ae07fdd955dca4ebc3e157bcb811aad2baf7775c"
 route: "full"
 route_source: "auto"

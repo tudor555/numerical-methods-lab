@@ -8,6 +8,7 @@
 - source_spec: `docs/spec-foundation-lab-1.md`
   summary: Write the full README (CAP-10: project description, the 13 labs, a screenshot, the stack and the Bun commands) at the end of the project.
   evidence: The user asked on 2026-11-13 for the README to hold only the title until the project is finished. CAP-10 stays open until then. Screenshots get taken then too, into `docs/screenshots/` (the early one was removed as outdated).
+  status: resolved 2026-12-27. `README.md` describes the project and its 13 labs, with screenshots in `docs/screenshots/`, the stack and the Bun commands (CAP-10).
 
 - source_spec: `docs/spec-lab-3-halley-chebyshev.md`
   summary: Cover the lab page's wiring of a method's own error messages (`errorKeys`) to the results panel with a test, and consider building the run-error message in one shared helper.

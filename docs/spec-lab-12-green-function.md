@@ -3,7 +3,7 @@ title: "Lab 12 (Green's function method for boundary-value and higher-order Cauc
 type: "feature"
 ticket: ""
 created: "2026-12-15"
-status: "built"
+status: "done"
 baseline_revision: "c614852404621e1e8fbe10e0e0fddfcf1d242a27"
 route: "full"
 route_source: "auto"
