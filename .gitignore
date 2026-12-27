@@ -1,1 +1,28 @@
+# Project folders kept out of the repo
 metode-numerice-pentru-ecuatii-operatoriale/
+
+# AI tooling / agent configuration
+_bmad/
+.agents/
+.claude/
+.autohand/
+skills-lock.json
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+
+# Next.js / TypeScript generated files
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment and local files
+.env*
+.vercel
+*.pem
+.DS_Store
+
+docs/.memlog.md
